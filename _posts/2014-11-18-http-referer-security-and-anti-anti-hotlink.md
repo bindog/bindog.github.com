@@ -3,7 +3,7 @@ author: 宾狗
 date: 2014-11-18 12:35+08:00
 layout: post
 title: "HTTP Referer安全与反反盗链"
-description: "从两张显示不出来的专辑封面说起，回看当年浏览器的来源信息与图片防盗链。"
+description: "同样是百度音乐的专辑封面，为什么一张能显示，另一张却不行？"
 illustration: shield
 categories:
 - 工程
@@ -31,9 +31,7 @@ tags:
 
 ## 0x01 Referer简介
 
-浏览器发出请求时，可能在 `Referer` 这个 HTTP 请求头里告诉服务器，请求是从哪里发起的。网站可以据此粗略统计访问来源。它的拼法确实少了一个 r，而控制它的策略叫 `Referrer-Policy`。
-
-> **2026 年校订**　现代浏览器通常默认采用 [strict-origin-when-cross-origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy)。同源请求通常会带上来源页面的路径和查询串，跨源的 HTTPS 请求通常只带来源的协议、主机和端口。从 HTTPS 降级到 HTTP 时通常不发送。具体还要看页面、元素和浏览器的策略。
+浏览器发出请求时，可能在 `Referer` 这个 HTTP 请求头里告诉服务器，请求是从哪里发起的。网站可以据此粗略统计访问来源。它的拼法确实少了一个 r，而控制它的策略叫 `Referrer-Policy`。[^policy]
 
 当然Referer另一个用处就是防盗链了，主要是图片和网盘服务器使用的较多。盗链的危害不言而喻，侵犯了版权不说，增加了服务器的负荷，却没有给真正的服务提供者带来实际利益（广告点击什么的）
 
@@ -47,7 +45,7 @@ tags:
 
 >gsid是一些网站移动版的认证方式，移动互联网之前较老的手机浏览器不支持cookie，为了能够识别用户身份（实现类似cookie的作用），就在用户的请求中加入了一个类似“sessionid”的字符串，通过GET方式传递，带有这个id的请求，就代表你的帐号发起的操作。后来又因用户多次认证体验不好，gsid的失效期是很长甚至永久有效的（即使改了密码也无用哦，这个问题在很多成熟的web产品上仍在发生）。也就是说，一旦攻击者获取到了这个gsid，就等同于长期拥有了你的身份权限，对你的帐号做任意操作。
 
-当年的问题在于，能代表用户身份的参数出现在 URL 里，又可能随完整的来源地址一起泄露。即使今天浏览器的默认策略更严格，URL 仍可能出现在日志或历史记录里，敏感的会话凭据应当避开 URL。
+问题就出在这个能代表用户身份的参数上。只要把它放进 URL，就有可能连同来源地址一起泄露，也可能被记在日志和浏览历史里。
 
 当然防范这种攻击的方法很多，了解更多请戳[新浪微博gsid劫持](http://www.wooyun.org/bugs/wooyun-2012-014221)
 
@@ -55,29 +53,27 @@ tags:
 
 反盗链的方法这里就不多说了，网上一搜一箩筐，不同平台有不同的实现方法。
 
-当年我用百度音乐的两张专辑封面做过一个小实验。第一张直接放在博客里，浏览器显示的是防盗链提示。第二张用脚本插入，封面却能正常显示。
+我用百度音乐里的这两张专辑封面做过一个小实验。
 
-> **配图修复**　这两个旧地址现在都能返回专辑封面。下面留存的是迁移时取回的图片，已经取消外链和动态演示。后两张图按当年的观察重绘。
+![叶蓓《纯真年代》专辑封面](https://github.com/user-attachments/assets/a08910b1-bfdc-4c48-bbc5-44bb48b0b784)
 
-![原防盗链示例的链接现已返回专辑封面](https://github.com/user-attachments/assets/a08910b1-bfdc-4c48-bbc5-44bb48b0b784)
+![王菲《匆匆那年》封面](https://github.com/user-attachments/assets/d42b6019-a659-4373-aff7-4233901fe180)
 
-![另一链接返回的专辑封面](https://github.com/user-attachments/assets/d42b6019-a659-4373-aff7-4233901fe180)
-
-当时两次请求有什么区别呢？来看看当年的抓包结果。
+当时第一张直接放在博客里，显示的是防盗链提示。第二张用脚本插入，封面却能正常显示。这两次请求到底有什么区别呢？
 
 显示盗链的图片
 
-![当年携带来源信息的请求示意](https://github.com/user-attachments/assets/0ce80408-f864-4470-a6c5-21328cfd2999)
+![携带来源信息的请求示意](https://github.com/user-attachments/assets/aac50823-058b-4d8d-9dd2-c314eaa28e48)
 
 正常显示的图片
 
-![当年未携带来源信息的请求示意](https://github.com/user-attachments/assets/52187ff7-5685-49fa-b9b1-0e54a41267a7)
+![未携带来源信息的请求示意](https://github.com/user-attachments/assets/3e3eaff3-5dee-4f30-8864-d6479ca08317)
 
 看到了吗？正常显示的那张图片的HTTP请求中没有Referer，所以我们得到了正常的结果
 
 那么问题来了——Referer是怎么去除的呢？
 
-当时我用到了 [referrer-killer](https://github.com/jpgerek/referrer-killer)。原来的写法如下，示例中的图片地址已换成归档链接。
+当时我用到了 [referrer-killer](https://github.com/jpgerek/referrer-killer)。
 
 {% highlight HTML %}
 
@@ -106,3 +102,5 @@ document.getElementById('noreferer').innerHTML = ReferrerKiller.imageHtml('https
 如果你觉得本文对你有帮助，欢迎打赏我一杯咖啡钱，支持我写出更多好文章~
 
 ![支持作者的打赏二维码](/assets/images/qrcode.png)
+
+[^policy]: 浏览器通常采用 [strict-origin-when-cross-origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy)。同源请求可带上路径和查询串，跨源访问 HTTPS 时通常只发送源，从 HTTPS 降级到 HTTP 时不发送 `Referer`。

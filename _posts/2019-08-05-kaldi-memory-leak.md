@@ -91,7 +91,7 @@ test.clear();
 test.shrink_to_fit();
 ```
 
-> **2026 年校订**　[`shrink_to_fit()`](https://eel.is/c++draft/vector.capacity) 只是请求，实现可以忽略它。即使内存已经交还给分配器，进程的常驻内存也未必立即下降。
+[`shrink_to_fit()`](https://eel.is/c++draft/vector.capacity) 只是请求，实现可以忽略它。即使内存已经交还给分配器，进程的常驻内存也未必立即下降。
 
 在NVIDIA工程师的实现当中，有好几处类似这种没有正确释放vector内存的情况，一一更正之后内存占用下降到了30G左右。由于这部分不是本文的重点，具体的截图就不贴出来了。
 

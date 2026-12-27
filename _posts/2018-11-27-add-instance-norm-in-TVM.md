@@ -128,7 +128,7 @@ class InstanceNorm(OnnxOpConverter):
 - `tvm/nnvm/include/nnvm/top/nn.h`
 - `tvm/nnvm/src/top/nn/nn.cc`
 
-当年在 NNVM 中注册算子，主要有以下几步。
+在 NNVM 中注册算子，主要有以下几步。
 
 1. 头文件中的`Parameter Registration`，定义该OP中有哪些参数
 2. `Attribute Inference`，包括shape和type的inference
@@ -300,11 +300,11 @@ def schedule_instance_norm(outs):
 
 se_resnet_101的ONNX模型中SE结构
 
-![带偏置的全连接层导出为 Gemm](https://github.com/user-attachments/assets/345af2ca-6f81-4304-a2c8-d4e81c075c37)
+![带偏置的全连接层导出为 Gemm](https://github.com/user-attachments/assets/820f1a1b-3dd7-4dcc-bd82-f0d764f89688)
 
 se_resnet_101_ibn_a的ONNX模型中SE结构
 
-![无偏置全连接层导出为 Transpose 和 MatMul](https://github.com/user-attachments/assets/6f43ff6f-fe0a-4653-a70f-654e375df6ce)
+![无偏置全连接层导出为 Transpose 和 MatMul](https://github.com/user-attachments/assets/9f8bd8d5-4901-4c22-bfb1-26a2d541a1ab)
 
 所以，解决的思路有两种
 

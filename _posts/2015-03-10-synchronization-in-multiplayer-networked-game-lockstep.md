@@ -170,7 +170,7 @@ Lockstep同步机制是非常严格的，中途加入游戏是从技术上来讲
 
 接上一个问题，如果`Warcraft III`是严格的Lockstep同步机制，那么一定会出现一人卡、大家都卡的情况，而事实上只有当我们是主机时才会出现这种情况，其他情况下我们延迟高甚至掉线都不影响其他玩家的操作。
 
-那么 `Warcraft III` 使用的到底是什么同步机制呢？下面是当年我在 [What Every Programmer Needs To Know About Game Networking](https://gafferongames.com/post/what_every_programmer_needs_to_know_about_game_networking/) 的评论里读到的一种解释。原评论现已不在这个页面上，这部分保留为当时的推测。
+那么 `Warcraft III` 使用的到底是什么同步机制呢？下面是我在 [What Every Programmer Needs To Know About Game Networking](https://gafferongames.com/post/what_every_programmer_needs_to_know_about_game_networking/) 的评论里读到的一种猜测。
 
 >
 TOADCOP
@@ -222,5 +222,5 @@ Lockstep是出现较早的一种同步机制，不过现在很多RTS游戏中依
 ## 0x05 相关资料
 
 - 教材：[《Algorithms and Networking for Computer Games》](http://iclass.iuea.ac.ug/intranet/E-books/COMPUTER_BOOKS/John.Wiley.and.Sons.Algorithms.and.Networking.for.Computer.Games.Jul.2006.pdf)
-- 课程：CS4344 Networked and Mobile Games（当年的课程归档页已下线）
+- 课程：CS4344 Networked and Mobile Games
 - 硕士论文：[Hybrid Peer-to-Peer Solution for MMORPGs](http://www.diva-portal.org/smash/get/diva2:347749/FULLTEXT01.pdf)

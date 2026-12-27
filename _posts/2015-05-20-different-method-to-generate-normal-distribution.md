@@ -253,7 +253,7 @@ $$
 
 证明过程就不细说了，知道怎么用就行了，感兴趣的可以看看这个文档
 
-- [Rejection Sampling（替代失效的课件）](https://bookdown.org/rdpeng/advstatcomp/rejection-sampling.html)
+- [Rejection Sampling](https://bookdown.org/rdpeng/advstatcomp/rejection-sampling.html)
 
 不过在高维的情况下，拒绝采样会出现两个问题，第一是合适的$$q$$分布比较难以找到，第二是很难确定一个合理的$$k$$值。这两个问题会造成图中灰色区域的面积变大，从而**导致拒绝率很高，无用计算增加**。
 
@@ -373,7 +373,7 @@ $$R=\sqrt{-2\ln X_1},\qquad \Theta=2\pi X_2.$$
 
 $$Y_1=R\cos\Theta,\qquad Y_2=R\sin\Theta.$$
 
-> **2026 年校订**　原来的推导漏掉了雅可比行列式的绝对值，得出了负的概率密度。这里分两步算，也就不用担心反正切函数选错象限了。
+不妨把这个变换拆成两步来算，注意对雅可比行列式取绝对值。
 
 对 $$r\ge 0$$，有
 
@@ -428,7 +428,7 @@ plt.show()
 
 ![Box–Muller 方法生成的正态样本](https://github.com/bindog/bindog.github.com/assets/8023481/e449bcce-f0f7-4d29-8cba-15c29b35435f)
 
-当时在我的机器上，1 千万个样本大约 1 秒就算完了。这里把切片改成了 Python 3 也能用的写法，即使样本数是奇数，也会返回指定数量。
+在我的机器上，1 千万个样本大约 1 秒就算完了。最后做一次切片，这样样本数是奇数时也不会多返回一个。
 
 ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布的随机数，所以可以把其中一个保存起来，下次直接使用即可。本文刚开始的那段代码中`nextNextGaussian`就是用来保存它的~
 
@@ -451,7 +451,7 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 - 当任意选定一个`R[i]`在其中抽样`(x,y)`，若`x<x[i+1]`，`y`必然在曲线下方，满足条件，接受`x`；若`x[i+1]<x<x[i]`，则还需要进一步判断。同样这里`R[0]`和`tail`中的样本需要进行特殊处理
 - 这里为了方便解释，只用了几个矩形，在程序实现的时候，一般使用`128`或`256`个矩形
 
-当时上传的三份实现已经无法下载。想对着源码看的同学，可以参考下面三个公开实现。不同版本在分层和尾部处理上各有取舍。
+想对着源码看的同学，可以参考下面三个公开实现。不同版本在分层和尾部处理上各有取舍。
 
 - [C · NumPy 的 random_standard_normal](https://github.com/numpy/numpy/blob/0eb560c6dffac4213394427ca40b6fa82ed58535/numpy/random/src/distributions/distributions.c)
 - [C# · Redzen 的 ZigguratGaussian](https://github.com/colgreen/Redzen/blob/edd7e1986d2057f6cfa662ccc24ee70fe27fffcd/Redzen/Numerics/Distributions/Double/ZigguratGaussian.cs)
@@ -463,7 +463,7 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 ## 0x06 总结
 
-这张性能图保留的是当年的测试结果，换一台机器或换一个库，速度排名可能会变。实际在 Python 中做模拟，可以先试试 NumPy 的 [Generator.standard_normal](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.standard_normal.html)，需要优化时再拿自己的数据做比较。
+换一台机器或换一个库，速度排名可能就变了。实际在 Python 中做模拟，可以先试试 NumPy 的 [Generator.standard_normal](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.standard_normal.html)，需要优化时再拿自己的数据做比较。
 
 再说点题外话，作为一名普通的程序员，对于很多东西往往不需要了解的非常深入，说白了“会用就行了”。但是有的时候探寻其背后的原理往往能发现别人领会不到的数学之美，这也是写程序之余的一点乐趣吧~
 
@@ -473,11 +473,11 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 ## 0x07 参考资料
 
-- [大数定律与中心极限定理（MIT 18.05 替代讲义）](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class06-prep-b.pdf)
+- [大数定律与中心极限定理（MIT 18.05）](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class06-prep-b.pdf)
 - [Jacobian 矩陣與行列式](https://ccjou.wordpress.com/2012/11/26/jacobian-%E7%9F%A9%E9%99%A3%E8%88%87%E8%A1%8C%E5%88%97%E5%BC%8F/)
 - [从随机过程到马尔科夫链蒙特卡洛方法](http://www.cnblogs.com/daniel-D/p/3388724.html)
-- [Python 伪随机数生成器说明（替代已失效的课件）](https://docs.python.org/3/library/random.html)
-- [Box-Muller Transformation（替代已失效的变量变换讲义）](https://mathworld.wolfram.com/Box-MullerTransformation.html)
+- [Python 伪随机数生成器说明](https://docs.python.org/3/library/random.html)
+- [Box-Muller Transformation](https://mathworld.wolfram.com/Box-MullerTransformation.html)
 - [Box-Muller Transform Normality](http://math.stackexchange.com/questions/1005236/box-muller-transform-normality)
 - [The Ziggurat Method for Generating Random Variables](https://www.jstatsoft.org/article/view/v005i08)
 - [The Ziggurat Algorithm for Random Gaussian Sampling](http://heliosphan.org/zigguratalgorithm/zigguratalgorithm.html)

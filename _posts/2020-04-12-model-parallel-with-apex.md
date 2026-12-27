@@ -30,9 +30,7 @@ tags:
 
 ## 混合精度训练
 
-当时我们的训练框架是 PyTorch，混合精度用的是 NVIDIA 的 [Apex](https://github.com/NVIDIA/apex)。下面记录这个版本的改造过程。
-
-> **2026 年校订**　新项目可以直接用 [PyTorch AMP](https://docs.pytorch.org/docs/stable/amp.html)。CUDA 上以 FP16 训练时，常用 `torch.amp.autocast("cuda")` 包住前向和损失计算，在这个上下文外调用 `scaler.scale(loss).backward()`、`scaler.step(optimizer)` 和 `scaler.update()`。这里的 `scaler` 是 `torch.amp.GradScaler("cuda")` 的实例。下文的 `amp.initialize` 等是 Apex 的旧接口。
+我们的训练框架用的是 PyTorch，混合精度训练用的是 NVIDIA 的 [Apex](https://github.com/NVIDIA/apex)。[^amp]
 
 刚才提到混合精度训练中的trick，这篇[论文](https://arxiv.org/pdf/1710.03740.pdf)是必读文献，里面囊括了几个非常重要的trick：FP32 master  copy of weights和loss scaling等
 
@@ -100,7 +98,7 @@ pytorch官方文档中有专门的一篇[教程](https://docs.pytorch.org/docs/s
 
 ## 总结
 
-原来的 `apex_debug` 分支链接已经失效。这里保留[项目仓库](https://github.com/bindog/pytorch-model-parallel)，仓库当前版本可能与本文示例有出入。
+模型并行部分的代码可以在 [GitHub](https://github.com/bindog/pytorch-model-parallel) 上找到。
 
 
 如果觉得本文对您有帮助，欢迎打赏我一杯奶茶钱~
@@ -113,3 +111,5 @@ pytorch官方文档中有专门的一篇[教程](https://docs.pytorch.org/docs/s
 - [[PDf]混合精度神经网络训练：理论与实践](http://on-demand.gputechconf.com/gtc-cn/2018/pdf/CH8302.pdf)
 - [Pytorch autograd backward详解](https://zhuanlan.zhihu.com/p/83172023)
 - [Mixed Precision Training](https://arxiv.org/abs/1710.03740)
+
+[^amp]: PyTorch 后来内置了 [AMP](https://docs.pytorch.org/docs/stable/amp.html)。在 CUDA 上用 FP16 训练时，可以搭配 `torch.amp.autocast("cuda")` 和 `torch.amp.GradScaler("cuda")`。

@@ -84,7 +84,7 @@ cowsay -f tux                   # Put the resulting word into Tux's mouth
 
 ![七个 Unix 进程间的管道](https://github.com/user-attachments/assets/93f71490-8bd1-4240-a0b7-b293fa6d021c)
 
-> **2026 年校订**　原图把管道标成了 512 字节。Bash 的 `ulimit -p` 以 512 字节为单位，不能据此读出一条管道的实际容量。在 Linux 上可用 [F_GETPIPE_SZ](https://man7.org/linux/man-pages/man2/F_GETPIPE_SZ.2const.html) 查询容量。另一个常见的值 [PIPE_BUF](https://man7.org/linux/man-pages/man7/pipe.7.html) 规定多进程写入时能保证原子性的长度上限。比如在这次复核的机器上，前者是 65,536 字节，后者是 4,096 字节。
+Bash 的 `ulimit -p` 以 512 字节为单位，不能据此读出一条管道的实际容量。在 Linux 上可用 [F_GETPIPE_SZ](https://man7.org/linux/man-pages/man2/F_GETPIPE_SZ.2const.html) 查询容量。另一个常见的值 [PIPE_BUF](https://man7.org/linux/man-pages/man7/pipe.7.html) 规定多进程写入时能保证原子性的长度上限。
 
 ## 0x02 性能和复杂度
 管道的另一个优点就是它天生的高性能。我们对上面的命令稍作修改以观察其中每一个过滤器组件的内存和CPU占用率
@@ -101,7 +101,7 @@ cowsay -f tux                   # Put the resulting word into Tux's mouth
 
 (注意：如果你使用的是`Linux`，可以使用`-v`选项实现同样的效果。`2> something.time.txt`会将`stderr`重定向到文件中)
 
-看一下原作者当时测到的各进程最大驻留内存。图中的 `ack` 是笔误，命令中实际用的是 `awk`。
+再看看这几个进程各自占了多少内存。图中标成 `ack` 的那一项对应上面的 `awk`。
 
 ![原实验中各命令的内存占用](https://github.com/user-attachments/assets/d51e62aa-088f-4ea1-aa9e-7e1115ec64f9)
 

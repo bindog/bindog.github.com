@@ -35,7 +35,7 @@ tags:
 
 一般大家比较常见的并行模式是数据并行，也就是PyTorch里面提供的`nn.DataParallel`，在使用多卡的时候，会自动在batch_size这个方向上做划分，把计算量分摊到不同的显卡上面。注意在这种模式下面，**每张显卡上都有一个完整的模型副本**。对于普通的数据集来说这种方式并不会有太大问题，但是在应对人脸识别这种应用时，如果有百万甚至上亿类别的数据量级，这种方式就会有问题了。我们可以简单计算一下最后FC层的参数数量需要占用的显存空间。假设权重以单精度FP32进行存储(需要4个字节)，人脸特征维数为512，人脸的类别有1000万，那么最后FC层参数所需要的存储空间为 20.48 GB（约 19.07 GiB），这还没有算上网络当中其他参数以及中间结果所需要的空间，以当年的 GTX 1080 Ti 来看，这肯定是装不下的。
 
-> **2026 年校订**　现在做多卡数据并行，PyTorch [推荐使用 DistributedDataParallel](https://docs.pytorch.org/docs/stable/generated/torch.nn.DataParallel.html)（DDP）。每个进程通常各有一份模型，输入分片由调用方处理。单个全连接层太大、一张卡放不下的问题，单用 DDP 依然解决不了。
+换成 PyTorch [推荐的 DistributedDataParallel](https://docs.pytorch.org/docs/stable/generated/torch.nn.DataParallel.html) 呢？通常每张卡上还是有一份完整的模型，单个全连接层太大、一张卡放不下的问题依然解决不了。
 
 刚才我们说了，在多卡数据并行的模式下，每张显卡上都会有一个完整的模型副本，但是我们仔细分析一下就会发现，在FC层上有着很大的改进空间。如果说前面的卷积层部分存在着很复杂的连接和依赖关系，我们很难把它们划分到不同的显卡上以节省空间。FC层天生就具备着可划分的属性，它无非就是一个简单的矩阵乘法和加法(有bias的情况下)，我们计算0~1000类别的logits和5000~6000类别的logits是完全独立互不影响的。因此，在多卡的情况下，我们完全可以利用这个特性将FC层划分为多个部分分别计算。这样一来，每张显卡存储的模型就变成了：**FC层之前的网络副本和FC层的一部分**，在刚才的例子中，如果我们用到8张显卡，那么FC层分摊到每个显卡上的存储空间大约只有2GB多，这是完全可以接受的。
 
@@ -135,7 +135,7 @@ def stable_softmax(x):
 
 这里要定制求导规则，得实现 `torch.autograd.Function`。单给 `nn.Module` 写一个同名的 `backward` 方法，自动求导引擎不会调用它。`backward` 应为 `forward` 的各个输入按顺序返回梯度，不可求导的参数对应 `None`。
 
-> **2026 年校订**　以下是当年的接口和计算思路。新代码请用 [静态方法和 `apply`](https://docs.pytorch.org/docs/stable/notes/extending.html)。跨卡拼接前先把张量放到同一设备。旧版还漏乘了上游传入的 `loss_grad`，只有上游梯度等于 1 时才凑巧算对。这个坑在[后续的混合精度实验](/blog/2020/04/12/model-parallel-with-apex/)里踩到了。
+这里有个容易忽略的地方。`backward` 算出的梯度还得乘以上游传来的 `loss_grad`。下面这段代码漏了这一步，只有 `loss_grad` 等于 1 时才凑巧算对。这个坑在[后来的混合精度实验](/blog/2020/04/12/model-parallel-with-apex/)里就踩到了。[^autograd]
 
 ```python
 class ModelParallelCrossEntropy(nn.Module):
@@ -288,3 +288,5 @@ python train.py --gpus=0,1,2,3 --data_path=/your/data/path --num_classes=3000000
 如果觉得本文对您有帮助，欢迎打赏我一杯咖啡钱~
 
 ![支持作者的打赏二维码](/assets/images/qrcode.png)
+
+[^autograd]: 新版 PyTorch 自定义 `Function` 用[静态方法和 `apply`](https://docs.pytorch.org/docs/stable/notes/extending.html)。跨卡拼接前要先把张量移到同一设备。

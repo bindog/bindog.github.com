@@ -18,8 +18,6 @@ tags:
 
 ## 0x00 前言
 
-> **存档说明**　这里记录的是 2015 年的搜索结果和页面状态。原截图已失效，配图为当年现象的示意，文中的地址和返回内容可能已发生变化。
-
 有同学评论说之前[绕过新浪访客系统的方法](/blog/2014/10/15/set-the-ua-to-bypass-sina-visitor-system/)不能用了，我测试了一下，确实不能用了。原因很简单，新浪现在强制登录，没有cookie就是不行，即便是搜索引擎的爬虫也不行。
 
 
@@ -31,15 +29,15 @@ tags:
 
 现在用谷歌搜索出来的结果是这个样子的
 
-![搜索摘要中的访客页和其他条目](https://github.com/user-attachments/assets/6b465d49-1dcb-4fb6-ba3b-83c130e35529)
+![搜索摘要中的访客页和其他条目](https://github.com/user-attachments/assets/9cdc700d-9951-46a8-8571-d31afc9bcfee)
 
 和之前的对比一下
 
-![更早的微博搜索摘要示意](https://github.com/user-attachments/assets/ea9a5521-0092-4007-aeba-083ca21429c4)
+![更早的微博搜索摘要示意](https://github.com/user-attachments/assets/fdbf5236-326d-4826-8131-c216c02f3468)
 
 百度同样也被ban了
 
-![当时的百度快照示意](https://github.com/user-attachments/assets/69f72e7f-08d9-4fe7-8ccd-3ed8cc1673e1)
+![当时的百度快照示意](https://github.com/user-attachments/assets/82a7ac94-d50c-4b27-acdc-6b7d0659b3fb)
 
 快照里同样也是空的
 

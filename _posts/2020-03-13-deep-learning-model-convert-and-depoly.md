@@ -218,9 +218,7 @@ python3 -m tf2onnx.convert --input xxxx.pb --inputs pb_input:0 --inputs-as-nchw 
 
 ### PyTorch模型转ONNX
 
-当年有些模型直接用 TorchScript 就能部署，也有些模型经由 ONNX 交给别的推理引擎。下面保留当时使用的导出示例。
-
-> **2026 年校订**　新版 PyTorch 可用 [`torch.onnx.export`](https://docs.pytorch.org/docs/stable/onnx.html) 的 `dynamo=True` 导出路径，动态维度优先用 `dynamic_shapes` 声明。旧导出器用 `dynamic_axes`。导出前先调用 `model.eval()`，并按部署端实际支持的算子集选择 `opset_version`。
+有些模型直接用 TorchScript 就能部署，有些则需要经由 ONNX 交给别的推理引擎。以 PyTorch 导出 ONNX 为例，导出前先调用 `model.eval()`，再根据推理引擎支持的算子集选择 `opset_version`。[^onnx]
 
 ```python
 import torch
@@ -262,3 +260,5 @@ ONNX实际只是一套标准，里面只不过存储了网络的拓扑结构和�
 如果觉得本文对您有帮助，欢迎打赏我一杯咖啡钱~
 
 ![支持作者的打赏二维码](/assets/images/qrcode.png)
+
+[^onnx]: 用 [`torch.onnx.export`](https://docs.pytorch.org/docs/stable/onnx.html) 导出时，`dynamo=True` 对应的动态维度参数是 `dynamic_shapes`，旧导出器用的是 `dynamic_axes`。

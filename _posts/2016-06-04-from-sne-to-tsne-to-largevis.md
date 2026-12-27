@@ -115,9 +115,9 @@ k-d 树一般沿坐标轴切分空间。到了高维空间，即使树很平衡�
 
 LINE，即Large-scale Information Network Embedding，是唐建大神2015年的一项工作(*www'15*)。内容依旧很好很强大，而且代码是开源的。
 
-一句话概括，LINE是“Embed Everything”思想在网络表示中的发扬光大。自从Mikolov开源word2vec以来，词向量(word embedding)的概念在NLP界可谓是火得一塌糊涂，embedding的概念更是快速渗透到其他各研究领域。entity embedding、relation embedding...等如雨后春笋般涌现，让人忍不住想问一句，什么都能拿来做 embedding 吗？（原来的推文截图已经遗失，下面按大意重画了一张图。）
+一句话概括，LINE是“Embed Everything”思想在网络表示中的发扬光大。自从Mikolov开源word2vec以来，词向量(word embedding)的概念在NLP界可谓是火得一塌糊涂，embedding的概念更是快速渗透到其他各研究领域。entity embedding、relation embedding...等如雨后春笋般涌现，让人忍不住想问一句，什么都能拿来做 embedding 吗？
 
-![词语、实体与关系都可以做向量嵌入的示意图](https://github.com/user-attachments/assets/6f4b62b3-0f86-41c3-af35-3beec95cf7de)
+![词语、实体与关系都可以做向量嵌入的示意图](https://github.com/user-attachments/assets/d8952d9b-eb2c-4f6b-b0bd-e9ee4a392f7e)
 
 当然，这里完全没有贬低LINE的意思，事实上LINE的工作是非常出色的，主要有两大突出贡献：一是能够适应各种类型(无向边或有向边、带权值不带权值的)的大规模(百万级节点、十亿级边)网络，而且能够很好的捕获网络中的一阶和二阶相似性；二是提出了非常给力的**边采样算法**(edge-sampling algorithm)，大幅降低了LINE的时间复杂度，使用边采样算法后时间复杂度与网络中边的数量呈线性关系。LargeVis的高效也得益于LINE及其边采样算法。
 
@@ -326,7 +326,7 @@ plt.show()
 
 刚才预备知识部分说到，像$$t$$分布这样的长尾分布，在处理小样本和异常点时有着非常明显的优势，例如下面这个图：
 
-![异常点对高斯与 t 分布拟合的影响](https://github.com/user-attachments/assets/02fbb01e-faf5-4370-9025-9e8f933d984e)
+![异常点对高斯与 t 分布拟合的影响](https://github.com/user-attachments/assets/fc7cf50f-1b6f-42b2-8171-1e3499845912)
 
 从图中可以看到，在没有异常点时，$$t$$分布与高斯分布的拟合结果基本一致。而在第二张图中，出现了部分异常点，由于高斯分布的尾部较低，对异常点比较敏感，为了照顾这些异常点，高斯分布的拟合结果偏离了大多数样本所在位置，方差也较大。相比之下，$$t$$分布的尾部较高，对异常点不敏感，保证了其鲁棒性，因此其拟合结果更为合理，较好的捕获了数据的整体特征。
 那么如何利用$$t$$分布的长尾性来改进SNE呢？我们来看下面这张图，注意这个图并不准确，主要是为了说明$$t$$分布是如何发挥作用的。
@@ -351,7 +351,7 @@ $$
 
 ![COIL-20 数据集的四种降维结果](https://github.com/user-attachments/assets/33b7d10b-9bdf-4560-b3a1-f9a45641bbc2)
 
-想看更多对比图可以去看原论文。这里再给大家看一段 t-SNE 迭代的动画。重绘时取了 MNIST 测试集的前 800 张图片，困惑度设为 30，跑了 500 步。颜色表示真实标签，坐标范围随每帧调整。
+想看更多对比图可以去看原论文。这里再给大家看一段 t-SNE 迭代的动画。取 MNIST 测试集的前 800 张图片，困惑度设为 30，跑了 500 步。颜色表示真实标签，坐标范围随每帧调整。
 
 ![MNIST 子集的 t-SNE 迭代过程](https://github.com/user-attachments/assets/09919685-5729-460d-aebf-980ded30913b)
 
@@ -455,7 +455,7 @@ $$p_{ij}=P(e_{ij}=1)=f(\lVert y_i-y_j\rVert).$$
 
 $$L=\prod_{(i,j)\in E}p_{ij}^{w_{ij}}\prod_{(i,j)\in\bar E}(1-p_{ij})^\gamma.$$
 
-> **2026 年校订**　原文把距离多平方了一次，取对数时又漏了两个对数符号。对照 [LargeVis 原论文](https://arxiv.org/abs/1602.00370) 的第 3.2 节，乘积取对数后应当得到两项之和。
+按照 [LargeVis 论文](https://arxiv.org/abs/1602.00370) 第 3.2 节的做法，两边取对数，乘积就变成了求和。
 
 $$
 \begin{aligned}
@@ -489,7 +489,7 @@ LargeVis 还用异步随机梯度下降来优化布局。按原论文的分析�
 
 ![原论文的计算时间与分类准确率对比](https://github.com/user-attachments/assets/d17e39b4-4abd-4685-b344-9fca58de575e)
 
-> **后续更新**　写文章时 LargeVis 的代码尚未公开。现在可以在 GitHub 上看到[作者发布的实现](https://github.com/lferry007/LargeVis)，其中的构建说明对应当年的开发环境。
+感兴趣的同学可以看看作者在 GitHub 上放出的 [LargeVis 源码](https://github.com/lferry007/LargeVis)。
 
 ## 0x06 总结
 

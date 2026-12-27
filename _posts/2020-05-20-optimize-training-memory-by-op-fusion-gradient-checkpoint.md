@@ -76,8 +76,7 @@ swish(x) = x * sigmoid(x)
 
 x的梯度可以直接根据新的规则求出，而在新的规则下，我们只需要保留x这一个中间结果即可，sigmoid(x)可以根据x求出。
 把多个基础运算合起来定义求导规则，就可以选择保存哪些中间结果、哪些留到反向传播时重算。能省多少显存，还得看框架原来保存了什么。
-所以说，自动求导框架虽然省事，但是其缺陷也很明显，由于大部分求导规则是面向通用的函数，很难针对特定的场景进行自动优化而导致显存浪费。对swish activation这样的函数，只能依靠工程师的经验手动的进行优化。
-> **2026 年校订**　这里的 `x * sigmoid(x)` 已有内置算子 [`torch.nn.SiLU`](https://docs.pytorch.org/docs/stable/generated/torch.nn.SiLU.html)。手写的例子保留下来方便理解求导过程。文末的速度和显存数字是旧版环境的实测结果。
+自动求导框架虽然省事，但通用的求导规则很难照顾到每一种算子组合。就拿 Swish 来说，如果框架已经提供了融合算子，比如 PyTorch 的 [`torch.nn.SiLU`](https://docs.pytorch.org/docs/stable/generated/torch.nn.SiLU.html)，就可以直接用它来算 `x * sigmoid(x)`。
 需要指出的是，现有的一些框架如TVM和TensorRT也能自动的对某些算子进行融合，进而大大提高计算效率，降低显存消耗，但是这些都属于部署阶段了，而本文讨论的均为训练阶段。
 
 类似的优化案例还有[inplace-abn](https://github.com/mapillary/inplace_abn)，针对的是类似`BN-ReLU-Conv`这样的常见结构组合，如下所示
@@ -125,9 +124,7 @@ $$
 
 如果折中一下呢？陈天奇等人在 [Training Deep Nets with Sublinear Memory Cost](https://arxiv.org/abs/1604.06174) 中讨论了这个思路。在网络中间保留一些检查点，反向传播用到没有保存的中间结果时，再从检查点出发重算相应的一段。
 
-从代码层面来看，[原版实现](https://github.com/cybertronai/gradient-checkpointing)用的是tensorflow，由于是静态图的缘故，需要用到grapheditor等一系列骚操作，而且包含了很多“智能”寻找bottleneck选择为checkpoint的代码，很容易劝退新人。但是如果看一下pytorch的[官方实现](https://github.com/pytorch/pytorch/blob/176174a68ba2d36b9a5aaef0943421682ecc66d4/torch/utils/checkpoint.py#L55)，你会惊讶的发现`gradient-checkpoint`的核心部分出奇的简单，这也算是动态图以及pytorch的一点小优势吧，当然pytorch版本的实现并不包括智能寻找checkpoint点的功能，需要人为设定。核心代码如下所示：
-
-> **2026 年校订**　下面是旧版实现的节选。现在可直接调用 [`torch.utils.checkpoint.checkpoint`](https://docs.pytorch.org/docs/stable/checkpoint.html)，显式传入 `use_reentrant=False`。重算时函数的行为要和前向一致，尤其要留意随机数和可变的全局状态。旧示例中对 `.grad()` 的限制只适用于可重入实现。
+从代码层面来看，[原版实现](https://github.com/cybertronai/gradient-checkpointing)用的是tensorflow，由于是静态图的缘故，需要用到grapheditor等一系列骚操作，而且包含了很多“智能”寻找bottleneck选择为checkpoint的代码，很容易劝退新人。但是如果看一下pytorch的[官方实现](https://github.com/pytorch/pytorch/blob/176174a68ba2d36b9a5aaef0943421682ecc66d4/torch/utils/checkpoint.py#L55)，你会惊讶的发现`gradient-checkpoint`的核心部分出奇的简单，这也算是动态图以及pytorch的一点小优势吧，当然pytorch版本的实现并不包括智能寻找checkpoint点的功能，需要人为设定。[^checkpoint]核心代码如下所示：
 
 ```python
 class CheckpointFunction(torch.autograd.Function):
@@ -205,3 +202,5 @@ pytorch在用户自定义扩展上也是做了非常多的支持，用户能非�
 如果觉得本文对您有帮助，欢迎打赏我一杯奶茶钱~
 
 ![支持作者的打赏二维码](/assets/images/qrcode.png)
+
+[^checkpoint]: [`torch.utils.checkpoint.checkpoint`](https://docs.pytorch.org/docs/stable/checkpoint.html) 推荐显式传入 `use_reentrant=False`。示例中对 `.grad()` 的限制只适用于可重入实现。

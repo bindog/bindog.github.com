@@ -19,13 +19,9 @@ tags:
 
 ## 0x00 背景
 
-> **存档说明**　这篇文章记录 2017 年的竞赛环境。原截图已失效，以下配图按文意重新绘制，省略了请求内容和具体答案。
-
-在今年的Google CTF 2017中，有这样的一道题目The X Sanitizer，大概长这个样子，
+在今年的Google CTF 2017中，有这样的一道题目The X Sanitizer[^imports]，大概长这个样子，
 
 ![The X Sanitizer 题目界面示意](https://github.com/user-attachments/assets/627ab7e6-6921-4a1c-bd0f-a405f3c24563)
-
-> **2026 年校订**　这是 2017 年的赛题记录。文中用到的 HTML Imports 已随 [Chrome 80](https://developer.chrome.com/blog/chrome-80-deps-rems) 移除。站内的演示已下线，下面保留界面示意，方便对照当年的解题过程。
 
 
 
@@ -429,3 +425,5 @@ Web应用中的编码历来都是问题的多发地，无论是曾经IE中的`ut
 - https://kitctf.de/writeups/googlectf/x-sanitizer
 - [JSON hijacking minichallenge](http://vwzq.net/challenge/jsonhijack.html)
 - [UTF-16によるContent Security Policyの迂回](http://masatokinugawa.l0.cm/2012/05/utf-16content-security-policy.html)
+
+[^imports]: 这道题用到的 HTML Imports 已在 [Chrome 80](https://developer.chrome.com/blog/chrome-80-deps-rems) 中移除。

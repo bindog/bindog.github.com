@@ -187,6 +187,13 @@ summary::-webkit-details-marker { display: none; }
 .prose a:hover, .afterword a:hover { color: var(--hover); text-decoration-color: currentColor; }
 .prose blockquote { padding: .95em 1.25em; background: #ecf8f8; color: var(--text); font-size: .96em; }
 .prose blockquote strong:first-child { color: var(--accent); }
+.prose sup[role="doc-noteref"] { font-size: .72em; line-height: 0; white-space: nowrap; }
+.prose a.footnote { padding: .35em .15em; font-weight: 550; text-decoration: none; }
+.footnote::before { content: "["; }
+.footnote::after { content: "]"; }
+.footnotes { border-top: 1px dashed var(--line); font-size: .94rem; color: var(--muted); }
+.prose .reversefootnote { padding: .25em; text-decoration: none; font-weight: 550; }
+.footnotes li:target, sup:target .footnote { background: #fff2b5; }
 .prose ul, .prose ol, .afterword ul { padding-left: 1.55em; margin-bottom: 0; }
 .prose li + li { margin-top: .35em; }
 .prose ul, .afterword ul { list-style-type: square; }

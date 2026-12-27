@@ -22,8 +22,6 @@ tags:
 
 最近在学习`Python`的过程中再次遇到了这个问题，决定认认真真把编码问题搞清楚，同时也把经验和心得分享给大家。如有谬误，欢迎大家批评指正~
 
-> **2026 年校订**　文中的实验使用旧版 Windows 记事本和 Python 2。微软从 [Windows 10 预览版 18298](https://blogs.windows.com/windows-insider/2018/12/10/announcing-windows-10-insider-preview-build-18298/) 开始将新文件默认编码改为不带 BOM 的 UTF-8。[Python 2 也已停止维护](https://www.python.org/doc/sunset-python-2/)。旧例子保留在这里，文末补了 Python 3 的写法。
-
 
 
 
@@ -60,9 +58,9 @@ print repr(teststr.encode("gbk"))
 {% endhighlight %}
 再来看看当时那台 Windows 机器上，记事本是怎么存这两个字的。旧版保存对话框里有四个选项。
 
-![旧版记事本的四种保存选项](https://github.com/user-attachments/assets/1b892325-1872-46ff-bd2b-3c0780e3ed2d)
+![旧版记事本的四种保存选项](https://github.com/user-attachments/assets/3f38d97c-c1ad-42bf-b58e-235f57f21288)
 
-其中默认的是`ANSI`，我们分别用这4种方式保存“联通”两个字并用`010Editor`打开查看
+默认选中的是 `ANSI`。[^notepad]我们分别用这 4 种方式保存“联通”两个字，再用 `010Editor` 打开看看。
 
 以 `ANSI` 保存。这里使用简体中文系统的代码页 936，别的机器上 [ANSI 代码页可能不同](https://learn.microsoft.com/en-us/windows/win32/intl/code-page-identifiers)。
 
@@ -89,7 +87,7 @@ print repr(teststr.encode("gbk"))
 如果你看过了第一部分的基础知识，那么就应该清楚`utf-8`的编码规则
 ![UTF-8 的一至四字节结构](https://github.com/user-attachments/assets/eb9ee8a8-050a-4b9a-b335-f92ca8341458)
 
-下面保留当时用来说明问题的正则。它只粗略检查字节形状，放过了很多非法序列，甚至接受了早已淘汰的五、六字节形式。
+拿下面这个正则表达式来判断会怎么样呢？它只粗略检查字节的排列，连早已淘汰的五、六字节形式也能通过。
 
 {% highlight python %}
 [\x01-\x7f]|[\xc0-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf]{2}|[\xf0-\xf7][\x80-\xbf]{3}|[\xf8-\xfb][\x80-\xbf]{4}|[\xfc-\xfd][\x80-\xbf]{5}
@@ -260,12 +258,12 @@ DFA0	郀	摺	撷	撸	撙	撺	擀	擐	擗	擤	擢	攉	攥	攮	弋	忒
 DFB0	甙	弑	卟	叱	叽	叩	叨	叻	吒	吖	吆	呋	呒	呓	呔	呖
 {% endhighlight %}
 
-当年我还试过“昆莱山”三个字（你们懂的），也遇到了乱码。表里的字只表示可能触发那种误判，换一个编辑器或版本，结果可能完全不同。
+我还试过“昆莱山”三个字（你们懂的），也遇到了乱码。表里的字只表示可能触发那种误判，换一个编辑器或版本，结果可能完全不同。
 
 如果你能看明白这个例子，相信你对字符串编码会有一个更加深入的认识。
 
 ## 0x03 Python中乱码处理的一般方法
-这一节仍用 Python 2 演示。到了 Python 3，文本是 `str`，原始字节是 `bytes`。
+先用 [Python 2](https://www.python.org/doc/sunset-python-2/) 举个例子。到了 Python 3，文本是 `str`，原始字节是 `bytes`。
 
 `Python`中乱码处理的关键在于理解`str`和`unicode`的关系，它们都是`basestring`的子类，用下面一张图可以很好表示它们的关系
 ![Python 2 字节串与 Unicode 文本的编解码](https://github.com/user-attachments/assets/89541d3d-255e-4375-a29c-37984b003dcf)
@@ -369,3 +367,5 @@ Python 3 的 `len(str)` 数的是 Unicode 码点，`len(bytes)` 数的是字节�
 如果你觉得本文对你有帮助，欢迎打赏我一杯咖啡钱，支持我写出更多好文章~
 
 ![支持作者的打赏二维码](/assets/images/qrcode.png)
+
+[^notepad]: 从 [Windows 10 预览版 18298](https://blogs.windows.com/windows-insider/2018/12/10/announcing-windows-10-insider-preview-build-18298/) 起，记事本新建文件的默认编码改成了不带 BOM 的 UTF-8。

@@ -42,9 +42,7 @@ Timsort算法是Tim Peters于2002年提出的一个排序算法（以自己名�
 
 拿常见的原地快速排序举例，平均时间复杂度为 $$O(n\log n)$$，最坏可以退化到 $$O(n^2)$$，通常也不稳定。TimSort 是稳定排序，最坏时间复杂度为 $$O(n\log n)$$，遇到已经有序的输入，只需线性时间扫描。
 
-Python 的列表排序用到了 TimSort，Java SE 7 也把它用于对象数组。Java 对基本类型数组另有实现。
-
-> **2026 年校订**　本文讨论的是 2015 年前后的旧实现。对照今天的 [OpenJDK TimSort.java](https://github.com/openjdk/jdk/blob/master/src/java.base/share/classes/java/util/TimSort.java)，`mergeCollapse` 已经会额外检查下一组 run 的长度关系，栈容量也有调整。[CPython 3.11 的设计说明](https://github.com/python/cpython/blob/3.11/Objects/listsort.txt)则介绍了 Powersort 归并策略。下文的栈规则适合用来理解当年的问题。
+Python 的列表排序用到了 TimSort，Java SE 7 也把它用于对象数组。Java 对基本类型数组另有实现。[^sort]
 
 那么这么优秀的一个算法，怎么会出现Bug呢？当然这并非Timsort算法思想的问题，而是写程序的人犯的错误，原因就是Timsort太复杂了（相比其他算法而言），当初写程序的人无意中忽略了一种比较特殊的情况……
 
@@ -391,3 +389,4 @@ Task5是一个周期性请求数据的任务，预期能4ms接收到完整的遥
 5. [OpenJDK 源代码阅读之 TimSort](http://blog.csdn.net/on_1y/article/details/30109975)
 
 
+[^sort]: 新版 [OpenJDK](https://github.com/openjdk/jdk/blob/master/src/java.base/share/classes/java/util/TimSort.java) 的 `mergeCollapse` 多检查了一组 run 的长度关系，栈容量也有调整。[CPython 3.11](https://github.com/python/cpython/blob/3.11/Objects/listsort.txt) 用 Powersort 决定归并顺序。
