@@ -8,10 +8,7 @@
   min-height: 2.5rem; min-width: 4.5rem; background: #fff; color: var(--accent); border: 1px solid;
 }
 .demo button:hover { background: var(--accent); color: white; }
-.demo button::before { content: ""; width: 12px; height: 12px; background: currentColor;
-  clip-path: polygon(0 0,33% 0,33% 16%,66% 16%,66% 33%,100% 33%,100% 67%,66% 67%,66% 84%,33% 84%,33% 100%,0 100%); }
-.demo .playing::before { clip-path: polygon(0 0,33% 0,33% 100%,67% 100%,67% 0,100% 0,100% 100%,0 100%); }
-.demo canvas, .demo svg { display: block; width: 100%; height: auto; }
+.demo canvas, .demo > svg { display: block; width: 100%; height: auto; }
 .demo .maze { background: #101f39; }
 .demo line { stroke-linecap: round; }
 .demo .bars { stroke-width: 2; stroke: #192b41; }

@@ -65,6 +65,8 @@ for path in sorted(site.rglob("*.html")):
     ids[page.path] = set()
     html = path.read_text()
     assert "clientSecret" not in html and "cdn.mathjax.org" not in html, page.path
+    if "<article" in html and "<pre" in html:
+        assert '<template id="listing">' in html, page.path
     page.feed(html)
     page.close()
 
@@ -72,9 +74,19 @@ posts = [url for url in ids if re.match(r"/blog/\d{4}/", url)]
 assert len(posts) == len(list((repo / "_posts").glob("*.md"))), len(posts)
 assert seen == {uid for uid, row in attachments.items() if row["file"]}, seen.symmetric_difference(attachments)
 for path in (site / "assets/images").glob("*.svg"):
+    root = ET.parse(path).getroot()
+    if path.name in ("ui.svg", "topics.svg", "bindog.svg"):
+        assert root.get("shape-rendering") == "crispEdges", path
+        for vector in root.iter("{http://www.w3.org/2000/svg}path"):
+            # Pixel silhouettes use integer coordinates and axis-aligned segments.
+            assert re.fullmatch(r"[MmHhVvZz0-9, -]+", vector.attrib["d"]), path
     ids["/" + path.relative_to(site).as_posix()] = {
-        el.attrib["id"] for el in ET.parse(path).iter() if "id" in el.attrib
+        el.attrib["id"] for el in root.iter() if "id" in el.attrib
     }
+for path in site.rglob("*.css"):
+    for url in re.findall(r"""url\(["']?([^"')]+)""", path.read_text()):
+        assert not urlsplit(url).scheme, (path, url)
+        links.append(("/" + path.relative_to(site).as_posix(), url))
 for origin, href in links:
     link = urlsplit(urljoin(origin, href))
     if link.netloc and link.netloc != "bindog.github.io" or link.scheme not in ("", "https", "http"):

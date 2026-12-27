@@ -2,7 +2,7 @@ const article = document.querySelector("article");
 
 // Kramdown wraps TeX in \(…\) or \[…\]. Keep all other dollar signs literal.
 if (window.renderMathInElement) {
-  renderMathInElement(article, {
+  renderMathInElement(document.querySelector(".reading"), {
     delimiters: [
       { left: "\\[", right: "\\]", display: true },
       { left: "\\(", right: "\\)", display: false },
@@ -16,6 +16,30 @@ for (const table of article.querySelectorAll("table:not(.rouge-table)")) {
   frame.className = "table-scroll";
   table.before(frame);
   frame.append(table);
+}
+
+// Jekyll's highlight tag and fenced Markdown store the language in different places.
+const languages = {
+  js: "JavaScript",
+  javascript: "JavaScript",
+  cpp: "C++",
+  html: "HTML",
+  plaintext: "文本",
+};
+const template = document.getElementById("listing");
+for (const pre of article.querySelectorAll("pre")) {
+  const wrapper = pre.closest(".highlighter-rouge, figure.highlight") || pre;
+  const lang = pre.querySelector("code")?.dataset.lang
+    || wrapper.className.match(/language-([\w+-]+)/)?.[1]
+    || "plaintext";
+  const lines = pre.textContent.replace(/\n$/, "").split("\n").length;
+  const listing = template.content.firstElementChild.cloneNode(true);
+  listing.querySelector(".language").textContent = languages[lang] || lang[0].toUpperCase() + lang.slice(1);
+  listing.querySelector(".line-count").textContent = lines + " 行";
+  // Keep line numbers outside the code so copying preserves whitespace and syntax.
+  listing.querySelector(".gutter").dataset.lines = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+  wrapper.replaceWith(listing);
+  listing.querySelector(".source").append(pre);
 }
 
 // Allow keyboard scrolling only where the content is actually wider.

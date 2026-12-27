@@ -1,1 +1,7 @@
-<svg class="pixel-art" width="72" height="72" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="{{ '/assets/images/topics.svg' | relative_url }}#{{ include.name | default: 'book' }}"></use></svg>
+{% if include.name == 'corgi' %}
+  <img class="pixel-art" width="64" height="64" alt="" src="{{ '/assets/images/bindog.svg' | relative_url }}">
+{% else %}
+  <svg class="pixel-art" width="64" height="64" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <use href="{{ '/assets/images/topics.svg' | relative_url }}#{{ include.name | default: 'book' }}"></use>
+  </svg>
+{% endif %}

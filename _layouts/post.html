@@ -5,7 +5,7 @@ layout: default
 <div class="wrap reading{% if parts.size == 1 %} no-toc{% endif %}">
   <header class="post-heading">
     {% include art.html name=page.illustration %}
-    <h1>{{ page.title | escape }}</h1>
+    <h1>{% include title.html text=page.title %}</h1>
     <div class="byline">
       <a href="{{ '/about/' | relative_url }}">{{ page.author }}</a>
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y-%m-%d' }}</time>
@@ -16,7 +16,7 @@ layout: default
   {% if parts.size > 1 %}
     <aside class="toc">
       <details>
-        <summary>{% include icon.html name='toc' %}文章目录</summary>
+        <summary>{% include icon.html name='toc' %}文章目录{% include icon.html name='chevron' %}</summary>
         <nav aria-label="文章目录">{{ parts.first }}</nav>
       </details>
     </aside>
@@ -24,10 +24,24 @@ layout: default
   <article class="prose">
     {% include illustrated-content.html %}
   </article>
+  {% if content contains '<pre' %}
+    <template id="listing">
+      <details class="listing" open>
+        <summary>
+          {% include icon.html name='code' %}
+          <span class="language"></span>
+          <span class="line-count"></span>
+          <span class="fold">收起</span><span class="unfold">展开</span>
+          {% include icon.html name='chevron' %}
+        </summary>
+        <div class="source highlight"><span class="gutter" aria-hidden="true"></span></div>
+      </details>
+    </template>
+  {% endif %}
   <div class="afterword">
     <nav class="neighbors" aria-label="文章翻页">
-      {% if page.previous %}<a rel="prev" href="{{ page.previous.url | relative_url }}"><span>上一篇</span>{{ page.previous.title | escape }}</a>{% endif %}
-      {% if page.next %}<a rel="next" href="{{ page.next.url | relative_url }}"><span>下一篇</span>{{ page.next.title | escape }}</a>{% endif %}
+      {% if page.previous %}<a rel="prev" href="{{ page.previous.url | relative_url }}"><span>{% include icon.html name='arrow' %}上一篇</span>{{ page.previous.title | escape }}</a>{% endif %}
+      {% if page.next %}<a rel="next" href="{{ page.next.url | relative_url }}"><span>下一篇{% include icon.html name='arrow' %}</span>{{ page.next.title | escape }}</a>{% endif %}
     </nav>
     {% assign found = 0 %}
     {% capture related %}

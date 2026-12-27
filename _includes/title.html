@@ -1,0 +1,10 @@
+{%- comment -%}Keep short phrases together when balancing Chinese headlines.{%- endcomment -%}
+{%- assign headline = include.text | escape -%}
+{%- assign phrases = '大素数 对称思想优化 显存优化技术 技术分享 拼写校正 网络同步机制 逆袭 如何 玉兔月球车 新浪微博 基本数据采集 机器学习 进行 恶意代码 安全领域 前端工程师 复杂网络 第四名 工程技巧 我的 CNN模型 篇一 篇二 万金油 人脸训练 显存均衡 模型并行 深度学习 模型转换 详细分析 混合精度 训练时' | split: ' ' -%}
+{%- for phrase in phrases -%}
+  {%- if headline contains phrase -%}
+    {%- capture unit -%}<span class="phrase">{{ phrase }}</span>{%- endcapture -%}
+    {%- assign headline = headline | replace: phrase, unit -%}
+  {%- endif -%}
+{%- endfor -%}
+{{- headline -}}

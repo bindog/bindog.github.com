@@ -11,7 +11,7 @@ layout: default
     </div>
     <button type="button" class="desk" aria-label="和宾狗打个招呼" title="和宾狗打个招呼">
       {% include icon.html name='about' %}
-      <img class="workbench" src="{{ '/assets/images/workbench.webp' | relative_url }}" alt="戴着护目镜的宾狗在电脑前敲键盘" width="1921" height="819" fetchpriority="high">
+      <img class="workbench" src="{{ '/assets/images/workbench.webp' | relative_url }}" alt="戴蓝框眼镜的柯基宾狗在电脑前敲键盘" width="1921" height="819" fetchpriority="high">
     </button>
   </div>
 </section>
@@ -20,13 +20,13 @@ layout: default
 <section class="wrap feed" id="articles">
   <div class="section-title">
     {% if paginator.page == 1 %}<h2>{% include icon.html name='news' %}最新文章</h2>{% else %}<h1>往期文章 · 第 {{ paginator.page }} 页</h1>{% endif %}
-    <a href="{{ '/archive/' | relative_url }}">全部 {{ site.posts.size }} 篇<span class="arrow" aria-hidden="true"></span></a>
+    <a href="{{ '/archive/' | relative_url }}">全部 {{ site.posts.size }} 篇{% include icon.html name='arrow' %}</a>
   </div>
   {% for post in paginator.posts %}
     <a class="entry" href="{{ post.url | relative_url }}">
       {% include art.html name=post.illustration %}
       <div>
-        {% if paginator.page == 1 %}<h3>{{ post.title | escape }}</h3>{% else %}<h2>{{ post.title | escape }}</h2>{% endif %}
+        {% if paginator.page == 1 %}<h3>{% include title.html text=post.title %}</h3>{% else %}<h2>{% include title.html text=post.title %}</h2>{% endif %}
         <p>{{ post.description | default: post.excerpt | strip_html | truncate: 110 | escape }}</p>
       </div>
       <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
@@ -34,13 +34,13 @@ layout: default
   {% endfor %}
   {% if paginator.total_pages > 1 %}
     <nav class="pagination" aria-label="文章分页">
-      {% if paginator.previous_page %}<a href="{{ paginator.previous_page_path | relative_url }}" rel="prev">上一页</a>{% endif %}
+      {% if paginator.previous_page %}<a href="{{ paginator.previous_page_path | relative_url }}" rel="prev" aria-label="上一页">{% include icon.html name='arrow' %}<span>上一页</span></a>{% endif %}
       {% for i in (1..paginator.total_pages) %}
         {% assign path = site.paginate_path | replace: ':num', i %}
         {% if i == 1 %}{% assign path = '/' %}{% endif %}
         <a href="{{ path | relative_url }}" aria-label="第 {{ i }} 页"{% if i == paginator.page %} aria-current="page"{% endif %}>{{ i }}</a>
       {% endfor %}
-      {% if paginator.next_page %}<a href="{{ paginator.next_page_path | relative_url }}" rel="next">下一页</a>{% endif %}
+      {% if paginator.next_page %}<a href="{{ paginator.next_page_path | relative_url }}" rel="next" aria-label="下一页"><span>下一页</span>{% include icon.html name='arrow' %}</a>{% endif %}
     </nav>
   {% endif %}
 </section>

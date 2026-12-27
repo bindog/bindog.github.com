@@ -30,6 +30,11 @@ function canvas(id, height, dark = false) {
 function animate(id, steps, posterFrames = 0) {
   const figure = document.getElementById(id);
   const button = document.createElement("button");
+  const icon = d3.select(button).append("svg")
+    .attr("class", "icon").attr("aria-hidden", "true")
+    .attr("viewBox", "0 0 16 16").attr("width", 16).attr("height", 16)
+    .append("use");
+  const text = button.appendChild(document.createTextNode(""));
   const caption = figure.querySelector("figcaption");
   const title = caption.textContent;
   caption.append(button);
@@ -49,9 +54,10 @@ function animate(id, steps, posterFrames = 0) {
     }
     const playing = !done && !paused && visible;
     const label = done ? "重播" : paused ? (frames ? "继续" : "播放") : "暂停";
-    button.textContent = label;
+    text.data = label;
+    const action = done ? "replay" : paused ? "play" : "pause";
+    icon.attr("href", new URL("../images/ui.svg#" + action, import.meta.url));
     button.setAttribute("aria-label", label + " · " + title);
-    button.classList.toggle("playing", playing);
     clearTimeout(timer);
     if (playing) tick();
   }

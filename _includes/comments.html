@@ -1,8 +1,8 @@
 <section class="discussion" id="comments">
   <h2>{% include icon.html name='reply' %}交流</h2>
   {% if page.discussion %}
-    <a href="https://github.com/bindog/gitalk-comment/issues/{{ page.discussion }}">在 GitHub 查看留言与回复<span class="arrow" aria-hidden="true"></span></a>
+    <a href="https://github.com/bindog/gitalk-comment/issues/{{ page.discussion }}">在 GitHub 查看留言与回复{% include icon.html name='arrow' %}</a>
   {% else %}
-    <a href="https://github.com/bindog/gitalk-comment/issues/new?title={{ page.title | uri_escape | escape }}&amp;body={{ page.url | absolute_url | uri_escape | escape }}">在 GitHub 留言<span class="arrow" aria-hidden="true"></span></a>
+    <a href="https://github.com/bindog/gitalk-comment/issues/new?title={{ page.title | uri_escape | escape }}&amp;body={{ page.url | absolute_url | uri_escape | escape }}">在 GitHub 留言{% include icon.html name='arrow' %}</a>
   {% endif %}
 </section>
