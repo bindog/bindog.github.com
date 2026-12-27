@@ -101,6 +101,7 @@ time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: now
 .site-footer { border-top: 1px solid var(--line); background: var(--soft); }
 .site-footer .wrap { gap: 1rem; justify-content: space-between; min-height: 6rem; color: var(--muted); }
 .site-footer a { color: var(--accent); }
+.site-footer span a { text-decoration: underline; }
 .motto::before { content: " · "; }
 .to-top { flex: none; gap: .5rem; min-height: 44px; }
 
@@ -224,7 +225,7 @@ summary::-webkit-details-marker { display: none; }
 .prose a:hover, .afterword a:hover { color: var(--hover); text-decoration-color: currentColor; }
 .prose blockquote { padding: .95em 1.25em; background: #ecf8f8; color: var(--text); font-size: .96em; }
 .prose blockquote strong:first-child { color: var(--accent); }
-.prose sup[role="doc-noteref"] { font-size: .72em; line-height: 0; white-space: nowrap; }
+.prose sup[id^="fnref:"] { font-size: .72em; line-height: 0; white-space: nowrap; }
 .prose a.footnote { padding: .35em .15em; font-weight: 550; text-decoration: none; }
 .footnote::before { content: "["; }
 .footnote::after { content: "]"; }

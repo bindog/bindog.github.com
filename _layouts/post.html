@@ -1,7 +1,11 @@
 ---
 layout: default
 ---
-{% assign parts = content | split: '<!--end-toc-->' %}
+{%- comment -%}Kramdown puts doc-noteref on the superscript and overrides the native list item role.{%- endcomment -%}
+{% assign parts = content
+  | replace: ' role="doc-noteref"><a ', '><a role="doc-noteref" '
+  | remove: ' role="doc-endnote"'
+  | split: '<!--end-toc-->' %}
 <div class="wrap reading{% if parts.size == 1 %} no-toc{% endif %}">
   <header class="post-heading">
     {% include art.html name=page.illustration %}

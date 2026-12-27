@@ -38,6 +38,9 @@ class Page(HTMLParser):
         if "id" in a:
             assert a["id"] not in ids[self.path], (self.path, a["id"])
             ids[self.path].add(a["id"])
+        if tag == "a" and a.get("class") == "footnote":
+            assert a.get("role") == "doc-noteref", self.path
+        assert a.get("role") != "doc-endnote", self.path
         if tag == "img":
             assert a.get("alt") is not None, (self.path, a)
             src = a["src"]
