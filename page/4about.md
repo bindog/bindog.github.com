@@ -30,8 +30,4 @@ type: page
 * GitHub：[bindog](https://github.com/bindog)
 * 邮箱：[bindog@outlook.com](mailto:bindog@outlook.com)
 
-## 本站字体
-
-正文和导航使用小米 [MiSans](https://hyperos.mi.com/font/zh/)，代码使用 [JetBrains Mono](https://www.jetbrains.com/lp/mono/)，公式由 [KaTeX](https://katex.org/) 排版。查看 [MiSans 许可协议](/assets/fonts/misans/LICENSE.pdf) 和 [JetBrains Mono 许可协议](/assets/fonts/JetBrains-OFL.txt)。
-
 {% include comments.html %}
