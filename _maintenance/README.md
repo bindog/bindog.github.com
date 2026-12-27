@@ -56,3 +56,39 @@
 2. 用中心差分核对 SNE、对称 SNE、t-SNE、带缩放交叉熵、SiLU、批归一化的一阶梯度，绝对误差均小于 2 × 10⁻⁹。另核对了 LargeVis 似然的乘积与对数和，以及 9 组均衡类别数据中全部三元组的上界。
 3. 枚举拼写示例中的删除结果，复算 TimSort 栈长度，编译执行 C++11 的 vector 容量示例。对照比赛源码重算 40 万节点的成员存储预留量，合计 10,513,272 个位置。
 4. 构建前后核对 32 篇文章的元数据和配图集合，所有文件一致。下一步替换模板、排查站点访问和逐页复查。
+
+## 模板、图标与交互
+
+32 个文章链接以发布前 https://bindog.github.io/archive/ 列表为准。保留 6 页文章列表和各自的地址。归档年、分类名、旧标签以及校订前的 4 个章节锚点仍可访问。页面默认使用上海时区。站点采用 [Jekyll](https://jekyllrb.com/) 和内置 Liquid 模板，显示样式见 [DESIGN.md](../DESIGN.md)。
+
+- 为 32 篇文章补上摘要和主题小图。[站点图标](../assets/images/ui.svg) 采用 16 格，[主题图标](../assets/images/topics.svg) 采用 32 格。小狗头像按格绘制，提供 [SVG](../assets/images/bindog.svg)、16px PNG、128px PNG、180px Apple 图标及多尺寸 [ICO](../favicon.ico)。参考了 [Cospan 中文文档](https://github.com/keli-wen/cospan/blob/master/README.zh-CN.md) 的像素图形与 [Claude 博文](https://claude.dev/blog/unhobbling-agent-harnesses/) 的阅读布局。
+- 首页的天空、云、城市剪影和 404 数字用 SVG。键盘可触发小狗打招呼、导航和文章图标的反馈。部件遵循系统减少动态效果的设置。原文自带的 GIF 仍按图片自身的循环设置播放。
+- [Issue #9](https://github.com/bindog/bindog.github.com/issues/9) 保存了 [首页插画 PNG 原图](https://github.com/user-attachments/assets/1ab67d59-dbe0-495c-9aff-6588a4fa4b7b)、[网页用 WebP](https://github.com/user-attachments/assets/d4c76c0b-5943-4619-b365-76646b5af99c) 和 [像素头像 PNG](https://github.com/user-attachments/assets/60e44e7d-cf6f-4c41-b608-5b3f63962a65)。已匿名下载，解码、核对文件哈希并结单。模板从本仓库直接提供静态资源。
+- 中文、英文使用 [霞鹜文楷 Screen v1.530](https://github.com/lxgw/LxgwWenKai-Screen/releases/tag/v1.530)，代码用同版 Mono Screen。保留 [OFL 许可](../assets/fonts/OFL.txt)。只为网页传输做 WOFF2 子集，首页所需字符和其余正文分开下载。新增文章后如要补字，用 FontTools 和 Brotli 执行 `python3 _maintenance/fonts.py 原版字体目录`，脚本会核对两个原始 TTF 的 SHA-256。
+- 14 篇含公式的页面按需加载 [KaTeX](https://katex.org/) 0.19.4 及其 WOFF2 字体。Kramdown 的 `math_engine: mathjax` 只生成 TeX 分隔符，客户端使用本地 KaTeX 渲染。共 613 处公式，540 处行内，73 处行间。调整了 19 处较长的等式和推导。
+- 《算法可视化》独立使用 [D3](https://d3js.org/) 7.9.2、Canvas、SVG 与 Web Worker。保留 23 个演示的原始锚点，19 个能播放、暂停和重播。4 种迷宫生成器共用同一组绘图和连通性检查。迷宫、分布和排序会随随机种子变化。
+- 移除了 jQuery、Bootstrap、Flash 播放器及旧主题演示库。2017 年已下线的赛题演示原地址保留说明和题解链接。站内的讨论入口链接至 [原讨论仓库](https://github.com/bindog/gitalk-comment/issues)，已知的 5 个话题仍然链接至原帖。站点无需访问 GitHub API 或嵌入 OAuth 凭据即可阅读。
+
+<details>
+<summary>首页插画的生成提示词</summary>
+
+参照 [037](../assets/images/posts/037.png) 中的小狗生成透明底插画，保留原图，网站使用等尺寸 WebP。像素头像和其余图标为单独绘制的矢量图。
+
+> Use case: illustration-story, a web masthead sprite. Create one new original pixel-art illustration on TRANSPARENT background, extra wide landscape 2.35:1 sprite composition. The provided image is a character reference ONLY for the floppy-eared black-and-tan pup and teal goggles, discard everything else. Show a different scene: the little cheerful hacker puppy wears the same oversized round turquoise and mint goggles with two individually visible expressive dark eyes and golden eyebrow spots, relaxed happy mouth, one small pink tongue. It sits at a retro computer desk typing on a real pixel keyboard with two small tan paws, its head very large, looking slightly right to its ivory CRT monitor. A purposeful desktop still-life. Arrange from left to right along one narrow honey maple shelf: a stack of three programming books (cobalt blue, mint, sunflower), a tiny potted sprout perched on it, big pup center-left as hero, angled beige desktop computer CRT and keyboard center-right with luminous mint terminal screen and a few cyan code bars and a block cursor, blue mug with small curling white steam on far right and a slim vertical navy floppy disk. Desk edge visible, no legs. A couple of tiny four-point gold pixel sparkles and three loose cyan pixels; use nearly all of the width, full group completely inside frame including the shelf ends, minimal transparent margin, no empty bottom half. One short grounded subject, NOT a card or poster. Very clean, coherent hand-placed chunky pixels, hard square stair-step contours, strong uniform dark navy outlines and cel shading in 2-3 flat colours on each shape, pixel clusters reminiscent of a beautifully art-directed late 90s 16-bit game sprite at about 208 x 88 pixel grid enlarged, clearly legible at 460 x 200 CSS px. Palette deep ink navy, warm gold/tan, tangerine, seafoam, turquoise, cornflower, cream. Bright daylight, calm but playful mood, designed to sit on near-white pale sky surrounding. NO wall, no floor, no room, no scene background, no ground shadow, no coloured halo, no enclosing frame, NO text, numbers or logo. No soap, no bubble, no paper template. No blur, fine lines, gradients, photo detail, 3D, or glossy rendering.
+
+</details>
+
+### 本地验收
+
+GitHub Pages 直接从 `master` 根目录构建。本次本机验证使用 Ruby 3.4.5、Jekyll 3.10.0、jekyll-paginate 1.1.0、Kramdown 2.4.0、kramdown-parser-gfm 1.1.0、Liquid 4.0.4 和 Rouge 3.30.0。使用装有这些依赖的环境，在仓库根目录运行以下命令。
+
+```sh
+JEKYLL_ENV=production jekyll build
+python3 _maintenance/check.py _site
+node --experimental-default-type=module _maintenance/maze.test.mjs
+jekyll serve --host 127.0.0.1
+```
+
+静态检查读取实际构建文件，核对文章数量、配图清单、图片尺寸、文件哈希、站内链接、锚点、SVG 引用和 RSS。迷宫检查用单格、单行、单列、小矩形和 79 × 41 五种网格，分别验证预览和正式生成的每条边，要求从起点可以到达每个格子且没有回路。
+
+本机 Chromium 用 agent-browser 在 1440 和 390 像素逐页打开并保存整页截图，在 320 像素复查。另在 320 至 1920 像素的 21 种宽度检查首页、目录、长文等代表页面。手动复核了插画、文章长标题、目录定位、公式编号、宽代码、手机页脚、键盘导航和减少动态效果。启用减少动态效果后，19 个交互动画都等待用户启动。

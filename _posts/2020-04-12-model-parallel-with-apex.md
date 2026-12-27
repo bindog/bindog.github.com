@@ -3,8 +3,9 @@ author: 宾狗
 date: 2020-04-12 13:12+08:00
 layout: post
 title: "混合精度训练与模型并行适配"
-description: ""
-mathjax: true
+description: "接入混合精度训练后，模型为什么不收敛？沿着反向传播找回漏掉的缩放因子。"
+illustration: chip
+discussion: 2
 categories:
 - 工程
 tags:
@@ -15,6 +16,8 @@ tags:
 
 * content
 {:toc}
+
+<!--end-toc-->
 
 ## 背景
 
@@ -67,7 +70,7 @@ with amp.scale_loss(loss, optimizer) as scaled_loss:
 
 ## 模型并行改造
 
-对之前模型并行不熟悉的同学可参考这篇文章：[如何支撑上亿类别的人脸训练？——显存均衡的模型并行(PyTorch实现)](https://bindog.github.io/blog/2019/09/05/gpu-memory-balanced-model-parallel/)
+对之前模型并行不熟悉的同学可参考这篇文章：[如何支撑上亿类别的人脸训练？——显存均衡的模型并行(PyTorch实现)](/blog/2019/09/05/gpu-memory-balanced-model-parallel/)
 
 改造过程主要涉及三部分，一是为了适配当时 PyTorch 推荐的`@staticmethod`形式的`torch.autograd.Function`，所以需要对之前所写的`ModelParallelCrossEntropy`进行重写，二是由于`ModelParallelCrossEntropy`所处的位置非常尴尬，它不属于深度学习网络的一部分，也不包括任何参数，是最后计算loss的模块，因此有些操作不能靠apex自动完成，需要手动加上；三是一个细节优化，在原来的实现中，`one-hot label`也是一个显存消耗大户，尤其是label数量到达百万级别后，这里我们使用`sparse tensor`对其进行优化。
 

@@ -1,62 +1,21 @@
-# Welcome to Jekyll!
-#
-# This config file is meant for settings that affect your whole blog, values
-# which you are expected to set up once and rarely need to edit after that.
-# For technical reasons, this file is *NOT* reloaded automatically when you use
-# 'jekyll serve'. If you change this file, please restart the server process.
-
-# Site settings
 title: bindog study
-brief-intro: Machine Learning & Security
-baseurl: "" # the subpath of your site, e.g. /blog
-timezone: Asia/Shanghai
-url: "https://bindog.github.io" # the base hostname & protocol for your site
-
-permalink: blog/:year/:month/:day/:title/
-
-# other links
-twitter_username: bindog
-facebook_username: bindog
-github_username:  bindog
+author: 宾狗
+description: 宾狗的学习笔记，记录机器学习、信息安全与工程实践。
 email: bindog@outlook.com
-weibo_username: wu
-zhihu_username: wu
-linkedIn_username: bindog
-dribbble_username:
+github_username: bindog
+url: https://bindog.github.io
+baseurl: ""
+timezone: Asia/Shanghai
+permalink: /blog/:year/:month/:day/:title/
 
-description_footer: V2EX
-
-# comments
-# two ways to comment, only choose one, and use your own short name
-# 两种评论插件，选一个就好了，使用自己的 short_name
-# duoshuo_shortname: 
-# disqus_shortname: 
-gitalk: true
-
-# statistic analysis 统计代码
-# 百度统计 id，将统计代码替换为自己的百度统计id，即
-# hm.src = "//hm.baidu.com/hm.js?xxxxxxxxxxxx";
-# xxxxx字符串
-baidu_tongji_id: 080b55b6db602a74eb162ffca24da6e1
-# google_analytics_id: UA-72449510-4 # google 分析追踪id
-
-# Build settings
 markdown: kramdown
-
 kramdown:
   input: GFM
   syntax_highlighter: rouge
+  math_engine: mathjax
 
-# port
-# port: 1234
-
-# url
-category_dir: category/
-tag_dir: tag/
-
-# excerpt
-excerpt_separator: "\n\n\n\n"
-
-# paginate
 plugins: [jekyll-paginate]
 paginate: 6
+paginate_path: /page:num/
+excerpt_separator: "<!--more-->"
+exclude: [README.md, LICENSE.md, DESIGN.md, PRODUCT.md, _research, _maintenance, Gemfile, Gemfile.lock, vendor, node_modules, .impeccable]

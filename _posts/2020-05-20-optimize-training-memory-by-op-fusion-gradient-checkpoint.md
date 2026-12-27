@@ -3,8 +3,10 @@ author: 宾狗
 date: 2020-05-20 12:10+08:00
 layout: post
 title: "训练时显存优化技术——OP合并与gradient checkpoint"
-description: ""
-mathjax: true
+description: "训练时显存都被谁吃掉了？从 Swish 的反向传播开始，比较算子合并和梯度检查点怎样节省显存。"
+illustration: ram
+math: true
+discussion: 5
 categories:
 - 工程
 tags:
@@ -14,6 +16,8 @@ tags:
 
 * content
 {:toc}
+
+<!--end-toc-->
 
 
 ## 背景
@@ -84,24 +88,24 @@ x的梯度可以直接根据新的规则求出，而在新的规则下，我们�
 
 ![原位激活批归一化的两种方案](https://github.com/user-attachments/assets/2f946912-ed6a-449b-a27b-02bcc432762a)
 
-下面按单个通道、$m$ 个输入来推导。记 $y_i=\gamma\hat{x}_i+\beta$，激活后为 $z_i$，$g_i=\partial L/\partial y_i$ 已包含激活函数的导数。为方便排版，记 $r=1/\sqrt{\sigma_{\mathcal B}^2+\epsilon}$。
+下面按单个通道、$$m$$ 个输入来推导。记 $$y_i=\gamma\hat{x}_i+\beta$$，激活后为 $$z_i$$，$$g_i=\partial L/\partial y_i$$ 已包含激活函数的导数。为方便排版，记 $$r=1/\sqrt{\sigma_{\mathcal B}^2+\epsilon}$$。
 
 对I型，我们有
 
 $$
 \begin{aligned}
-g_\gamma &= \frac{\partial L}{\partial\gamma} = \sum_j g_j \hat{x}_j,\quad
-g_\beta = \frac{\partial L}{\partial\beta} = \sum_j g_j \\
+g_\gamma &= \frac{\partial L}{\partial\gamma} = \sum_j g_j \hat{x}_j, \\
+g_\beta &= \frac{\partial L}{\partial\beta} = \sum_j g_j \\
 \frac{\partial L}{\partial\hat{x}_j}&=\gamma g_j\\
 \frac{\partial L}{\partial \sigma_{\mathcal B}^2}&=-\tfrac12\gamma r^2 g_\gamma\\
 \frac{\partial L}{\partial\mu_{\mathcal B}}&=-\gamma r g_\beta\\
-\frac{\partial \sigma_{\mathcal B}^2}{\partial x_i}&=\frac{2(x_i-\mu_{\mathcal B})}{m},\quad
-\frac{\partial \mu_{\mathcal B}}{\partial x_i}=\frac{1}{m}\\
+\frac{\partial \sigma_{\mathcal B}^2}{\partial x_i}&=\frac{2(x_i-\mu_{\mathcal B})}{m}, \\
+\frac{\partial \mu_{\mathcal B}}{\partial x_i}&=\frac{1}{m}\\
 \frac{\partial L}{\partial x_i}&=\gamma r\left(g_i-\frac{g_\gamma\hat{x}_i+g_\beta}{m}\right)
 \end{aligned}
 $$
 
-对 II 型，如果激活函数可逆，且 $\gamma\ne 0$，就能从 $z_i$ 还原出 $y_i$，再代入 $\hat{x}_i=(y_i-\beta)/\gamma$。例如 Leaky ReLU 的负半轴斜率取正数时可逆。若 $\gamma$ 为零或接近零，直接做这个除法会失效或带来数值问题。
+对 II 型，如果激活函数可逆，且 $$\gamma\ne 0$$，就能从 $$z_i$$ 还原出 $$y_i$$，再代入 $$\hat{x}_i=(y_i-\beta)/\gamma$$。例如 Leaky ReLU 的负半轴斜率取正数时可逆。若 $$\gamma$$ 为零或接近零，直接做这个除法会失效或带来数值问题。
 
 $$
 \begin{aligned}

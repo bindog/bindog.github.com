@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+  <symbol id="home" viewBox="0 0 16 16">
+    <path d="M7 1h2v2h2v2h2v2h2v2h-2v6H3V9H1V7h2V5h2V3h2z"/>
+    <path fill="#ff9672" d="M7 3h2v2h2v2h2v1H3V7h2V5h2z"/>
+    <path fill="#ffedbe" d="M5 9h6v4H9v-3H7v3H5z"/>
+  </symbol>
+  <symbol id="archive" viewBox="0 0 16 16">
+    <path d="M1 2h6v2h8v10H1z"/>
+    <path fill="#f39735" d="M2 3h4v2h8v3H2z"/>
+    <path fill="#ffde74" d="M2 7h12v6H2z"/>
+    <path fill="#fff8c7" d="M3 8h10v1H3z"/>
+  </symbol>
+  <symbol id="category" viewBox="0 0 16 16">
+    <path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/>
+    <path fill="#52c7f4" d="M2 2h4v4H2zm8 8h4v4h-4z"/>
+    <path fill="#9eafff" d="M10 2h4v4h-4zM2 10h4v4H2z"/>
+  </symbol>
+  <symbol id="tag" viewBox="0 0 16 16">
+    <path d="M1 1h8v2h2v2h2v2h2v3h-2v2h-2v2H9v1H7v-2H5v-2H3V9H1z"/>
+    <path fill="#62e4bf" d="M2 2h6v2h2v2h2v2h2v1h-2v2h-2v2H8v-1H6v-2H4V8H2z"/>
+    <path d="M4 4h3v3H4z"/>
+  </symbol>
+  <symbol id="collection" viewBox="0 0 16 16">
+    <path d="M7 0h2v2h1v2h1v1h5v2h-1v1h-1v1h-2v3h1v3h-3v-1H9v-1H7v1H6v1H3v-3h1V9H2V8H1V7H0V5h5V4h1V2h1z"/>
+    <path fill="#ffcd42" d="M7 5h2v1h5v1h-2v1h-1v5h-1v-1H9v-1H7v1H6v1H5V8H4V7H2V6h5zM7 3h2v2H7z"/>
+  </symbol>
+  <symbol id="about" viewBox="0 0 16 16">
+    <path d="M2 2h5v1h2V2h5v2h2v5h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V4h2z"/>
+    <path fill="#ff7489" d="M3 4h3v1h4V4h3v1h1v3h-2v2h-2v2H9v1H7v-1H6v-2H4V8H2V5h1z"/>
+    <path fill="#ffe9e8" d="M3 5h2v2H3z"/>
+  </symbol>
+  <symbol id="toc" viewBox="0 0 16 16">
+    <path d="M6 2h9v2H6zm0 5h9v2H6zm0 5h9v2H6z"/>
+    <path fill="#099c87" d="M1 2h3v2H1zm0 5h3v2H1zm0 5h3v2H1z"/>
+  </symbol>
+  <symbol id="news" viewBox="0 0 16 16">
+    <path d="M3 1h12v13h-1v1H2v-1H1V5h2z"/>
+    <path fill="#c7effe" d="M4 2h10v12H4zM2 6h1v7H2z"/>
+    <path fill="#008b88" d="M5 4h4v4H5z"/>
+    <path d="M10 4h3v1h-3zm0 3h3v1h-3zm-5 3h8v1H5zm0 2h6v1H5z"/>
+  </symbol>
+  <symbol id="reply" viewBox="0 0 16 16">
+    <path d="M2 1h12v1h2v9h-2v1H8v1H6v1H4v1H2v-3H1v-1H0V2h2z"/>
+    <path fill="#6ce6cf" d="M2 3h12v7H7v1H5v1H4v-2H2z"/>
+    <path fill="#edfffa" d="M2 3h12v2H2z"/>
+    <path d="M4 6h2v2H4zm3 0h2v2H7zm3 0h2v2h-2z"/>
+  </symbol>
+  <symbol id="rocket" viewBox="0 0 16 16">
+    <path fill="var(--flame,#ff7933)" d="M6 11h4v3H9v2H7v-2H6z"/>
+    <path fill="#fff378" d="M7 11h2v3H7z"/>
+    <path d="M7 0h2v1h1v2h1v4h2v2h1v4h-2v-1h-2v-1H6v1H4v1H2V9h1V7h2V3h1V1h1z"/>
+    <path fill="#ff7481" d="M7 1h2v2H7zM6 3h4v1H6zM4 8h1v3H4v1H3V9h1zm7 0h1v1h1v3h-1v-1h-1z"/>
+    <path fill="#d3f0ff" d="M6 4h4v6H6z"/>
+    <path fill="#0c7196" d="M7 5h2v2H7z"/>
+    <path fill="white" d="M6 4h1v5H6z"/>
+  </symbol>
+  <symbol id="rss" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M1 1h5v1h3v1h2v2h2v2h1v3h1v5h-2v-4h-1V8h-1V6H9V5H7V4H5V3H1zM1 6h4v1h2v1h1v1h1v2h1v4H8v-3H7v-2H5V9H4V8H1zM1 12h1v-1h2v1h1v2H4v1H2v-1H1z"/>
+  </symbol>
+</svg>

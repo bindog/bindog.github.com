@@ -3,8 +3,9 @@ author: 宾狗
 date: 2020-03-13 11:52+08:00
 layout: post
 title: "深度学习模型转换与部署那些事(含ONNX格式详细分析)"
-description: ""
-mathjax: true
+description: "从 ONNX 计算图入手，记录 MXNet、TensorFlow 和 PyTorch 模型转换时遇到的兼容问题。"
+illustration: cubes
+discussion: 1
 categories:
 - 工程
 tags:
@@ -15,6 +16,8 @@ tags:
 
 * content
 {:toc}
+
+<!--end-toc-->
 
 ## 背景
 

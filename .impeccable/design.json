@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T18:04:27+00:00",
+  "title": "Design System: bindog study",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "链接",
+        "canonical": "#036b73",
+        "tonalRamp": [
+          "#093f43",
+          "#0c767e",
+          "#0bafbc",
+          "#0ce7f8",
+          "#4ee8f4",
+          "#8becf3",
+          "#c0f2f6",
+          "#e9fafb"
+        ]
+      },
+      "hover": {
+        "role": "accent",
+        "displayName": "焦点",
+        "canonical": "#164cba",
+        "tonalRamp": [
+          "#0e1e3e",
+          "#163574",
+          "#1a4aad",
+          "#2061e4",
+          "#5c89e6",
+          "#94b0ea",
+          "#c5d4f2",
+          "#ebf0fa"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "标题",
+        "canonical": "#132946",
+        "tonalRamp": [
+          "#152438",
+          "#224067",
+          "#2e5c99",
+          "#3b78c9",
+          "#6f9ad3",
+          "#a0bbdf",
+          "#cbd9ec",
+          "#edf1f8"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "正文",
+        "canonical": "#273e56",
+        "tonalRamp": [
+          "#1b2632",
+          "#2e445b",
+          "#406387",
+          "#5381b1",
+          "#80a0c2",
+          "#abbfd4",
+          "#d1dbe6",
+          "#eff2f6"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "日期",
+        "canonical": "#51687b",
+        "tonalRamp": [
+          "#20272d",
+          "#394651",
+          "#506577",
+          "#68849c",
+          "#8fa2b3",
+          "#b4c0cb",
+          "#d5dce1",
+          "#f0f2f4"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "纸白",
+        "canonical": "#fcfeff",
+        "tonalRamp": [
+          "#073145",
+          "#095981",
+          "#0683c1",
+          "#06abfe",
+          "#49bef8",
+          "#88d2f6",
+          "#bfe5f8",
+          "#e9f5fc"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "分隔线",
+        "canonical": "#d8e5ee",
+        "tonalRamp": [
+          "#1a2832",
+          "#2d495c",
+          "#3f6a88",
+          "#518bb3",
+          "#7ea7c3",
+          "#aac3d5",
+          "#d0dde6",
+          "#eff3f6"
+        ]
+      },
+      "sky": {
+        "role": "accent",
+        "displayName": "天空",
+        "canonical": "#e7f7ff",
+        "tonalRamp": [
+          "#073145",
+          "#095981",
+          "#0683c1",
+          "#06abfe",
+          "#49bef8",
+          "#88d2f6",
+          "#bfe5f8",
+          "#e9f5fc"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "代码区",
+        "canonical": "#f2f8fc",
+        "tonalRamp": [
+          "#132a39",
+          "#1f4c6a",
+          "#296f9e",
+          "#3492d0",
+          "#6aacd7",
+          "#9dc6e2",
+          "#c9dfed",
+          "#ecf3f8"
+        ]
+      },
+      "mint": {
+        "role": "accent",
+        "displayName": "薄荷",
+        "canonical": "#65e5c9",
+        "tonalRamp": [
+          "#103c33",
+          "#1a705d",
+          "#21a689",
+          "#2adab4",
+          "#62dfc4",
+          "#98e6d5",
+          "#c7f0e7",
+          "#ebf9f6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "刊头",
+        "purpose": "首页刊名"
+      },
+      "title": {
+        "displayName": "标题",
+        "purpose": "文章题头"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "中文长文和说明"
+      },
+      "code": {
+        "displayName": "等宽",
+        "purpose": "代码和命令"
+      }
+    },
+    "motion": [
+      {
+        "name": "hop",
+        "value": ".45s steps(4)",
+        "purpose": "导航与站标"
+      },
+      {
+        "name": "light",
+        "value": ".65s steps(4)",
+        "purpose": "主题图标"
+      },
+      {
+        "name": "hello",
+        "value": "1.25s steps(8)",
+        "purpose": "打招呼"
+      },
+      {
+        "name": "launch",
+        "value": ".56s steps(6)",
+        "purpose": "页尾火箭"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-columns",
+        "value": "68rem"
+      },
+      {
+        "name": "single-column",
+        "value": "58rem"
+      },
+      {
+        "name": "two-row-nav",
+        "value": "51rem"
+      },
+      {
+        "name": "mobile",
+        "value": "40rem"
+      },
+      {
+        "name": "mobile-footer",
+        "value": "26rem"
+      },
+      {
+        "name": "narrow",
+        "value": "22rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "刊头",
+      "kind": "custom",
+      "refersTo": "masthead",
+      "description": "首页的刊名和领域。",
+      "html": "<div class=\"ds-title\"><b>宾狗</b>的学习笔记</div>",
+      "css": ".ds-title{font:bold 2.1rem/1.4 \"LXGW WenKai Screen\",KaiTi,sans-serif;background:#e7f7ff;color:#132946;padding:1rem}.ds-title b{background:linear-gradient(transparent 70%,#65e5c9 70% 90%,transparent 90%)} :focus-visible{outline:3px solid #164cba;outline-offset:4px}"
+    },
+    {
+      "name": "跳到归档",
+      "kind": "nav",
+      "refersTo": "article",
+      "description": "图标和文字一起作为跳转目标。",
+      "html": "<a class=\"ds-nav\" href=\"#archive\"><svg width=\"18\" height=\"18\" fill=\"#132946\" shape-rendering=\"crispEdges\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M1 2h6v2h8v10H1z\"/>\n    <path fill=\"#f39735\" d=\"M2 3h4v2h8v3H2z\"/>\n    <path fill=\"#ffde74\" d=\"M2 7h12v6H2z\"/>\n    <path fill=\"#fff8c7\" d=\"M3 8h10v1H3z\"/></svg>归档</a>",
+      "css": ".ds-nav{display:inline-flex;align-items:center;gap:.36rem;color:#273e56;min-height:44px;text-decoration:none}.ds-nav:hover{color:#164cba}.ds-nav:active{color:#036b73} :focus-visible{outline:3px solid #164cba;outline-offset:4px}"
+    },
+    {
+      "name": "分类锚点",
+      "kind": "chip",
+      "refersTo": "directory-link",
+      "description": "名称和文章数量。",
+      "html": "<a class=\"ds-jump\" href=\"#engineering\">工程 <small>15</small></a>",
+      "css": ".ds-jump{display:inline-block;text-decoration:none;padding:.27rem .65rem;background:#e6f5fa;color:#105a70}.ds-jump:hover,.ds-jump:active{color:white;background:#036b73} :focus-visible{outline:3px solid #164cba;outline-offset:4px}"
+    },
+    {
+      "name": "当前分页",
+      "kind": "nav",
+      "refersTo": "page-active",
+      "description": "当前页使用深色底。",
+      "html": "<a class=\"ds-active\" href=\"#two\" aria-current=\"page\">2</a>",
+      "css": ".ds-active{background:#132946;color:white;display:inline-grid;place-content:center;min-width:2.6rem;min-height:2.65rem;text-decoration:none}.ds-active:hover,.ds-active:active{background:#036b73} :focus-visible{outline:3px solid #164cba;outline-offset:4px}"
+    },
+    {
+      "name": "章节目录",
+      "kind": "nav",
+      "refersTo": "toc-active",
+      "description": "左侧窄色条表示当前章节。",
+      "html": "<a class=\"ds-section\" aria-current=\"location\" href=\"#sampling\">0x01 采样</a>",
+      "css": ".ds-section{display:block;padding:.4rem .6rem;color:#036b73;background:#e3f6f4;box-shadow:inset 3px 0 #0db79d;text-decoration:none}.ds-section:hover,.ds-section:active{color:#164cba} :focus-visible{outline:3px solid #164cba;outline-offset:4px}"
+    },
+    {
+      "name": "演示控件",
+      "kind": "button",
+      "refersTo": "demo-button",
+      "description": "放在图题旁的播放按钮。",
+      "html": "<button class=\"ds-play\">播放</button>",
+      "css": ".ds-play{min-width:4.5rem;min-height:2.5rem;border:1px solid;font:inherit;background:#fff;color:#036b73;cursor:pointer}.ds-play:hover,.ds-play:active{background:#036b73;color:#fff} :focus-visible{outline:3px solid #164cba;outline-offset:4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "宾狗的像素技术小报",
+    "overview": "宾狗的像素技术小报。小狗、旧电脑、像素云和街道组成刊头，第一篇文章的标题和摘要紧跟在下方。\n\n进入长文后，保留站标、导航和一张主题小图。正文、图表和推导占据主要空间，日期、来源和校订记录帮助读者辨认时代背景。",
+    "keyCharacteristics": [
+      "浅色像素刊头",
+      "长文窄栏",
+      "本地字体与插图"
+    ],
+    "rules": [],
+    "dos": [
+      "新文章应选取与主题相符的小图标，摘要直接说明读者会了解的内容。",
+      "为重绘和模拟结果补上必要的来源或说明，保留旧链接和锚点。"
+    ],
+    "donts": [
+      "不在正文背后铺设纹理，不用循环装饰动画干扰阅读。",
+      "不将长代码、公式或图像裁掉，不让它们撑宽整页。"
+    ]
+  }
+}

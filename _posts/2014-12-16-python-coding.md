@@ -3,8 +3,8 @@ author: 宾狗
 date: 2014-12-16 16:42+08:00
 layout: post
 title: "一个例子搞懂编码问题"
-description: ""
-comments : true
+description: "为什么旧版记事本有时读不对「联通」两个字？从这四个字节说起。"
+illustration: keys
 categories:
 - 工程
 tags:
@@ -15,7 +15,9 @@ tags:
 * content
 {:toc}
 
-# 0x00 前言
+<!--end-toc-->
+
+## 0x00 前言
 相信中文字符编码问题每个程序员都或多或少遇到过，文件读写、网页抓取、数据库等等，凡是有中文的地方总会出现各种的编码问题，但是很少有人愿意花时间去彻底弄清这个问题(至少我以前是这样)，每次出现乱码问题的时候上网一搜，不能解决的一愁莫展，能够解决的也不知其所以然。
 
 最近在学习`Python`的过程中再次遇到了这个问题，决定认认真真把编码问题搞清楚，同时也把经验和心得分享给大家。如有谬误，欢迎大家批评指正~
@@ -27,7 +29,7 @@ tags:
 
 
 
-# 0x01 基础知识
+## 0x01 基础知识
 首先声明，本文不是科普，如果你对`Unicode`、`utf-8`、`gb2312`、`gbk`这样的概念非常陌生的话，强烈建议你先看下[字符编码的奥秘utf-8, Unicode](http://blog.csdn.net/hherima/article/details/8655200)和[速解UTF-8中文字符，方法和原理](http://jsfox.cn/blog/others/quick-translate-chinese-utf8-by-unicode.html)这两篇文章，图文并茂~
 
 
@@ -38,7 +40,7 @@ tags:
 - UTF-8 和 GBK 对 ASCII 范围的字符编码一致，汉字的表示通常不同。转换时先按来源编码解码为文本，再按目标编码编码成字节。
 
 
-# 0x02 一个关于联通的经典笑话
+## 0x02 一个关于联通的经典笑话
 新建一个`txt`文件，输入“移动”两个字(不带引号)然后保存，再用记事本打开，显示正常。新建一个`txt`文件，输入“联通”两个字(不带引号)然后保存，再用记事本打开，出现乱码。因此有人说联通不如移动强是有原因的……也有人说是联通得罪了微软……
 
 笑话归笑话，不过这的确是一个很经典的字符编码问题
@@ -262,7 +264,7 @@ DFB0	甙	弑	卟	叱	叽	叩	叨	叻	吒	吖	吆	呋	呒	呓	呔	呖
 
 如果你能看明白这个例子，相信你对字符串编码会有一个更加深入的认识。
 
-# 0x03 Python中乱码处理的一般方法
+## 0x03 Python中乱码处理的一般方法
 这一节仍用 Python 2 演示。到了 Python 3，文本是 `str`，原始字节是 `bytes`。
 
 `Python`中乱码处理的关键在于理解`str`和`unicode`的关系，它们都是`basestring`的子类，用下面一张图可以很好表示它们的关系
@@ -321,7 +323,7 @@ gbkf.close()
  - Python 2 在混用 `str` 和 `unicode` 时可能触发隐式转换。与其修改解释器的全局默认编码，更稳妥的办法是显式指定每次转换所用的编码。
  - `s.decode('gbk', 'ignore')` 会悄悄丢弃无法解码的字节。需要保全数据时应保留原始字节，先查明失败的位置和原因。
 
-# 0x04 建议
+## 0x04 建议
 先看看下面的代码
 
  {% highlight python %}
@@ -354,7 +356,7 @@ except UnicodeDecodeError as exc:
 
 Python 3 的 `len(str)` 数的是 Unicode 码点，`len(bytes)` 数的是字节。一个看起来完整的字符有时由多个码点组成。实际写程序时，读入时按约定解码，中间处理文本，写出时再编码。可以接着看 [Python Unicode 指南](https://docs.python.org/3/howto/unicode.html)。
 
-# 0x05 体会
+## 0x05 体会
 
 > 冯·诺伊曼结构（英语：von Neumann architecture），也称冯·诺伊曼模型（Von Neumann model）或普林斯顿结构（Princeton architecture），是一种将程序指令存储器和数据存储器合并在一起的电脑设计概念结构。
 

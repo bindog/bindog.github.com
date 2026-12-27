@@ -1,102 +1,50 @@
 ---
 layout: default
 ---
-
-<div class="page clearfix" post>
-    <div class="left">
-        <h1>{{page.title}}</h1>
-        <div class="label">
-
-            <div class="label-card">
-                <i class="fa fa-calendar"></i>{{ page.date | date: "%F" }}
-            </div>
-
-            <div class="label-card">
-                {% if page.author %}<i class="fa fa-user"></i>{{ page.author }}
-                {% endif %}
-            </div>
-
-            <div class="label-card">
-                {% if page.meta %}<i class="fa fa-key"></i>{{ page.meta }}  {% endif %}
-            </div>
-
-            <div class="label-card">
-            {% include category.html %}
-            </div>
-
-            <div class="label-card">
-            {% include tag.html %}
-            </div>
-
-        </div>
-        <hr>
-        <article itemscope itemtype="http://schema.org/BlogPosting">
-        {% include illustrated-content.html %}
-        </article>
-        <hr>
-
-        {% assign hasSimilar = '' %}
-        {% for post in site.related_posts %}
-            {% assign postHasSimilar = false %}
-            {% for tag in post.tags %}
-                {% for thisTag in page.tags %}
-                    {% if postHasSimilar == false and hasSimilar.size < 6 and post != page and tag == thisTag %}
-                        {% if hasSimilar.size == 0 %}
-                        <h2 id="similar_posts">Similar Posts</h2>
-                        <ul>
-                        {% endif %}
-                        <li class="relatedPost">
-                            <a href="{{ site.url }}{{ post.url }}">{{ post.title }}
-                            {% if post.series %}
-                                (Series: {{ post.series }})
-                            {% endif %}
-                            </a>
-                        </li>
-                        {% capture hasSimilar %}{{ hasSimilar }}*{% endcapture %}
-                        {% assign postHasSimilar = true %}
-                    {% endif %}
-                {% endfor %}
-            {% endfor %}
+{% assign parts = content | split: '<!--end-toc-->' %}
+<div class="wrap reading{% if parts.size == 1 %} no-toc{% endif %}">
+  <header class="post-heading">
+    {% include art.html name=page.illustration %}
+    <h1>{{ page.title | escape }}</h1>
+    <div class="byline">
+      <a href="{{ '/about/' | relative_url }}">{{ page.author }}</a>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y-%m-%d' }}</time>
+      {% for category in page.categories %}<a href="{{ '/category/' | relative_url }}#{{ category | uri_escape }}">{{ category }}</a>{% endfor %}
+      {% for tag in page.tags %}<a href="{{ '/tag/' | relative_url }}#{{ tag | replace: ' ', '-' | uri_escape }}">#{{ tag }}</a>{% endfor %}
+    </div>
+  </header>
+  {% if parts.size > 1 %}
+    <aside class="toc">
+      <details>
+        <summary>{% include icon.html name='toc' %}文章目录</summary>
+        <nav aria-label="文章目录">{{ parts.first }}</nav>
+      </details>
+    </aside>
+  {% endif %}
+  <article class="prose">
+    {% include illustrated-content.html %}
+  </article>
+  <div class="afterword">
+    <nav class="neighbors" aria-label="文章翻页">
+      {% if page.previous %}<a rel="prev" href="{{ page.previous.url | relative_url }}"><span>上一篇</span>{{ page.previous.title | escape }}</a>{% endif %}
+      {% if page.next %}<a rel="next" href="{{ page.next.url | relative_url }}"><span>下一篇</span>{{ page.next.title | escape }}</a>{% endif %}
+    </nav>
+    {% assign found = 0 %}
+    {% capture related %}
+      {% for post in site.related_posts %}
+        {% for tag in page.tags %}
+          {% if post.tags contains tag and page.url != post.url %}
+            <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+            {% assign found = found | plus: 1 %}
+            {% break %}
+          {% endif %}
         {% endfor %}
-        {% if hasSimilar.size > 0 %}
-            </ul>
-        {% endif %}
-
-        {% include previousAndNext.html %}
-
-        <h2 id="comments">Comments</h2>
-        {% include comments.html %}
-
-
-    </div>
-    <button class="anchor"><i class="fa fa-anchor"></i></button>
-    <div class="right">
-        <div class="wrap">
-
-            <!-- Content -->
-            <div class="side content">
-                <div>
-                    Content
-                </div>
-                <ul id="content-side" class="content-ul">
-                    <li><a href="#similar_posts">Similar Posts</a></li>
-                    <li><a href="#comments">Comments</a></li>
-                </ul>
-            </div>
-            <!-- 其他div框放到这里 -->
-            <!-- <div class="side">bbbb</div> -->
-        </div>
-    </div>
+        {% if found == 3 %}{% break %}{% endif %}
+      {% endfor %}
+    {% endcapture %}
+    <section id="similar_posts">
+      {% if found > 0 %}<h2>{% include icon.html name='news' %}相关文章</h2><ul>{{ related }}</ul>{% endif %}
+    </section>
+    {% include comments.html %}
+  </div>
 </div>
-<script>
-/**
- * target _blank
- */
-(function() {
-    var aTags = document.querySelectorAll('article a:not([id])')
-    for (var i = 0; i < aTags.length; i++) {
-        aTags[i].setAttribute('target', '_blank')
-    }
-}());
-</script>
-<script src="{{ "/js/pageContent.js " | prepend: site.baseurl }}" charset="utf-8"></script>

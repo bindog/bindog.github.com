@@ -1,0 +1,43 @@
+---
+layout: default
+---
+{% case page.group %}
+  {% when 'year' %}{% assign groups = site.posts | group_by_exp: 'post', 'post.date | date: "%Y"' %}
+  {% when 'category' %}{% assign groups = site.categories | sort %}
+  {% when 'tag' %}{% assign groups = site.tags | sort %}
+{% endcase %}
+<div class="wrap subpage directory">
+  <header class="page-heading">
+    {% include art.html name=page.illustration %}
+    <h1>文章{{ page.title }}</h1>
+    <span>{{ site.posts.size }} 篇</span>
+  </header>
+  {% assign links = '' %}
+  {% capture posts %}
+    {% for group in groups %}
+      {% if page.group == 'year' %}
+        {% assign label = group.name %}
+        {% assign anchor = label | prepend: 'y' %}
+        {% assign entries = group.items %}
+      {% else %}
+        {% assign label = group.first %}
+        {% assign anchor = label | replace: ' ', '-' %}
+        {% assign entries = group.last %}
+      {% endif %}
+      {% capture links %}{{ links }}<a href="#{{ anchor | uri_escape }}">{{ label }} <small>{{ entries.size }}</small></a>{% endcapture %}
+      <section id="{{ anchor }}">
+        <h2>{% if label == 'triplet loss' %}<span id="triplet"></span><span id="loss"></span><a name="triplet loss"></a>{% endif %}{{ label | escape }}</h2>
+        <ul>
+          {% for post in entries %}
+            <li><a href="{{ post.url | relative_url }}">
+              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+              <span>{{ post.title | escape }}</span>
+            </a></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  {% endcapture %}
+  <nav aria-label="按{{ page.title }}跳转">{{ links }}</nav>
+  {{ posts }}
+</div>

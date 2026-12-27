@@ -1,5 +1,5 @@
 {%- comment -%}Keep the GitHub attachment in src and serve the local copy to browsers with srcset.{%- endcomment -%}
-{%- assign fragments = content | split: '<img src="https://github.com/' -%}
+{%- assign fragments = parts.last | split: '<img src="https://github.com/' -%}
 {{ fragments.first }}
 {%- for fragment in fragments offset:1 -%}
   {%- assign uuid = fragment | split: '"' | first | split: '/' | last -%}

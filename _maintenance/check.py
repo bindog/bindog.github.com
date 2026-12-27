@@ -1,0 +1,96 @@
+"""Check a built Jekyll site and its archived attachments using the standard library."""
+import csv
+import hashlib
+import re
+import sys
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+
+repo = Path(__file__).resolve().parents[1]
+site = Path(sys.argv[1] if len(sys.argv) > 1 else repo / "_site").resolve()
+with (repo / "_data/images.csv").open() as stream:
+    images = list(csv.DictReader(stream))
+
+attachments = {}
+for image in images:
+    file = image["file"]
+    uuid = image["uuid"]
+    if file:
+        data = (site / file.lstrip("/")).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == image["sha256"], file
+    if uuid:
+        assert uuid not in attachments, uuid
+        attachments[uuid] = image
+    if image["source"].startswith(("_posts/", "_drafts/")) and uuid:
+        assert uuid in (repo / image["source"]).read_text(), image["source"]
+
+seen = set()
+ids = {}
+links = []
+site_url = "https://bindog.github.io"
+
+
+class Page(HTMLParser):
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a:
+            assert a["id"] not in ids[self.path], (self.path, a["id"])
+            ids[self.path].add(a["id"])
+        if tag == "img":
+            assert a.get("alt") is not None, (self.path, a)
+            src = a["src"]
+            if src.startswith("https://github.com/"):
+                uuid = src.rsplit("/", 1)[-1]
+                image = attachments[uuid]
+                for attr, field in [("srcset", "file"), ("width", "width"), ("height", "height")]:
+                    assert a.get(attr) == image[field], (self.path, attr, uuid)
+                seen.add(uuid)
+            else:
+                assert src.startswith(("/assets/", "data:")), (self.path, src)
+        if tag == "link" and a.get("rel") == "canonical":
+            assert a["href"] == site_url + self.path.removesuffix("index.html"), self.path
+        if tag in ("script", "link", "img", "image", "source", "use", "a"):
+            url = a.get("href") or a.get("src")
+            if url:
+                links.append((self.path, url))
+                if tag not in ("a", "img"):
+                    assert url.startswith(("/", "#", site_url + "/")) and not url.startswith("//"), url
+
+
+for path in sorted(site.rglob("*.html")):
+    page = Page()
+    page.path = "/" + path.relative_to(site).as_posix()
+    ids[page.path] = set()
+    html = path.read_text()
+    assert "clientSecret" not in html and "cdn.mathjax.org" not in html, page.path
+    page.feed(html)
+    page.close()
+
+posts = [url for url in ids if re.match(r"/blog/\d{4}/", url)]
+assert len(posts) == len(list((repo / "_posts").glob("*.md"))), len(posts)
+assert seen == {uid for uid, row in attachments.items() if row["file"]}, seen.symmetric_difference(attachments)
+for path in (site / "assets/images").glob("*.svg"):
+    ids["/" + path.relative_to(site).as_posix()] = {
+        el.attrib["id"] for el in ET.parse(path).iter() if "id" in el.attrib
+    }
+for origin, href in links:
+    link = urlsplit(urljoin(origin, href))
+    if link.netloc and link.netloc != "bindog.github.io" or link.scheme not in ("", "https", "http"):
+        continue
+    dest = unquote(link.path)
+    if (site / dest.lstrip("/")).is_dir():
+        dest = dest.rstrip("/") + "/index.html"
+    assert (site / dest.lstrip("/")).is_file(), (origin, href)
+    if link.fragment and dest in ids:
+        assert unquote(link.fragment) in ids[dest], (origin, href)
+
+items = ET.parse(site / "feed.xml").findall("./channel/item")
+assert len(items) == min(10, len(posts))
+for item in items:
+    url = item.findtext("link")
+    assert url.startswith(site_url + "/blog/") and url == item.findtext("guid"), url
+    assert urlsplit(url).path + "index.html" in posts, url
+print(f"{sum(k.endswith('.html') for k in ids)} pages, {len(posts)} posts, {len(seen)} mirrored images, "
+      f"{len(links)} links, {len(items)} RSS items checked")

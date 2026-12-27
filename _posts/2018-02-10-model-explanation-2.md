@@ -3,8 +3,8 @@ author: 宾狗
 date: 2018-02-11 09:20+08:00
 layout: post
 title: "凭什么相信你，我的CNN模型？（篇二：万金油LIME)"
-description: ""
-mathjax: true
+description: "只能拿到模型的输入和输出时，遮住图像的一部分，再观察预测怎样改变。"
+illustration: image
 categories:
 - 学术
 tags:
@@ -14,10 +14,12 @@ tags:
 * content
 {:toc}
 
+<!--end-toc-->
+
 
 ## 0x00 背景
 
-在上一篇[文章](http://bindog.github.io/blog/2018/02/10/model-explanation/)中，我们介绍了多种解释CNN模型的分类结果的方法，也提到了他们共同的局限性：当模型对我们来说完全为一个黑盒时就无能为力了。针对这个问题，本文介绍另一套办法，即使我们对模型一无所知也能够对它的行为作出解释。
+在上一篇[文章](/blog/2018/02/10/model-explanation/)中，我们介绍了多种解释CNN模型的分类结果的方法，也提到了他们共同的局限性：当模型对我们来说完全为一个黑盒时就无能为力了。针对这个问题，本文介绍另一套办法，即使我们对模型一无所知也能够对它的行为作出解释。
 
 
 

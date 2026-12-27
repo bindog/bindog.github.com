@@ -3,8 +3,8 @@ author: 宾狗
 date: 2019-08-05 11:20+08:00
 layout: post
 title: "Kaldi内存泄漏问题排查"
-description: ""
-mathjax: true
+description: "语音识别服务跑得越久，内存占用越高。用 Massif 和 GDB 分清内存保留与泄漏。"
+illustration: terminal
 categories:
 - 工程
 tags:
@@ -14,6 +14,8 @@ tags:
 
 * content
 {:toc}
+
+<!--end-toc-->
 
 最近在做Kaldi相关开发的过程中，遇到了一个非常棘手的内存问题，现将整个排查解决过程梳理一下，希望对有类似问题的同学有帮助。
 

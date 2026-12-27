@@ -3,8 +3,8 @@ author: 宾狗
 date: 2014-11-18 12:35+08:00
 layout: post
 title: "HTTP Referer安全与反反盗链"
-description: ""
-comments : true
+description: "从两张显示不出来的专辑封面说起，回看当年浏览器的来源信息与图片防盗链。"
+illustration: shield
 categories:
 - 工程
 tags:
@@ -14,7 +14,9 @@ tags:
 * content
 {:toc}
 
-# 0x00 前言
+<!--end-toc-->
+
+## 0x00 前言
 
 最近用`Python`非常多，确实感受到了`Python`的强大与便利。但同时我并没有相见恨晚的感觉，相反我很庆幸自己没有太早接触到`Python`，而是基本按着`C`→`C++`→`Java`→`Python`这条路学习下来的，因为过早使用太便利的方法有可能使你对底层细节一无所知。
 
@@ -27,7 +29,7 @@ tags:
 
 好了，如果你对HTTP协议不太熟悉的话，强烈建议你先去看看相关知识，也可以看看[《图解HTTP》](http://book.douban.com/subject/25863515/)，会有一个更全面的了解。
 
-# 0x01 Referer简介
+## 0x01 Referer简介
 
 浏览器发出请求时，可能在 `Referer` 这个 HTTP 请求头里告诉服务器，请求是从哪里发起的。网站可以据此粗略统计访问来源。它的拼法确实少了一个 r，而控制它的策略叫 `Referrer-Policy`。
 
@@ -37,7 +39,7 @@ tags:
 
 直接在地址栏输入网址或从书签打开，一般没有来源页面。使用 HTTPS 或由 JavaScript 发起跳转，本身都不能保证请求里没有 `Referer`。它可能缺失，也可能被伪造，不能单独拿来做身份认证。
 
-# 0x02 Referer的安全问题
+## 0x02 Referer的安全问题
 
 严格来说Referer并非一些安全问题的根源，只不过充当了一个帮凶。咱们以新浪微博曾经的一个漏洞（[新浪微博gsid劫持](http://www.wooyun.org/bugs/wooyun-2012-014221)）为例说明吧~
 
@@ -49,7 +51,7 @@ tags:
 
 当然防范这种攻击的方法很多，了解更多请戳[新浪微博gsid劫持](http://www.wooyun.org/bugs/wooyun-2012-014221)
 
-# 0x03 反反盗链
+## 0x03 反反盗链
 
 反盗链的方法这里就不多说了，网上一搜一箩筐，不同平台有不同的实现方法。
 
@@ -95,7 +97,7 @@ document.getElementById('noreferer').innerHTML = ReferrerKiller.imageHtml('https
 
 再仔细看代码，发现iframe中src的值为`javascript:"<!doctype html>......"`，原来是把iframe中的HTML代码全部放到了src中，使用这种方法就可以去掉Referer。其实乌云早有大神给出了方法，只不过没有工具化罢了，详情请戳[json hijack如何丢掉referer](http://zone.wooyun.org/content/744)，注意看[@Sogili](http://zone.wooyun.org/user/Sogili)和[@gainover](http://zone.wooyun.org/user/gainover)同学的回复。
 
-# 0x04 总结
+## 0x04 总结
 
 本篇博客中的Referer和上一篇博客中涉及到的User-Agent都与HTTP协议有关。当遇到一些与底层协议相关的问题时，如果对其不了解，往往只能束手无策或者要浪费很多时间。
 

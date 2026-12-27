@@ -3,8 +3,8 @@ author: 宾狗
 date: 2017-06-10 17:45+08:00
 layout: post
 title: "编码的妙用——GCTF2017中The X Sanitizer题解"
-description: ""
-mathjax: true
+description: "一道 2017 年的浏览器安全赛题，记录当年的编码问题与浏览器行为。"
+illustration: shield
 categories:
 - 工程
 tags:
@@ -13,6 +13,8 @@ tags:
 
 * content
 {:toc}
+
+<!--end-toc-->
 
 
 ## 0x00 背景

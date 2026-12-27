@@ -3,8 +3,8 @@ author: 宾狗
 date: 2014-09-25 16:13+08:00
 layout: post
 title: "管道与Unix哲学"
-description: ""
-comments : true
+description: "把几个只做一件事的小程序接起来，看看数据怎么流动，错误又去了哪里。"
+illustration: terminal
 categories:
 - 理论
 tags:
@@ -15,7 +15,9 @@ tags:
 * content
 {:toc}
 
-# 0x00 前言
+<!--end-toc-->
+
+## 0x00 前言
 最近看到一篇文章关于Unix管道的，讲的非常透彻，所以这次依然做一个简单的**翻译和解读**~原文地址请戳[这里](https://petersobot.com/blog/pipes-and-filters/)
 
 下面正式开始~
@@ -60,7 +62,7 @@ cowsay -f tux                   # Put the resulting word into Tux's mouth
     \___)=(___/
 {% endhighlight %}
 
-# 0x01 执行流程
+## 0x01 执行流程
 
 敲下回车键之后，事情可比这一行命令热闹多了。下面顺着数据流来讲，各个进程实际可以同时运行。
 
@@ -84,7 +86,7 @@ cowsay -f tux                   # Put the resulting word into Tux's mouth
 
 > **2026 年校订**　原图把管道标成了 512 字节。Bash 的 `ulimit -p` 以 512 字节为单位，不能据此读出一条管道的实际容量。在 Linux 上可用 [F_GETPIPE_SZ](https://man7.org/linux/man-pages/man2/F_GETPIPE_SZ.2const.html) 查询容量。另一个常见的值 [PIPE_BUF](https://man7.org/linux/man-pages/man7/pipe.7.html) 规定多进程写入时能保证原子性的长度上限。比如在这次复核的机器上，前者是 65,536 字节，后者是 4,096 字节。
 
-# 0x02 性能和复杂度
+## 0x02 性能和复杂度
 管道的另一个优点就是它天生的高性能。我们对上面的命令稍作修改以观察其中每一个过滤器组件的内存和CPU占用率
 
 {% highlight bash %}
@@ -110,7 +112,7 @@ cowsay -f tux                   # Put the resulting word into Tux's mouth
 
 如果有几个阶段都有计算任务要做，操作系统就有机会把它们调度到不同的核上并行执行。至于能快多少，还得看最慢的那个环节。
 
-# 0x03 异常
+## 0x03 异常
 
 回顾一下管道的优点，省内存、省CPU时间，基于数据处理能力的隐式执行控制，方便快捷……既然管道有如此多的优点，为什么没有在实际中大规模应用呢？
 
@@ -185,7 +187,7 @@ bash-3.2$ echo ${PIPESTATUS[*]}
 
 要拿到每一段的状态，可以马上把数组保存下来，写成 `status=("${PIPESTATUS[@]}")`。如果只关心整条管道有没有出错，可以事先启用 `set -o pipefail`。这时管道返回最右边那个失败命令的状态，全都成功才返回 0。详见 [Bash 手册](https://man7.org/linux/man-pages/man1/bash.1.html)。
 
-# 0x04 管道的其他用途
+## 0x04 管道的其他用途
 
 看完了上面的介绍，你可能会有下面的问题
 
@@ -195,7 +197,7 @@ bash-3.2$ echo ${PIPESTATUS[*]}
 
 这些对管道来说都不是问题，只要你的任务可以被划分为很小的部分而且处理时可以逐步完成就可以了。下面我们来看几个实例~
 
-## 音频转码
+### 音频转码
 假设你有许多`.flac`格式的文件——高品质音乐文件，你想把他们放到MP3里面去，但是它不支持`.flac`格式。而且由于某些原因，你的电脑上可用的RAM空间不超10M，这时该怎么办呢？你可以使用管道
 
 {% highlight bash %}
@@ -211,7 +213,7 @@ done
 
 这个管道的性能如何呢？在一个全部为`.flac`文件，总大小为115MB的文件夹中运行上述命令，只占用了**1.3MB**内存
 
-## web app
+### web app
 设想这样一个网页应用，用户提交了一个表单，现在你需要在后端对这个表单进行处理，涉及数据清洗，数据验证，最终保存为一个PDF文件(当然这个例子可能显得有些做作)。这些任务依然可以用管道来完成
 
 {% highlight bash %}
@@ -319,7 +321,7 @@ for line in sys.stdin:
 
 ![把异常记录送入标准错误流](https://github.com/user-attachments/assets/b67c24d4-1f94-405a-8ccd-44dd272080f2)
 
-# 0x05 分布式管道
+## 0x05 分布式管道
 
 Unix管道有很多优点，但也存在诸多不足。并非所有软件都能适用Unix管道模型，但是好在我们有替代方案
 
@@ -383,7 +385,7 @@ used_memory_lua:31744
 
 `pressure`仍在开发阶段，现在还不能大规模部署，希望大家都能来用一用，提出宝贵的建议~
 
-# 0x06 总结
+## 0x06 总结
 
 到这里全文就结束了，下面还是谈谈我个人的感受吧~
 

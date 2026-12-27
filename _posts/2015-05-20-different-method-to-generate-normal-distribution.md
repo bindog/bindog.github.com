@@ -3,8 +3,9 @@ author: 宾狗
 date: 2015-05-20 10:20+08:00
 layout: post
 title: "花式生成正态分布"
-description: ""
-mathjax: true
+description: "从中心极限定理到 Box–Muller，比较几种把均匀随机数变成正态样本的方法。"
+illustration: chart
+math: true
 categories:
 - 学术
 tags:
@@ -14,7 +15,9 @@ tags:
 * content
 {:toc}
 
-# 0x00 前言
+<!--end-toc-->
+
+## 0x00 前言
 
 >“So much of life, it seems to me, is determined by pure randomness.” – Sidney Poitier
 
@@ -25,23 +28,23 @@ tags:
 
 
 
-# 0x01 知识回顾
+## 0x01 知识回顾
 
 为了防止你对接下来的内容一头雾水，我觉得还是有必要回顾一下我们曾经学过的高数和概率统计知识
 
-## 均匀分布
+### 均匀分布
 
-很多生成器可以提供近似均匀分布在 $[0,1)$ 的伪随机数。底层算法有很多种。比如 [Python 标准库的 `random`](https://docs.python.org/3/library/random.html) 默认使用 Mersenne Twister。这里拿经典的线性同余法（linear congruential generator，LCG）来举例。
+很多生成器可以提供近似均匀分布在 $$[0,1)$$ 的伪随机数。底层算法有很多种。比如 [Python 标准库的 `random`](https://docs.python.org/3/library/random.html) 默认使用 Mersenne Twister。这里拿经典的线性同余法（linear congruential generator，LCG）来举例。
 
 $$X_{n+1} = (aX_n + c ) \pmod{m}$$
 
-其中$X$就是伪随机数序列，$X_n$是序列中第$n$个数，$a,c,m$是常数，$a$是乘数，$c$是增量，$m$是模，我们熟悉的随机种子`seed`是$X_0$
+其中$$X$$就是伪随机数序列，$$X_n$$是序列中第$$n$$个数，$$a,c,m$$是常数，$$a$$是乘数，$$c$$是增量，$$m$$是模，我们熟悉的随机种子`seed`是$$X_0$$
 
-当 $m>1$ 时，这个序列最多走过 $m$ 个不同的状态。要让周期达到 $m$，需要下面三个条件。
+当 $$m>1$$ 时，这个序列最多走过 $$m$$ 个不同的状态。要让周期达到 $$m$$，需要下面三个条件。
 
-- $c,m$互素
-- $m$的所有质因数都能整除$a-1$
-- 若 $m$ 是 4 的倍数，$a-1$ 也必须是 4 的倍数
+- $$c,m$$互素
+- $$m$$的所有质因数都能整除$$a-1$$
+- 若 $$m$$ 是 4 的倍数，$$a-1$$ 也必须是 4 的倍数
 
 不过这些约束怎么来的本文就暂不讨论了
 
@@ -97,63 +100,68 @@ protected int next(int bits) {
 
 有人可能会有疑惑，这个代码中的实现`nextseed = (oldseed * multiplier + addend) & mask`好像和递推公式不一样啊？那个模运算为什么变成了与运算？
 
-注意，`x&[(1L << 48)–1]`与`x(mod 2^48)`是**等价**的。为什么呢？从二进制的角度来考虑这个问题就很清楚了。一个数`x`除以`2^n`，在二进制中相当于将`x`右移`n`位，商和余数分别在小数点左侧和右侧。如`23/8=2`，`23%8=7`，`23`的二进制表示为`10111`，除以`2^3=8`相当于右移3位，得到`10.111`，左侧为商`10`也就是2，右侧为余数`111`也就是7。也就是说如果一个数对`2^n`取余，那么只需要得到该数的低`n`位即可，很自然的想到如果能得到这样$0\cdots0\underbrace{1 \cdots 1}_n$一个二进制数，与原来的数做与运算即可，而`2^n-1`恰好可以得到这样的一个二进制数。如`2^3-1=7`→`111`，`2^7-1=127`→`1111111`。
+注意，`x&[(1L << 48)–1]`与`x(mod 2^48)`是**等价**的。为什么呢？从二进制的角度来考虑这个问题就很清楚了。一个数`x`除以`2^n`，在二进制中相当于将`x`右移`n`位，商和余数分别在小数点左侧和右侧。如`23/8=2`，`23%8=7`，`23`的二进制表示为`10111`，除以`2^3=8`相当于右移3位，得到`10.111`，左侧为商`10`也就是2，右侧为余数`111`也就是7。也就是说如果一个数对`2^n`取余，那么只需要得到该数的低`n`位即可，很自然的想到如果能得到这样$$0\cdots0\underbrace{1 \cdots 1}_n$$一个二进制数，与原来的数做与运算即可，而`2^n-1`恰好可以得到这样的一个二进制数。如`2^3-1=7`→`111`，`2^7-1=127`→`1111111`。
 
 现在回头看看`nextseed = (oldseed * multiplier + addend) & mask`这行代码可以理解了吧？
 
 关于均匀分布的更多细节可以参考[JDK源码分析——从java.util.Random源码分析线性同余算法](http://www.yangyong.me/jdk%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90-%E4%BB%8Ejava-util-random%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90%E7%BA%BF%E6%80%A7%E5%90%8C%E4%BD%99%E7%AE%97%E6%B3%95/)
 
-## 概率分布函数和概率密度函数
+### 概率分布函数和概率密度函数
 
 直接引用教材上的黑体字吧
 
->设随机变量$X$的分布函数为$F(x)$，若存在非负实函数$f(x)$，使对任意实数$x$，有$F(x) = \int_{-\infty}^{x} f(t)\,dt$，则称$X$为连续型随机变量，$f(x)$称为$X$的概率密度函数,简称概率密度或密度函数
+>设随机变量$$X$$的分布函数为$$F(x)$$，若存在非负实函数$$f(x)$$，使对任意实数$$x$$，有$$F(x) = \int_{-\infty}^{x} f(t)\,dt$$，则称$$X$$为连续型随机变量，$$f(x)$$称为$$X$$的概率密度函数,简称概率密度或密度函数
 
-看下面这张图也非常清楚，概率分布函数$F(x)$是**cumulative distribution function(CDF)**，概率密度函数$f(x)$是**probability density function(PDF)**
+看下面这张图也非常清楚，概率分布函数$$F(x)$$是**cumulative distribution function(CDF)**，概率密度函数$$f(x)$$是**probability density function(PDF)**
 
 ![正态分布的概率密度与累计概率](https://github.com/bindog/bindog.github.com/assets/8023481/119e9151-f67f-41bd-a421-7c400710022b)
 
-刚才说到的均匀分布概率密度函数$f(x)$如下
+刚才说到的均匀分布概率密度函数$$f(x)$$如下
 
 $$f(x)=\begin{cases}\frac{1}{b - a} & \mathrm{for}\ a \le x \le b, \\[8pt]0 & \mathrm{for}\ x<a\ \mathrm{or}\ x>b\end{cases}$$
 
 ![单位区间上均匀分布的密度](https://github.com/bindog/bindog.github.com/assets/8023481/26f0369a-1ebe-495c-8fb6-e81431b1bbd3)
 
-概率分布函数$F(x)$如下
+概率分布函数$$F(x)$$如下
 
 $$F(x)=\begin{cases} 0 & \text{for } x < a \\ \frac{x-a}{b-a} & \text{for } x \in [a,b) \\ 1 & \text{for } x \ge b \end{cases}$$
 
 ![单位区间上均匀分布的分布函数](https://github.com/bindog/bindog.github.com/assets/8023481/e7bf6b58-6414-40d8-92b9-5b9987a19e67)
 
-期望为$\tfrac{1}{2}(a+b)$，方差为$\tfrac{1}{12}(b-a)^2$
+期望为$$\tfrac{1}{2}(a+b)$$，方差为$$\tfrac{1}{12}(b-a)^2$$
 
-正态分布的概率密度函数$f(x)$如下
+正态分布的概率密度函数$$f(x)$$如下
 
 $$f(x) = \frac{1}{\sqrt{2\pi\sigma^2} } e^{ -\frac{(x-\mu)^2}{2\sigma^2} }$$
 
 ![标准正态分布的密度](https://github.com/bindog/bindog.github.com/assets/8023481/ea3cc974-e9ca-44f2-b78f-b20e78d75491)
 
-标准正态分布中，$\mu=0,\sigma=1$，$f(x) = \frac{1}{\sqrt{2\pi} } e^{ -\frac{x^2}{2} }$
+标准正态分布中，$$\mu=0,\sigma=1$$，$$f(x) = \frac{1}{\sqrt{2\pi} } e^{ -\frac{x^2}{2} }$$
 
 正态分布的概率分布函数不太好求，不信自己去积分试试…
 
-## 中心极限定理
+### 中心极限定理
 
-设 $X_1,X_2,\ldots$ 独立同分布，具有有限均值 $\mu$ 和有限正方差 $0<\sigma^2<\infty$。将前 $n$ 项的和标准化，得到的随机变量
+设 $$X_1,X_2,\ldots$$ 独立同分布，具有有限均值 $$\mu$$ 和有限正方差 $$0<\sigma^2<\infty$$。将前 $$n$$ 项的和标准化，得到的随机变量
 
 $$Z_n=\frac{X_1+X_2+\cdots+X_n-n\mu}{\sigma \sqrt n}$$
 
-具有渐近分布$N(0,1)$，也就是说当$n \rightarrow \infty$时，
+具有渐近分布$$N(0,1)$$，也就是说当$$n \rightarrow \infty$$时，
 
-$$P\left \{ \frac{X_1+X_2+\cdots+X_n-n\mu}{\sigma \sqrt n} \leq x \right \} \rightarrow \frac{1}{\sqrt{2\pi} } \int_{-\infty }^{x} e^{ -\frac{t^2}{2} } \, dt$$
+$$
+\begin{gathered}
+P\left \{ \frac{X_1+X_2+\cdots+X_n-n\mu}{\sigma \sqrt n} \leq x \right \} \\
+\longrightarrow \frac{1}{\sqrt{2\pi} } \int_{-\infty }^{x} e^{ -\frac{t^2}{2} } \, dt
+\end{gathered}
+$$
 
 说人话就是，先把和减去它的均值，再除以它的标准差，得到的分布才趋近标准正态。原始的和一般不会收敛到一个固定的正态分布。
 
-## 反变换法(Inverse transform sampling)
+### 反变换法(Inverse transform sampling)
 
-设 $F$ 是分布函数，$U$ 在 $(0,1)$ 上服从均匀分布。用广义逆 $F^{-1}(u)=\inf\{x:F(x)\ge u\}$，就算 $F$ 有跳跃，$F^{-1}(U)$ 也服从 $F$。
+设 $$F$$ 是分布函数，$$U$$ 在 $$(0,1)$$ 上服从均匀分布。用广义逆 $$F^{-1}(u)=\inf\{x:F(x)\ge u\}$$，就算 $$F$$ 有跳跃，$$F^{-1}(U)$$ 也服从 $$F$$。
 
-例如速率参数 $\lambda>0$ 的指数分布。在 $x\ge 0$ 时，$F(x)=1-e^{-\lambda x}$，在 $x<0$ 时，$F(x)=0$。所以 $F^{-1}(u)=-\ln(1-u)/\lambda$。写程序试试看。
+例如速率参数 $$\lambda>0$$ 的指数分布。在 $$x\ge 0$$ 时，$$F(x)=1-e^{-\lambda x}$$，在 $$x<0$$ 时，$$F(x)=0$$。所以 $$F^{-1}(u)=-\ln(1-u)/\lambda$$。写程序试试看。
 
 {% highlight python %}
 
@@ -181,19 +189,29 @@ plt.show()
 
 ![三个不同速率参数的指数分布密度](https://github.com/user-attachments/assets/c278e18f-dddf-4201-96c9-19e177f0d07a)
 
-为什么这个办法管用？按广义逆的定义，$F^{-1}(U)\le x$ 和 $U\le F(x)$ 表示同一个事件，再用均匀分布的性质就行了。
+为什么这个办法管用？按广义逆的定义，$$F^{-1}(U)\le x$$ 和 $$U\le F(x)$$ 表示同一个事件，再用均匀分布的性质就行了。
 
-$$P(F^{-1}(U)\le x)=P(U\le F(x))=F(x).$$
+$$
+\begin{aligned}
+P(F^{-1}(U)\le x)&=P(U\le F(x)) \\
+&=F(x).
+\end{aligned}
+$$
 
-## 雅可比矩阵与雅可比行列式
+### 雅可比矩阵与雅可比行列式
 
 这个东西在高数课本中有，只怪当初学习不用功……
 
-设$\mathbf{f}:\mathbb{R}^n\rightarrow \mathbb{R}^m$是一个向量函数，输入为$\mathbf{x}\in \mathbb{R}^n$，输出为$\mathbf{f(x)}\in \mathbb{R}^m$，雅可比矩阵可以写成如下形式：
+设$$\mathbf{f}:\mathbb{R}^n\rightarrow \mathbb{R}^m$$是一个向量函数，输入为$$\mathbf{x}\in \mathbb{R}^n$$，输出为$$\mathbf{f(x)}\in \mathbb{R}^m$$，雅可比矩阵可以写成如下形式：
 
-$$J = \frac{d\mathbf f}{d\mathbf x} = \begin{bmatrix} \dfrac{\partial \mathbf{f}}{\partial x_1} & \cdots & \dfrac{\partial \mathbf{f}}{\partial x_n} \end{bmatrix} = \begin{bmatrix} \dfrac{\partial f_1}{\partial x_1} & \cdots & \dfrac{\partial f_1}{\partial x_n}\\ \vdots & \ddots & \vdots\\ \dfrac{\partial f_m}{\partial x_1} & \cdots & \dfrac{\partial f_m}{\partial x_n} \end{bmatrix}$$
+$$
+\begin{aligned}
+J &=\frac{d\mathbf f}{d\mathbf x} = \begin{bmatrix} \dfrac{\partial \mathbf{f}}{\partial x_1} & \cdots & \dfrac{\partial \mathbf{f}}{\partial x_n} \end{bmatrix} \\
+&=\begin{bmatrix} \dfrac{\partial f_1}{\partial x_1} & \cdots & \dfrac{\partial f_1}{\partial x_n}\\ \vdots & \ddots & \vdots\\ \dfrac{\partial f_m}{\partial x_1} & \cdots & \dfrac{\partial f_m}{\partial x_n} \end{bmatrix}
+\end{aligned}
+$$
 
-当$m=n$时，雅可比矩阵为一个方阵，我们可以取它的行列式
+当$$m=n$$时，雅可比矩阵为一个方阵，我们可以取它的行列式
 
 $$ \left | J \right | =\begin{vmatrix} \dfrac{\partial f_1}{\partial x_1} & \cdots & \dfrac{\partial f_1}{\partial x_n}\\ \vdots & \ddots & \vdots\\ \dfrac{\partial f_m}{\partial x_1} & \cdots & \dfrac{\partial f_m}{\partial x_n} \end{vmatrix}$$
 
@@ -211,30 +229,35 @@ $$ \left | J \right | =r\mathrm{cos}^2 \theta+r\mathrm{sin}^2 \theta=r$$
 
 回顾当初学习二重积分时，利用极坐标变换时的式子如下
 
-$$\iint_D f(x,y)\,dx\,dy=\iint_{D'} f(r\cos\theta,r\sin\theta)\,r\,dr\,d\theta.$$
+$$
+\begin{gathered}
+\iint_D f(x,y)\,dx\,dy \\
+=\iint_{D'} f(r\cos\theta,r\sin\theta)\,r\,dr\,d\theta.
+\end{gathered}
+$$
 
-这里 $D'$ 是原积分域在极坐标下对应的区域。现在知道多出来的 $r$ 是怎么回事了吧？雅可比行列式的绝对值给出了微小面积的缩放倍数。
+这里 $$D'$$ 是原积分域在极坐标下对应的区域。现在知道多出来的 $$r$$ 是怎么回事了吧？雅可比行列式的绝对值给出了微小面积的缩放倍数。
 
-## 拒绝采样(Rejection Sampling)
+### 拒绝采样(Rejection Sampling)
 
-这个方法有的时候也称接收-拒绝采样，使用场景是有些函数$p(x)$太复杂在程序中没法直接采样，那么可以设定一个程序可抽样的分布$q(x)$比如正态分布等等，然后按照一定的方法拒绝某些样本，达到接近$p(x)$分布的目的：
+这个方法有的时候也称接收-拒绝采样，使用场景是有些函数$$p(x)$$太复杂在程序中没法直接采样，那么可以设定一个程序可抽样的分布$$q(x)$$比如正态分布等等，然后按照一定的方法拒绝某些样本，达到接近$$p(x)$$分布的目的：
 
 ![拒绝采样的目标密度和包络](https://github.com/bindog/bindog.github.com/assets/8023481/e94f551c-cdea-4f21-8d65-decbf8c17c40)
 
-具体操作如下，设定一个方便抽样的函数$q(x)$，以及一个常量$k$，使得$p(x)$总在$kq(x)$的下方。（参考上图）
+具体操作如下，设定一个方便抽样的函数$$q(x)$$，以及一个常量$$k$$，使得$$p(x)$$总在$$kq(x)$$的下方。（参考上图）
 
-- $x$轴方向：从$q(x)$分布抽样得到$a$
-- $y$轴方向：从均匀分布$(0, kq(a))$中抽样得到$u$
-- 如果刚好落到灰色区域：$u>p(a)$，拒绝；否则接受这次抽样
+- $$x$$轴方向：从$$q(x)$$分布抽样得到$$a$$
+- $$y$$轴方向：从均匀分布$$(0, kq(a))$$中抽样得到$$u$$
+- 如果刚好落到灰色区域：$$u>p(a)$$，拒绝；否则接受这次抽样
 - 重复以上过程
 
 证明过程就不细说了，知道怎么用就行了，感兴趣的可以看看这个文档
 
 - [Rejection Sampling（替代失效的课件）](https://bookdown.org/rdpeng/advstatcomp/rejection-sampling.html)
 
-不过在高维的情况下，拒绝采样会出现两个问题，第一是合适的$q$分布比较难以找到，第二是很难确定一个合理的$k$值。这两个问题会造成图中灰色区域的面积变大，从而**导致拒绝率很高，无用计算增加**。
+不过在高维的情况下，拒绝采样会出现两个问题，第一是合适的$$q$$分布比较难以找到，第二是很难确定一个合理的$$k$$值。这两个问题会造成图中灰色区域的面积变大，从而**导致拒绝率很高，无用计算增加**。
 
-# 0x02 暴力生成正态分布
+## 0x02 暴力生成正态分布
 
 用中心极限定理来模拟标准正态分布，最直观的做法就是把若干个独立同分布的变量相加，再标准化。别忘了前面说的有限方差条件。比如独立的标准柯西变量，无论取多少个，样本平均数仍服从标准柯西分布。
 
@@ -284,7 +307,7 @@ plt.show()
 
 当然有！利用反变换法
 
-# 0x03 反变换法生成正态分布
+## 0x03 反变换法生成正态分布
 
 正态分布的概率分布函数(CDF)如下图所示，
 
@@ -322,7 +345,7 @@ plt.show()
 
 上面的实验演示了两条思路。实际运行多快，还得看分位数实现是否做了向量化。接下来看看另一种巧妙的做法。
 
-# 0x04 Box–Muller算法
+## 0x04 Box–Muller算法
 
 说来也巧，某天闲的无聊突然很好奇`python`是如何生成服从正态分布的随机数的，于是就看了看`random.py`的代码，具体实现的代码就不贴了，大家自己去看，注释中有下面几行
 
@@ -338,11 +361,11 @@ plt.show()
 
 {% endhighlight %}
 
-顿时感觉非常科幻，也就是说当$x$和$y$是两个独立且服从[0,1)均匀分布的随机变量时，$\cos (2\pi x) \cdot \sqrt { - 2\ln (1 - y)}$和$\sin (2\pi x) \cdot \sqrt { - 2\ln (1 - y)} $是两个独立且服从正态分布的随机变量！
+顿时感觉非常科幻，也就是说当$$x$$和$$y$$是两个独立且服从[0,1)均匀分布的随机变量时，$$\cos (2\pi x) \cdot \sqrt { - 2\ln (1 - y)}$$和$$\sin (2\pi x) \cdot \sqrt { - 2\ln (1 - y)}$$是两个独立且服从正态分布的随机变量！
 
 后来查了查这个公式，发现这个方法叫做`Box–Muller`，其实本质上也是应用了反变换法，证明方法比较多，这里我们选取一种比较好理解的
 
-先来看看二维的变量变换。设 $X_1,X_2$ 相互独立，都在 $(0,1)$ 上服从均匀分布。我们把第一个数变成半径，第二个数变成角度。
+先来看看二维的变量变换。设 $$X_1,X_2$$ 相互独立，都在 $$(0,1)$$ 上服从均匀分布。我们把第一个数变成半径，第二个数变成角度。
 
 $$R=\sqrt{-2\ln X_1},\qquad \Theta=2\pi X_2.$$
 
@@ -352,15 +375,20 @@ $$Y_1=R\cos\Theta,\qquad Y_2=R\sin\Theta.$$
 
 > **2026 年校订**　原来的推导漏掉了雅可比行列式的绝对值，得出了负的概率密度。这里分两步算，也就不用担心反正切函数选错象限了。
 
-对 $r\ge 0$，有
+对 $$r\ge 0$$，有
 
-$$P(R\le r)=P(X_1\ge e^{-r^2/2})=1-e^{-r^2/2}.$$
+$$
+\begin{aligned}
+P(R\le r)&=P(X_1\ge e^{-r^2/2}) \\
+&=1-e^{-r^2/2}.
+\end{aligned}
+$$
 
-求导得 $f_R(r)=r e^{-r^2/2}$。角度 $\Theta$ 在 $(0,2\pi)$ 上均匀分布，又和半径相互独立，所以联合密度为
+求导得 $$f_R(r)=r e^{-r^2/2}$$。角度 $$\Theta$$ 在 $$(0,2\pi)$$ 上均匀分布，又和半径相互独立，所以联合密度为
 
 $$f_{R,\Theta}(r,\theta)=\frac{r}{2\pi}e^{-r^2/2}.$$
 
-还记得前面极坐标换元时多出来的 $r$ 吗？面积元 $dy_1\,dy_2=r\,dr\,d\theta$，因此在 $r>0$ 时，换回直角坐标要把联合密度除以 $r$。
+还记得前面极坐标换元时多出来的 $$r$$ 吗？面积元 $$dy_1\,dy_2=r\,dr\,d\theta$$，因此在 $$r>0$$ 时，换回直角坐标要把联合密度除以 $$r$$。
 
 $$\begin{aligned}
 f_{Y_1,Y_2}(y_1,y_2)
@@ -404,11 +432,11 @@ plt.show()
 
 ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布的随机数，所以可以把其中一个保存起来，下次直接使用即可。本文刚开始的那段代码中`nextNextGaussian`就是用来保存它的~
 
-# 0x05 Ziggurat Algorithm
+## 0x05 Ziggurat Algorithm
 
 `Box–Muller`算法虽然快了许多，但是由于用到了三角函数和对数函数，相对来说还是比较耗时的，如果想要更快一点有没有办法呢？
 
-当然有，这就是`Ziggurat`算法，不仅可以用于快速生成正态分布，还可以生成指数分布等等。其基本思想就是利用**拒绝采样**，其高效的秘密在于构造了一个非常精妙的$q(x)$，看下面这张图
+当然有，这就是`Ziggurat`算法，不仅可以用于快速生成正态分布，还可以生成指数分布等等。其基本思想就是利用**拒绝采样**，其高效的秘密在于构造了一个非常精妙的$$q(x)$$，看下面这张图
 
 ![Ziggurat 方法将密度曲线分层](https://github.com/bindog/bindog.github.com/assets/8023481/1499add7-9a52-4d89-b088-74bf7d97d5b4)
 
@@ -433,7 +461,7 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 ![两种采样算法在当年硬件上的性能比较](https://github.com/bindog/bindog.github.com/assets/8023481/277ec751-0744-454a-9712-a2baeec355d8)
 
-# 0x06 总结
+## 0x06 总结
 
 这张性能图保留的是当年的测试结果，换一台机器或换一个库，速度排名可能会变。实际在 Python 中做模拟，可以先试试 NumPy 的 [Generator.standard_normal](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.standard_normal.html)，需要优化时再拿自己的数据做比较。
 
@@ -443,7 +471,7 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 ![支持作者的打赏二维码](/assets/images/qrcode.png)
 
-# 0x07 参考资料
+## 0x07 参考资料
 
 - [大数定律与中心极限定理（MIT 18.05 替代讲义）](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class06-prep-b.pdf)
 - [Jacobian 矩陣與行列式](https://ccjou.wordpress.com/2012/11/26/jacobian-%E7%9F%A9%E9%99%A3%E8%88%87%E8%A1%8C%E5%88%97%E5%BC%8F/)

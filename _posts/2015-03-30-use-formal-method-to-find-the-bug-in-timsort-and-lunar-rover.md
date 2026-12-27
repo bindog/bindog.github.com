@@ -3,8 +3,9 @@ author: 宾狗
 date: 2015-03-30 10:12+08:00
 layout: post
 title: "形式化方法的逆袭——如何找出Timsort算法和玉兔月球车中的Bug？"
-description: ""
-comments : true
+description: "一段看似妥当的归并逻辑，为什么会让栈溢出？从排序到月球车聊聊形式化验证。"
+illustration: book
+math: true
 categories:
 - 工程
 tags:
@@ -14,7 +15,9 @@ tags:
 * content
 {:toc}
 
-# 0x00 背景
+<!--end-toc-->
+
+## 0x00 背景
 
 形式化方法（Formal Methods）在我们一般人眼中是非常高大上的东西，最多也就是当年在课堂上听说过而已，在实际工作中很少有人使用。
 
@@ -29,7 +32,7 @@ tags:
 
 
 
-# 0x01 什么是Timsort
+## 0x01 什么是Timsort
 
 说起排序，我们比较熟悉的有冒泡、选择、插入排序，当然还有神奇的快排（Quick Sort），Timsort是个什么鬼？
 
@@ -37,7 +40,7 @@ Timsort算法是Tim Peters于2002年提出的一个排序算法（以自己名�
 
 ![常见排序算法的复杂度比较](https://github.com/bindog/bindog.github.com/assets/8023481/316cb34c-dea5-4d42-9a8d-24f5eb374559)
 
-拿常见的原地快速排序举例，平均时间复杂度为 $O(n\log n)$，最坏可以退化到 $O(n^2)$，通常也不稳定。TimSort 是稳定排序，最坏时间复杂度为 $O(n\log n)$，遇到已经有序的输入，只需线性时间扫描。
+拿常见的原地快速排序举例，平均时间复杂度为 $$O(n\log n)$$，最坏可以退化到 $$O(n^2)$$，通常也不稳定。TimSort 是稳定排序，最坏时间复杂度为 $$O(n\log n)$$，遇到已经有序的输入，只需线性时间扫描。
 
 Python 的列表排序用到了 TimSort，Java SE 7 也把它用于对象数组。Java 对基本类型数组另有实现。
 
@@ -47,7 +50,7 @@ Python 的列表排序用到了 TimSort，Java SE 7 也把它用于对象数组�
 
 要理解这个Bug产生的原因，我们先来看看Timsort算法的原理
 
-# 0x02 Timsort原理
+## 0x02 Timsort原理
 
 简单来说，Timsort是一种结合了归并排序和插入排序的混合算法，它基于一个简单的事实，实际中大部分数据都是**部分有序**（升序或降序）的。
 
@@ -96,7 +99,7 @@ Timsort排序算法中定义数组中的有序片段为run，在这里每个 run
 ![排序过程动画](https://github.com/bindog/bindog.github.com/assets/8023481/1f6c87b6-41aa-42a9-8565-d0a48c30e704)
 
 
-# 0x03 Timsort中的Bug
+## 0x03 Timsort中的Bug
 
 了解了Timsort算法的过程和原理，好像没有什么逻辑上的问题，那么这个Bug到底出在哪呢？
 
@@ -213,7 +216,7 @@ for n in ns:
 
 以数组长度为 65,536 的情况为例，早期版本预留了 19 个位置，后来改成了 24 个。不过表里还有一个更大的例子，长度为 67,108,864 时可能用到 41 个位置，超过了当时预留的 40 个。要论证栈空间够用，关键是弄清楚程序在每次合并后到底维持了哪些约束。
 
-# 0x04 如何发现这个Bug
+## 0x04 如何发现这个Bug
 
 这个Bug是非常隐晦的，除非脑洞大开，否则很少人能从代码上来看出问题。那么测试呢？好像也不太可行，依靠自动化生成的测试集似乎很难生成一个能够触发这个Bug的Array（尤其是在Array长度较大的情况下），这个团队也是在深入研究了这个Bug的基础上才构造出一个能触发Bug的Array。这又回到了一个老问题上，怎样证明一个程序的正确性？程序运行1万次、100万次不出错并不能说明程序没有问题（请参考各类漏洞），因为测试集不能保证覆盖所有执行路径，要证明一个程序的正确性我们必须要采用其他手段。
 
@@ -320,7 +323,7 @@ private void newMergeCollapse() {
 
 原先只判断了栈顶的3个run，现在我们判断栈顶4个run，经过这样改动之后即可保证栈内所有run均满足约束条件了，而且请放心大胆的使用，因为这是经过形式化方法验证过的~
 
-# 0x05 玉兔月球车中的Bug
+## 0x05 玉兔月球车中的Bug
 
 那么形式化方法这么复杂，花这么大力气只发现了一个小Bug，而且别人压根就不买账，投入和回报有点不成正比啊……没错，形式化方法有时候就是这么吃力不讨好，而且平时也没有哪个程序员会用形式化方法来验证自己的程序。那么到底什么人在用形式化方法呢？就目前来看要么是有钱的大公司，如Amazon、Facebook，要么是有钱的国家级工程项目，也就是我们下面要说的玉兔月球车。
 
@@ -369,7 +372,7 @@ Task5是一个周期性请求数据的任务，预期能4ms接收到完整的遥
 
 别看我们说起来轻描淡写的，这个问题困扰了工程师们好几年，用形式化方法验证也花了半年多的时间，而且只是对其中6个进程进行了形式化验证！如果要对全部30多个进程进行正确性验证，那画面太美我不敢看……
 
-# 0x06 总结
+## 0x06 总结
 
 其实写到这里发现有点跑题，本文并没有讲太多关于形式化方法本身的东西……从我个人的角度来看，咱们一般人确实也没有必要花大力气去研究它，但是却有了解它的必要，当你遇到诡异却又无法解决的问题而绝望时，不妨找找研究形式化方法的专业人士，或许会有转机。
 
@@ -379,7 +382,7 @@ Task5是一个周期性请求数据的任务，预期能4ms接收到完整的遥
 
 ![支持作者的打赏二维码](/assets/images/qrcode.png)
 
-# 0x07 参考资料
+## 0x07 参考资料
 
 1. [Proving that Android’s, Java’s and Python’s sorting algorithm is broken (and showing how to fix it)](http://envisage-project.eu/proving-android-java-and-python-sorting-algorithm-is-broken-and-how-to-fix-it/)
 2. [OpenJDK’s java.utils.Collection.sort() is broken: The good, the bad and the worst case](http://envisage-project.eu/wp-content/uploads/2015/02/sorting.pdf)

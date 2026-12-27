@@ -3,8 +3,8 @@ author: 宾狗
 date: 2018-11-27 10:32+08:00
 layout: post
 title: "在TVM中实现Instance Normalization层"
-description: ""
-mathjax: true
+description: "沿着 ONNX、NNVM 和 TOPI 追踪一个归一化算子，记录移植模型时遇到的问题。"
+illustration: chip
 categories:
 - 学术
 tags:
@@ -13,6 +13,8 @@ tags:
 
 * content
 {:toc}
+
+<!--end-toc-->
 
 ## 0x00 背景
 
@@ -290,7 +292,7 @@ def schedule_instance_norm(outs):
 
 到这一步，`instance_norm`这个OP就加入到了TVM当中，当然目前只支持CUDA和LLVM两个target平台
 
-# 7 Graph Fuse中出现的问题
+## 7 Graph Fuse中出现的问题
 
 完成了以上修改后，发现了一个非常奇怪的Bug，se_resnet_101_ibn_a模型在opt_level=0的时候正常(相当于没有做优化，速度和效率会略低)，而在opt_level=3的时候会报错(做了大量优化，包括合并所有可以合并的元OP)，报错信息提示在`fuse_matmul_relu`这个op上存在host到device内存的直接访问，查了大量资料发现，这个问题是由于Graph Fuse规则不合理或者对应平台Schedule未定义导致的。
 

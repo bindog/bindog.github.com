@@ -3,8 +3,10 @@ author: 宾狗
 date: 2019-09-05 12:25+08:00
 layout: post
 title: "如何支撑上亿类别的人脸训练？——显存均衡的模型并行(PyTorch实现)"
-description: ""
-mathjax: true
+description: "当一个全连接层就装不进单张显卡，怎样拆分权重、跨卡计算 softmax 和梯度？"
+illustration: ram
+math: true
+discussion: 3
 categories:
 - 工程
 tags:
@@ -14,6 +16,8 @@ tags:
 
 * content
 {:toc}
+
+<!--end-toc-->
 
 去年的工作了，一直没抽出时间整理出来，模型并行看似神秘，在网上搜索相关资料的时候大部分也是以谈原理的居多，唯独少了有人拿出代码来捅破这层窗户纸。这里我放出一个PyTorch版本的[Demo](https://github.com/bindog/pytorch-model-parallel)供大家参考交流。
 
@@ -100,7 +104,7 @@ $$p_i=\frac{e^{x_i}}{\sum_{k=1}^N e^{x_k}}$$
 
 $$p_i=\frac{e^{x_i-C}}{\sum_{k=1}^N e^{x_k-C}}$$
 
-其中$C=\max (x_1,x_2,\cdots, x_N)$，这里用numpy示例一下：
+其中$$C=\max (x_1,x_2,\cdots, x_N)$$，这里用numpy示例一下：
 
 ```python
 import numpy as np
@@ -117,7 +121,7 @@ def stable_softmax(x):
 
 ### 计算loss
 
-类别分散在几张卡上，直接在各卡独立调用 `nn.CrossEntropyLoss` 会用各自的类别做归一化，分母就不对了。好在做完上面的全局 softmax，未加权、无标签平滑的单个样本的交叉熵，对 logits 的导数很简单，$\partial L/\partial o_i=p_i-y_i$，也就是 **softmax 输出减去 one-hot 标签**。若对一批样本取平均，还要除以批大小。
+类别分散在几张卡上，直接在各卡独立调用 `nn.CrossEntropyLoss` 会用各自的类别做归一化，分母就不对了。好在做完上面的全局 softmax，未加权、无标签平滑的单个样本的交叉熵，对 logits 的导数很简单，$$\partial L/\partial o_i=p_i-y_i$$，也就是 **softmax 输出减去 one-hot 标签**。若对一批样本取平均，还要除以批大小。
 
 详细推导见下文。
 

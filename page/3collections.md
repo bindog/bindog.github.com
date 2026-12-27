@@ -1,19 +1,13 @@
 ---
 layout: page
-title: Collections
+title: 收藏
 permalink: /collection/
-icon: bookmark
+illustration: disk
 type: page
 ---
 
-* content
-{:toc}
+## CTF 相关
 
-## CTF相关
-
-* [2017 CTF](https://github.com/ctfs/write-ups-2017)
-
-
-## Comments
+* [2017 CTF 题解集](https://github.com/ctfs/write-ups-2017)
 
 {% include comments.html %}

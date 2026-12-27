@@ -3,8 +3,8 @@ author: 宾狗
 date: 2017-02-02 22:12+08:00
 layout: post
 title: "与前端工程师的较量——Chrome调试工具进阶技巧"
-description: ""
-mathjax: true
+description: "记录一次用浏览器开发者工具排查前端脚本行为的经历。"
+illustration: terminal
 categories:
 - 工程
 tags:
@@ -13,6 +13,8 @@ tags:
 
 * content
 {:toc}
+
+<!--end-toc-->
 
 > 窥探我的内心是非常危险的事情
 ——卫庄 《秦时明月之万里长城》
