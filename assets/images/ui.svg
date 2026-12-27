@@ -103,4 +103,19 @@
     <path d="M1 2h2v2h1V3h2V2h5v1h2v2h2v7h-2v2h-2v1H5v-1H3v-2H2v-2h4v1h1v1h2v-1h2V7h-1V6H7v1h1v2H1z"/>
     <path fill="#69aafd" d="M2 5h3V4h2V3h3v1h2v2h2v5h-2v2h-2v1H6v-1H4v-2h1v1h1v1h4v-1h2V6h-1V5H6v2h1v1H2z"/>
   </symbol>
+  <symbol id="copy" viewBox="0 0 16 16">
+    <path d="M1 1h10v3h4v11H5v-3H1z"/>
+    <path fill="#7cc6fd" d="M2 2h8v2H5v7H2z"/>
+    <path fill="#fff" d="M6 5h8v9H6z"/>
+    <path fill="#117985" d="M7 7h6v1H7zm0 2h6v1H7zm0 2h4v1H7z"/>
+  </symbol>
+  <symbol id="check" viewBox="0 0 16 16">
+    <path d="M12 2h3v4h-2v2h-2v2H9v2H7v2H4v-2H2v-2H1V7h4v2h1V8h2V6h2V4h2z"/>
+    <path fill="#35e7b8" d="M12 4h2v1h-2v2h-2v2H8v2H6v2H5v-2H3V9H2V8h2v2h3V9h2V7h2V5h1z"/>
+  </symbol>
+  <symbol id="close" viewBox="0 0 16 16">
+    <path d="M2 1h12v1h1v12h-1v1H2v-1H1V2h1z"/>
+    <path fill="#fff5dc" d="M2 2h12v12H2z"/>
+    <path fill="#e94c46" d="M4 4h2v2h1v1h2V6h1V4h2v2h-1v1h-1v2h1v1h1v2h-2v-2H9V9H7v1H6v2H4v-2h1V9h1V7H5V6H4z"/>
+  </symbol>
 </svg>

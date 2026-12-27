@@ -16,7 +16,10 @@ layout: default
   {% if parts.size > 1 %}
     <aside class="toc">
       <details>
-        <summary>{% include icon.html name='toc' %}文章目录{% include icon.html name='chevron' %}</summary>
+        <summary>
+          {% include icon.html name='toc' %}文章目录{% include icon.html name='chevron' %}
+          <span class="trail" aria-hidden="true"></span>
+        </summary>
         <nav aria-label="文章目录">{{ parts.first }}</nav>
       </details>
     </aside>
@@ -26,17 +29,29 @@ layout: default
   </article>
   {% if content contains '<pre' %}
     <template id="listing">
-      <details class="listing" open>
-        <summary>
-          {% include icon.html name='code' %}
-          <span class="language"></span>
-          <span class="line-count"></span>
-          <span class="fold">收起</span><span class="unfold">展开</span>
-          {% include icon.html name='chevron' %}
-        </summary>
-        <div class="source highlight"><span class="gutter" aria-hidden="true"></span></div>
-      </details>
+      <div class="snippet">
+        <details class="listing" open>
+          <summary>
+            {% include icon.html name='code' %}
+            <span class="language"></span>
+            <span class="line-count"></span>
+            <span class="fold">收起</span><span class="unfold">展开</span>
+            {% include icon.html name='chevron' %}
+          </summary>
+          <div class="source highlight"><span class="gutter" aria-hidden="true"></span></div>
+        </details>
+        <button type="button" class="copy" aria-label="复制代码" title="复制代码">
+          {% include icon.html name='copy' %}{% include icon.html name='check' %}
+          <span role="status">复制</span>
+        </button>
+      </div>
     </template>
+  {% endif %}
+  {% if content contains '<img src="https://github.com/' %}
+    <dialog class="viewer" aria-label="查看大图">
+      <button type="button" class="close" aria-label="关闭大图">{% include icon.html name='close' %}</button>
+      <button type="button" class="photo" aria-label="放大图片"></button>
+    </dialog>
   {% endif %}
   <div class="afterword">
     <nav class="neighbors" aria-label="文章翻页">

@@ -75,7 +75,7 @@ assert len(posts) == len(list((repo / "_posts").glob("*.md"))), len(posts)
 assert seen == {uid for uid, row in attachments.items() if row["file"]}, seen.symmetric_difference(attachments)
 for path in (site / "assets/images").glob("*.svg"):
     root = ET.parse(path).getroot()
-    if path.name in ("ui.svg", "topics.svg", "bindog.svg"):
+    if path.name in ("ui.svg", "topics.svg", "bindog.svg", "reader.svg"):
         assert root.get("shape-rendering") == "crispEdges", path
         for vector in root.iter("{http://www.w3.org/2000/svg}path"):
             # Pixel silhouettes use integer coordinates and axis-aligned segments.

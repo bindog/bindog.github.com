@@ -11,6 +11,8 @@
     const header = listing.querySelector("summary");
     const pre = listing.querySelector("pre");
     const gutter = listing.querySelector(".gutter");
+    const copy = listing.parentElement.querySelector(".copy");
+    check(copy && copy.getBoundingClientRect().left > header.querySelector(".icon-chevron").getBoundingClientRect().right, "copy overlap " + i);
     const original = pre.textContent;
     const open = listing.open;
     if (!open) header.click();
@@ -28,7 +30,13 @@
     check(listing.open === open && pre.textContent === original, "restore " + i);
     lines += count;
   }
-  for (const svg of select("svg.pixel-art, svg.icon")) {
+  for (const ref of select("a.footnote")) {
+    const note = document.getElementById(ref.hash.slice(1));
+    const back = note?.querySelector(".reversefootnote");
+    check(back?.hash === "#" + ref.parentElement.id, "footnote " + ref.hash);
+  }
+  check(!document.querySelector("article img[srcset]:not(.zoom img, a img)"), "missing zoom");
+  for (const svg of select("svg.pixel-art, svg.icon:not(dialog:not([open]) svg)")) {
     check(svg.getBBox().width > 0, "icon " + svg.querySelector("use")?.getAttribute("href"));
   }
   check(!document.querySelector(".katex-error"), "KaTeX");
