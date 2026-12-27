@@ -14,46 +14,46 @@ colors:
   mint: "#65e5c9"
 typography:
   display:
-    fontFamily: "LXGW WenKai Screen, WenKai Articles, KaiTi, Kaiti SC, sans-serif"
-    fontSize: "3.45rem"
+    fontFamily: "Inter, PingFang SC, Noto Sans SC, Noto Sans SC Text, Microsoft YaHei, system-ui, sans-serif"
+    fontSize: "3.25rem"
     fontWeight: 700
     lineHeight: 1.4
     letterSpacing: "0.02em"
   title:
-    fontFamily: "LXGW WenKai Screen, WenKai Articles, KaiTi, Kaiti SC, sans-serif"
+    fontFamily: "Inter, PingFang SC, Noto Sans SC, Noto Sans SC Text, Microsoft YaHei, system-ui, sans-serif"
     fontSize: "2.3rem"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.45
   section:
-    fontFamily: "LXGW WenKai Screen, WenKai Articles, KaiTi, Kaiti SC, sans-serif"
+    fontFamily: "Inter, PingFang SC, Noto Sans SC, Noto Sans SC Text, Microsoft YaHei, system-ui, sans-serif"
     fontSize: "1.55rem"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.55
   heading:
-    fontFamily: "LXGW WenKai Screen, WenKai Articles, KaiTi, Kaiti SC, sans-serif"
+    fontFamily: "Inter, PingFang SC, Noto Sans SC, Noto Sans SC Text, Microsoft YaHei, system-ui, sans-serif"
     fontSize: "1.34rem"
-    fontWeight: 700
-    lineHeight: 1.4
+    fontWeight: 600
+    lineHeight: 1.55
   summary:
-    fontFamily: "LXGW WenKai Screen, WenKai Articles, KaiTi, Kaiti SC, sans-serif"
-    fontSize: "1.08rem"
+    fontFamily: "Inter, PingFang SC, Noto Sans SC, Noto Sans SC Text, Microsoft YaHei, system-ui, sans-serif"
+    fontSize: "1.04rem"
     fontWeight: 400
-    lineHeight: 1.7
+    lineHeight: 1.74
   meta:
-    fontFamily: "LXGW WenKai Screen, WenKai Articles, KaiTi, Kaiti SC, sans-serif"
+    fontFamily: "Inter, PingFang SC, Noto Sans SC, Noto Sans SC Text, Microsoft YaHei, system-ui, sans-serif"
     fontSize: "0.94rem"
     fontWeight: 400
     lineHeight: 1.65
   body:
-    fontFamily: "LXGW WenKai Screen, WenKai Articles, KaiTi, Kaiti SC, sans-serif"
-    fontSize: "1.16rem"
+    fontFamily: "Inter, PingFang SC, Noto Sans SC, Noto Sans SC Text, Microsoft YaHei, system-ui, sans-serif"
+    fontSize: "1.125rem"
     fontWeight: 400
-    lineHeight: 1.94
+    lineHeight: 1.9
   code:
-    fontFamily: "LXGW WenKai Mono Screen, WenKai Articles, LXGW WenKai Screen, monospace"
-    fontSize: "1rem"
+    fontFamily: "JetBrains Mono, PingFang SC, Noto Sans SC, Noto Sans SC Text, Microsoft YaHei, monospace"
+    fontSize: "0.95rem"
     fontWeight: 400
-    lineHeight: 1.66
+    lineHeight: "1.625rem"
 rounded:
   inline-code: "3px"
 spacing:
@@ -91,9 +91,9 @@ components:
 
 ## Overview
 
-宾狗的像素技术小报。小狗、旧电脑、像素云和街道组成刊头，第一篇文章的标题和摘要紧跟在下方。
+宾狗的像素技术小报。戴蓝框眼镜的柯基、旧电脑、像素云和街道组成刊头，第一篇文章的标题和摘要紧跟在下方。
 
-进入长文后，保留站标、导航和一张主题小图。正文、图表和推导占据主要空间，日期、来源和校订记录帮助读者辨认时代背景。
+进入长文后，保留站标、导航和一张主题小图。正文、图表和推导占据主要空间，原文保留写作日期和叙述口吻。确有必要交代的版本变化放在脚注中。
 
 ## Colors
 
@@ -101,7 +101,7 @@ components:
 
 ## Typography
 
-刊头、中文和西文正文使用霞鹜文楷 Screen。常用字和文章补充字分开加载，代码优先使用 Mono Screen。数学内容用 KaTeX 自带字形。紧凑屏幕的正文为 1.08rem，行高 1.86。公式在推导步骤处折行，为编号留出空间。
+中文优先使用系统苹方，其余设备使用本站提供的 Noto Sans SC。首页与正文的汉字分开加载。拉丁字母与数字使用 Inter，代码使用 JetBrains Mono，公式保留 KaTeX 原生字形。桌面正文为 1.125rem，行高 1.9。紧凑屏幕的正文为 1.06rem，行高 1.86。公式在推导步骤处折行，为编号留出空间。
 
 ## Layout
 
@@ -109,18 +109,20 @@ components:
 
 ## Shapes
 
-导航图标用 16 × 16 方格，主题插图和小狗头像用 32 × 32 方格。像素台阶、纯色块和细分隔线保持轮廓清楚。内联代码有 3px 圆角。文章配图保留比例和原始色彩。
+导航图标用 16 × 16 方格，主题插图和柯基头像用 32 × 32 方格。像素台阶、纯色块和细分隔线保持轮廓清楚。内联代码有 3px 圆角。文章配图保留比例和原始色彩。
 
 ## Components
 
-- 首页书桌支持点击和键盘操作。云和终端光标在进入时短暂移动。小狗打招呼时出现爱心。
-- 列表整行可选，悬停或键盘聚焦时图标短跳并点亮细节。文章目录标示当前章节，长目录会跟随阅读位置。
+- 首页书桌支持点击和键盘操作。云和终端光标在进入时短暂移动。柯基打招呼时出现爱心。
+- 列表整行可选，悬停或键盘聚焦时图标短跳并点亮细节。文章目录标示当前章节，长目录会跟随阅读位置。桌面上柯基沿进度条走动，窄屏和减少动态效果时只显示细线。
+- 代码块可以折叠，复制时保留源码缩进，略去行号。脚注在悬停或键盘聚焦时显示预览，点击可跳转到文末。
+- 点击正文配图打开大图，再点一次放大局部。关闭后焦点回到原图。
 - 归档按年跳转，标签和分类显示相应的文章数。链接和分页使用原生锚点。
 - 《算法可视化》的图题与播放按钮并排，控件放在图外。离开可视区后暂停。减少动态效果时由读者主动播放。
 
 ## Do's and Don'ts
 
 - 新文章应选取与主题相符的小图标，摘要直接说明读者会了解的内容。
-- 为重绘和模拟结果补上必要的来源或说明，保留旧链接和锚点。
+- 优先将订正融入原文。配图的来源、重绘方法和存档信息写入维护记录，保留旧链接和锚点。
 - 不在正文背后铺设纹理，不用循环装饰动画干扰阅读。
 - 不将长代码、公式或图像裁掉，不让它们撑宽整页。

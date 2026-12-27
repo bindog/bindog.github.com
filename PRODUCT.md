@@ -12,7 +12,7 @@ web
 
 ## Product Purpose
 
-保留宾狗从 2014 年开始写的学习笔记。让读者直接阅读原文、追溯插图和推导、辨认当年的环境与后来的校订。
+保留宾狗从 2014 年开始写的学习笔记。让读者直接阅读原文、追溯插图和推导、了解当年的实验条件和适用版本。
 
 ## Operating Context
 
@@ -20,8 +20,8 @@ GitHub Pages 托管的 Jekyll 静态站，生产地址为 https://bindog.github.
 
 ## Brand Commitments
 
-作者为宾狗，站名为 bindog study。浅色、活泼的像素科技风格。统一使用霞鹜文楷屏幕阅读版。参考 [Cospan](https://github.com/keli-wen/cospan/blob/master/README.zh-CN.md) 和 [claude.dev 博文](https://claude.dev/blog/unhobbling-agent-harnesses/)。
+作者为宾狗，站名为 bindog study。浅色、活泼的像素科技风格。主角是戴蓝框眼镜的柯基。中文使用苹方或 Noto Sans SC，西文使用 Inter，代码使用 JetBrains Mono，数学使用 KaTeX。参考 [Cospan](https://github.com/keli-wen/cospan/blob/master/README.zh-CN.md) 和 [claude.dev 博文](https://claude.dev/blog/unhobbling-agent-harnesses/)。
 
 ## Evidence on Hand
 
-内容在 `_posts/` 和 `page/`，配图清单在 `_data/images.csv`。旧文章含代码、数学推导、可交互图表和动画。重绘要与历史截图区分开，职业经历和实验结果以作者记录为限。
+内容在 `_posts/` 和 `page/`，配图清单在 `_data/images.csv`。旧文章含代码、数学推导、可交互图表和动画。维护记录区分重绘和历史截图。正文优先按原有口吻融入订正，仅在必要处用角标链接到文末。职业经历和实验结果以作者记录为限。
