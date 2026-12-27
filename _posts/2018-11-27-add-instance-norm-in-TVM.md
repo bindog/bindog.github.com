@@ -126,7 +126,7 @@ class InstanceNorm(OnnxOpConverter):
 - `tvm/nnvm/include/nnvm/top/nn.h`
 - `tvm/nnvm/src/top/nn/nn.cc`
 
-关于怎么在NNVM中注册一个OP可以参考这个文章[MXNet 中新增 Operator](http://shuokay.com/2017/10/04/mxnet-add-op-in-backend/)，这里简单列出要点：
+当年在 NNVM 中注册算子，主要有以下几步。
 
 1. 头文件中的`Parameter Registration`，定义该OP中有哪些参数
 2. `Attribute Inference`，包括shape和type的inference
@@ -258,7 +258,7 @@ def schedule_instance_norm(outs):
     var = fin[2]
     mean_2 = var.op.input_tensors[0]
     # instance_norm的计算过程中涉及到4个tvm.compute
-    # 每个tvm.compute都需要Schedule
+    # 每个tvm.compute都需要Schedule
     ts = [mean, mean_2, var, outs[0]]
 
     s = tvm.create_schedule([x.op for x in ts])
@@ -294,7 +294,7 @@ def schedule_instance_norm(outs):
 
 完成了以上修改后，发现了一个非常奇怪的Bug，se_resnet_101_ibn_a模型在opt_level=0的时候正常(相当于没有做优化，速度和效率会略低)，而在opt_level=3的时候会报错(做了大量优化，包括合并所有可以合并的元OP)，报错信息提示在`fuse_matmul_relu`这个op上存在host到device内存的直接访问，查了大量资料发现，这个问题是由于Graph Fuse规则不合理或者对应平台Schedule未定义导致的。
 
-但是很神奇的是se_resnet_101模型并没有这个问题，所以我一直在查找是不是`instance_norm`出了问题。但是经过排查后发现问题竟然出在SE模块上，而且是一个意想不到的地方……原因在具体的实现上，se_resnet_101_ibn_a里面的SE模块中的两个FC层是无bias的，所以在从pytorch转换到ONNX的时候，得到的图是由matmul, transpose, relu所组成的。而普通的se_resnet_101模型，默认SE模块中的FC层是有bias的，所以能够很优雅的转换为GEMM，而GEMM在Graph Fuse时是不会报错的，两者结构差异如下所示：
+但是很神奇的是se_resnet_101模型并没有这个问题，所以我一直在查找是不是`instance_norm`出了问题。但是经过排查后发现问题竟然出在SE模块上，而且是一个意想不到的地方……原因在具体的实现上，se_resnet_101_ibn_a里面的SE模块中的两个FC层是无bias的，所以在从pytorch转换到ONNX的时候，得到的图是由matmul, transpose, relu所组成的。而普通的se_resnet_101模型，默认SE模块中的FC层是有bias的，所以能够很优雅的转换为GEMM，而GEMM在Graph Fuse时是不会报错的，两者结构差异如下所示：
 
 se_resnet_101的ONNX模型中SE结构
 

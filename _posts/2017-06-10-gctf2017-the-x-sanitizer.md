@@ -23,7 +23,7 @@ tags:
 
 ![The X Sanitizer 题目界面示意](https://github.com/user-attachments/assets/627ab7e6-6921-4a1c-bd0f-a405f3c24563)
 
-我复现了这个[**环境**](https://bindog.github.io/txs/the_x_sanitizer.html)，感兴趣的同学可以自己来试试，看看能否弹窗~(注意路径哦，和本文后面的解答略有不同)
+> **2026 年校订**　这是 2017 年的赛题记录。文中用到的 HTML Imports 已随 [Chrome 80](https://developer.chrome.com/blog/chrome-80-deps-rems) 移除。站内的演示已下线，下面保留界面示意，方便对照当年的解题过程。
 
 
 

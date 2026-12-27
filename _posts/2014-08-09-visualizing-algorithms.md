@@ -25,7 +25,7 @@ function uniformRandomSampler(width,height,numSamplesMax){var numSamples=0;retur
 </script>
 
 # 0x00 前言
-最近读到一篇老外的文章[《Visualizing Algorithms》](http://bost.ocks.org/mike/algorithms/)，表示被里面各种算法炫酷的展示亮瞎了眼，一时冲动决定要将这篇文章翻译成中文，但是由于原文较长而且很文艺（我会告诉你们是我的英语太渣了么-\_-），我打算以解读的形式来展示原文而并非翻译，如果感兴趣可以直接看原版。最后我会整合其他一些算法可视化的素材。好了，闲话不多说，Let's begin~
+最近读到一篇老外的文章[《Visualizing Algorithms》](https://bost.ocks.org/mike/algorithms/)，表示被里面各种算法炫酷的展示亮瞎了眼，一时冲动决定要将这篇文章翻译成中文，但是由于原文较长而且很文艺（我会告诉你们是我的英语太渣了么-\_-），我打算以解读的形式来展示原文而并非翻译，如果感兴趣可以直接看原版。最后我会整合其他一些算法可视化的素材。好了，闲话不多说，Let's begin~
 
 
 
@@ -190,23 +190,25 @@ function shuffle(array) {
 
 我们先来解释一下代码，`array.sort()`表示对数组进行排序，一般情况下是按照数组中元素的大小（例如整形）或者是按照字典序列（例如字符）来进行排序。当然我们也可以自定义规则，也就是自定义一个`comparator`函数，然后依据返回值来确定待排元素的大小关系，返回值大于`0`表明第一个参数更大，返回值小于`0`表明第二个参数更大，返回值为`0`表明相等。上面的代码中定义了这样的一个`comparator`函数，从数组中随机取两个元素`a`和`b`，然后随机返回`[-0.5,0.5)`之间的一个值，也就是说元素`a`和`b`之间的大小关系是随机的，所以它们之间的顺序也是随机的，这样遍历完整个数组后所有元素的顺序都是随机的。
 
-但真的是这样的吗？当然不是，这个算法的有着非常严重的缺陷。首先我们要知道，任意两个元素之间的顺序随机性并不能保证整体的顺序随机性。同时，一个比较器应该满足**传递性**，如果有`a>b`且`b>c`，那么就有`a>c`。而上述代码中的随机比较器破坏了这个特性，导致`array.sort()`的行为是不确定的，所以最后的结果也是不可靠的。
+但真的是这样的吗？当然不是，这个算法有着非常严重的缺陷。首先我们要知道，任意两个元素之间的顺序随机性并不能保证整体的顺序随机性。同时，一个比较器应该满足**传递性**，如果有`a>b`且`b>c`，那么就有`a>c`。而上述代码中的随机比较器破坏了这个特性，导致`array.sort()`的行为是不确定的，所以最后的结果也是不可靠的。
 
 那么它的结果到底如何呢？来看看下面这张图
 
 <p id="random-comparator-shuffle" class="animation shuffle" style="-webkit-user-select:none"><script>!function(){function t(){s.classed("animation--playing",!0),p.data(a(d3.range(e)),function(t){return t}).interrupt().transition().attr("transform",n).each("end",function(t,n){n||s.classed("animation--playing",!1)})}function n(t,n){return"translate("+l(n)+","+i+")rotate("+d(t)+")"}function a(t){return t.sort(function(){return Math.random()-.5})}var e=120,r={top:60,right:60,bottom:60,left:60},o=960-r.left-r.right,i=180-r.top-r.bottom,l=d3.scale.ordinal().domain(d3.range(e)).rangePoints([0,o]),d=d3.scale.linear().domain([0,e-1]).range([-45,45]),s=d3.select("#random-comparator-shuffle").on("click",t),c=s.append("svg").attr("width",o+r.left+r.right).attr("height",i+r.top+r.bottom).append("g").attr("transform","translate("+r.left+","+r.top+")"),p=c.append("g").selectAll("line").data(d3.range(e)).enter().append("line").attr("class","line line--inactive").attr("transform",n).attr("y2",-i);s.append("button").text("▶ Play"),beforeVisible(s.node(),t)}();</script></p>
 
-乍一看好像也是随机的啊，但是我们要注意有些东西人眼看起来是随机的，但实际上确并非随机的。
+乍一看好像也是随机的啊，但是我们要注意有些东西人眼看起来是随机的，但实际上却有规律可循。
 
 为了更直观的衡量算法的质量，我们换一种方式来进行展示~
 
-一个好的洗牌算法应该保证无偏性，也就是说保证每个元素在洗牌结束后出现在数组的任何位置都是等可能的，概率为`1/n`，其中`n`为数组元素个数。当然准确的计算这个概率有点困难（依赖具体的算法），但是我们可以从统计意义上来计算这个概率。也就是把洗牌算法运行几千次，统计原先在位置`i`的元素在洗牌后出现在位置`j`的次数，然后画在一张图上，如下
+如果所有排列都等可能，那么某个元素落在任意一个位置的概率都是 `1/n`。反过来呢？想象一下，只随机选一个起点，把整副牌循环平移。每张牌落在每个位置的机会都一样，可相邻的牌始终挨在一起！所以，位置统计能帮我们发现偏差，却不能单独证明洗牌无偏。
+
+下面把 60 个元素洗牌 10,000 次，统计原先在位置 `i` 的元素出现在位置 `j` 的次数，画成一张图。
 
 ![旧版 Chrome 随机比较器的洗牌偏差](https://github.com/user-attachments/assets/938a555a-f9a9-48a0-be97-403926a30417)
 
 上图中列表示元素在洗牌前的位置，行表示元素在洗牌后的位置。颜色表示概率，绿色表示正偏，也就是其出现次数高于预期。红色表示负偏，也就是其出现次数低于预期。
 
-上图是在`Chrome`浏览器下的结果，只能说很一般。注意到在对角线偏下的位置有严重的正偏现象，表明这个算法很容易将一个在位置`i`元素在洗牌后放置到`i+1`或者`i+2`的位置上去，同时也注意到在数组第一个、中间的和最后一个元素也有很多正偏和负偏现象，这个可能和`Chrome`浏览器的具体实现有关。
+这张图用的是 Mike Bostock 当年在 Chrome 上采集的数据。注意对角线偏下的绿色条纹，位置 `i` 的元素跑到 `i+1` 或 `i+2` 的次数明显偏多。浏览器的排序实现会变，这里和后面的 Firefox 图只反映当时的版本。
 
 而`Fisher–Yates`洗牌算法的结果就要好很多
 
@@ -318,7 +320,7 @@ function merge(a0, a1, left, right, end) {
 当然想真正理解一个算法还是要阅读它的源码，算法可视只不过是辅助我们理解它的一个手段，而不是万能的银弹。
 
 # 0x04 迷宫生成
-我们讨论的最一个问题是迷宫生成，它可能不如前面的洗牌或者排序应用的广泛，但它比较有趣。本节所有算法生成的迷宫本质上是一个二维矩阵网络形式的生成树，也就是说其中没有回路，同时从左下角的起点到迷宫中的每一点都有且仅有一条路径。
+我们讨论的最后一个问题是迷宫生成，它可能不如前面的洗牌或者排序应用的广泛，但它比较有趣。本节所有算法生成的迷宫本质上是一个二维矩阵网络形式的生成树，也就是说其中没有回路，同时从左下角的起点到迷宫中的每一点都有且仅有一条路径。
 
 迷宫生成的原理也比较简单，主要就是用到了生成树的一些算法，如果你对广度优先遍历、深度优先遍历、`Kruskal`算法、`Prim`算法这些不是很熟悉的话强烈建议你先去看看相应的资料。我们先来看看随机遍历
 
@@ -344,7 +346,7 @@ function merge(a0, a1, left, right, end) {
 
 <p id="wilsons" class="animation maze"><script>!function(){function e(){var e=++R;k.clearRect(0,0,s,v),k.fillStyle="white",A.classed("animation--playing",!0),a=new Array(M*b),l=new Array(M*b),f=new Array(M*b),u=void 0,c=void 0,d=void 0;for(var t=0,o=0;b>t;++t)for(var r=M-1;r>=0;--r,++o)l[o]=t*M+r;var h=l.pop();a[h]=0,i(h),k.fillStyle="red",d3.timer(function(){if(e!==R)return!0;for(var t,i=0;++i<10&&!(t=n()););return t&&A.classed("animation--playing",!1)})}function n(){var e;if(null==u){do if(null==(u=l.pop()))return!0;while(a[u]>=0);return f[u]=u,i(u),c=u%M,void(d=u/M|0)}for(;;){if(e=4*Math.random()|0,0===e){if(0>=d)continue;--d,e=u-M}else if(1===e){if(d>=b-1)continue;++d,e=u+M}else if(2===e){if(0>=c)continue;--c,e=u-1}else{if(c>=M-1)continue;++c,e=u+1}break}if(f[e]>=0?t(u,e):(f[e]=u,i(e),e===u-1?o(e):e===u+1?o(u):r(e===u-M?e:u)),a[e]>=0){for(k.save(),k.fillStyle="#fff",i(e);(u=f[e])!==e;)i(u),e===u+1?(a[u]|=w,a[e]|=y,o(u)):e===u-1?(a[u]|=y,a[e]|=w,o(e)):e===u+M?(a[u]|=p,a[e]|=h,r(u)):(a[u]|=h,a[e]|=p,r(e)),f[e]=0/0,e=u;k.restore(),f[e]=0/0,u=null}else u=e}function t(e,n){var t;k.save(),k.globalCompositeOperation="destination-out";do t=f[e],t===e-1?o(t):t===e+1?o(e):r(t===e-M?t:e),i(e),f[e]=0/0,e=t;while(t!==n);k.restore()}function i(e){var n=e%M,t=e/M|0;k.fillRect(n*g+(n+1)*m,t*g+(t+1)*m,g,g)}function o(e){var n=e%M,t=e/M|0;k.fillRect((n+1)*(g+m),t*g+(t+1)*m,m,g)}function r(e){var n=e%M,t=e/M|0;k.fillRect(n*g+(n+1)*m,(t+1)*(g+m),g,m)}var a,l,f,u,c,d,s=960,v=500,h=1,p=2,y=4,w=8,g=6,m=6,M=Math.floor((s-m)/(g+m)),b=Math.floor((v-m)/(g+m)),R=0,A=d3.select("#wilsons").on("click",e),S=A.append("canvas").attr("width",s).attr("height",v);A.append("button").text("▶ Play"),whenFullyVisible(A.node(),e);var k=S.node().getContext("2d");k.translate(Math.round((s-M*g-(M+1)*m)/2),Math.round((v-b*g-(b+1)*m)/2))}();</script></p>
 
-`Wilson`算法利用擦圈随机游动(loop-erased random walks)的方法生成了一个均匀随机迷宫，实际上就是一棵均匀支撑树(uniform spanning tree)，具体概念可以参考[维基百科](http://en.wikipedia.org/wiki/Uniform_spanning_tree)
+`Wilson`算法利用擦圈随机游动(loop-erased random walks)的方法生成了一个均匀随机迷宫，实际上就是一棵均匀生成树(uniform spanning tree)，具体概念可以参考[维基百科](http://en.wikipedia.org/wiki/Uniform_spanning_tree)
 
 `Wilson`算法每一轮随机指定一个起始点，然后开始随机游走（图中红色部分），直到其与当前迷宫（图中的白色部分）相交，此时将红色部分变为白色，然后开始下一轮随机游走。如果随机游走的过程中红色部分形成了回路，则将所形成回路擦除，然后继续随机游走。
 
@@ -430,9 +432,9 @@ OK，到这里原文的主要内容就结束了，后面就是一些心灵鸡汤
 * [Coalescing Soap Bubbles](http://www.jasondavies.com/bubbles/)
 * [Biham-Middleton-Levine Traffic Model](http://www.jasondavies.com/bml/)
 * [Collatz Graph](http://www.jasondavies.com/collatz-graph/)
-* [Random Points on a Sphere](Random Points on a Sphere)
+* [Random Points on a Sphere](https://www.jasondavies.com/maps/random-points/)
 * [Bloom Filters](http://www.jasondavies.com/bloomfilter/)
-* [Animated Bézier Curves](Animated Bézier Curves)
+* [Animated Bézier Curves](https://www.jasondavies.com/animated-bezier/)
 * [Animated Trigonometry](http://www.jasondavies.com/animated-trig/)
 * [Proof of Pythagoras’ Theorem](http://www.jasondavies.com/pythagoras-proof/)
 * [Morley’s Trisector Theorem](http://www.jasondavies.com/morley-triangle/)

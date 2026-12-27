@@ -55,13 +55,13 @@ ONNX结构的定义基本都在这一个[onnx.proto](https://github.com/onnx/onn
 
 ### ONNX的兼容性问题
 
-为什么要修改ONNX模型？因为ONNX版本迭代以及框架之间对OP定义的不兼容，导致转换出来的ONNX模型千奇百怪，会有一些莫名奇妙的错误。
+为什么要修改ONNX模型？因为ONNX版本迭代以及框架之间对OP定义的不兼容，导致转换出来的ONNX模型千奇百怪，会有一些莫名其妙的错误。
 
 比如在MXNet框架下有一个非常灵活的写法，可以在BatchNormalization后面直接跟FC层，如下图所示(请忽略其中的dropout，我也不知道算法同学是如何在inference/eval模式下把dropout层导出到ONNX模型里面来的)：
 
 ![MXNet 全连接层和批归一化导出的计算图](https://github.com/user-attachments/assets/f167d2b9-0286-421b-beb9-b7aba0c2c51d)
 
-使用`onnxruntime`进行inference的时候，报错提示`FAIL : Node (pre_fc1) Op (Gemm) [ShapeInferenceError] First input does not have rank 2`，那么为什么这个在MXNet下正常的模型转换成ONNX之后就出错了呢？严格来说，BatchNormalization出来output的维度为4，而FC层所接受的输入维度是2，这两者之间差了一个Flatten操作，但是MXNet（可能不限于MXNet）隐含的帮我们完成了这个步骤，所以说灵活性背后是有代价的。
+使用`onnxruntime`进行inference的时候，报错提示`FAIL : Node (pre_fc1) Op (Gemm) [ShapeInferenceError] First input does not have rank 2`，那么为什么这个在MXNet下正常的模型转换成ONNX之后就出错了呢？这个模型的 [BatchNormalization](https://onnx.ai/onnx/operators/onnx__BatchNormalization.html) 输入和输出都是四维张量，而后面的 [Gemm](https://onnx.ai/onnx/operators/onnx__Gemm.html) 需要二维矩阵，两者之间差了一个 Flatten 操作，但是MXNet（可能不限于MXNet）隐含的帮我们完成了这个步骤，所以说灵活性背后是有代价的。
 
 这还仅仅是冰山一角，事实上你只要翻一翻`onnxruntime`这个repo的issue，还能看到不少类似的不兼容问题，例如BatchNormalization中的spatial属性引发的问题：
 
@@ -72,7 +72,7 @@ ONNX结构的定义基本都在这一个[onnx.proto](https://github.com/onnx/onn
 
 ![PyTorch 动态形状转换导出的计算图](https://github.com/user-attachments/assets/c9f289de-838a-4f9d-9dc6-a51b0c707011)
 
-一个简单的PyTorch中的view操作，期待出来的就是一个简单的reshape操作，但是如果你的形状参数用的是形如`x.size(0)`这样的话就会出现上图的问题，必须做一个强制类型转换`int(x.size(0)`，或者用[onnx-simplifier](https://github.com/daquexian/onnx-simplifier)来处理一下模型
+图中的 `view` 用了 `x.size(0)`。要支持可变的 batch size，导出图里自然可能多出几个读取形状、拼接维度的节点。旧版追踪器中强转成 Python 的 `int` 反而可能把样例的维度写死。简化计算图之后，最好用不同批大小的输入对照原模型和 ONNX Runtime 的输出。
 
 ### 修改ONNX模型
 
@@ -215,14 +215,16 @@ python3 -m tf2onnx.convert --input xxxx.pb --inputs pb_input:0 --inputs-as-nchw 
 
 ### PyTorch模型转ONNX
 
-在PyTorch推出jit之后，很多情况下我们直接用torch scirpt来做inference会更加方便快捷，并不需要转换成ONNX格式了，当然如果你追求的是极致的效率，想使用TensorRT的话，那么还是建议先转换成ONNX的。
+当年有些模型直接用 TorchScript 就能部署，也有些模型经由 ONNX 交给别的推理引擎。下面保留当时使用的导出示例。
+
+> **2026 年校订**　新版 PyTorch 可用 [`torch.onnx.export`](https://docs.pytorch.org/docs/stable/onnx.html) 的 `dynamo=True` 导出路径，动态维度优先用 `dynamic_shapes` 声明。旧导出器用 `dynamic_axes`。导出前先调用 `model.eval()`，并按部署端实际支持的算子集选择 `opset_version`。
 
 ```python
 import torch
 import torchvision
 
 dummy_input = torch.randn(10, 3, 224, 224, device='cuda')
-model = torchvision.models.alexnet(pretrained=True).cuda()
+model = torchvision.models.alexnet(pretrained=True).cuda().eval()
 
 # Providing input and output names sets the display names for values
 # within the model's graph. Setting these does not change the semantics

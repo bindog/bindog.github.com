@@ -27,7 +27,7 @@ tags:
 
 
 
-RTS游戏有很多，比如我们都玩过的的`Warcraft III`（大家耳熟能详的`Dota`是它的一张地图）和`StarCraft`，还有EA的代表作命令与征服系列（Command & Conquer）等等，以及现在非常流行的`Dota2`和`LOL`
+RTS游戏有很多，比如我们都玩过的`Warcraft III`（大家耳熟能详的`Dota`是它的一张地图）和`StarCraft`，还有EA的代表作命令与征服系列（Command & Conquer）等等，以及现在非常流行的`Dota2`和`LOL`
 
 那么为什么要强调早期呢？因为`Dota2`和`LOL`等新兴的游戏使用的同步机制不再是传统的Lockstep了。严格来说，Warcraft和现在意义上的网游有很大区别，因为它所谓的网是局域网（LAN）。早期RTS游戏出现时互联网还没有现在那么普及，网速也很慢，更没有什么像样的网游，能够支持局域网对战已经很不错了。
 
@@ -71,13 +71,13 @@ Lockstep最初是军队行进中使用的，后来在19世纪的时候广泛在�
 
 想要理解Lockstep的机制，先看看下面三个问题。
 
-- 什么是动画？是会动的画吗？当然不是，人眼的记忆时间为`0.1s`，也就是大约`100ms`，只要把一帧一帧的静态图像快速播放一遍，我们就会感觉画面就动了起来，比如下面这样
+- 动画是怎么动起来的？翻一翻下面这本小册子，手里明明是一张张静止的画，连起来看就动了。
 
 ![纸上动画由逐帧翻页产生](https://github.com/bindog/bindog.github.com/assets/8023481/6a9df23c-5a3d-4409-86a9-7ade57338e54)
 
-- 最容易实现同步的游戏类型是什么？当然是回合制游戏，比如棋类游戏和卡牌游戏，它们有严格的先后顺序，不容易出现逻辑错误，更不会出现不一致的情况；而且回合时间较长，能够容忍高延迟。
+- 什么游戏比较容易安排同步？棋类、卡牌这类回合制游戏通常有明确的行动顺序，回合时间较长，也更能容忍等待。
 
-- 什么是状态机？状态机是表示有限个状态以及在这些状态之间的转移和动作等行为的数学模型。给定一个状态机模型`F`，处在某一个状态`S1`，这时给定一个输入`I`，此时状态机会转移到一个新的状态`S2`。在这个过程中，只要`F`、`S1`和`I`是确定的，那么`S2`就是确定的。
+- 什么是状态机？状态机是表示有限个状态以及在这些状态之间的转移和动作等行为的数学模型。给定一个确定性状态机模型`F`，处在某一个状态`S1`，这时给定一个输入`I`，此时状态机会转移到一个新的状态`S2`。在这个过程中，只要`F`、`S1`和`I`是确定的，那么`S2`就是确定的。
 
 
 **其实把以上三点结合起来，就是Lockstep的基本思路**
@@ -98,13 +98,10 @@ Lockstep最初是军队行进中使用的，后来在19世纪的时候广泛在�
 
 这就是Lockstep同步机制，其实也没有多复杂是吧~这里还有几点需要注意：
 
-- Lockstep把游戏过程划分成了一个个turn，为什么游戏不会出现卡顿的现象呢？回到前面动画的那个问题，人眼是容易被欺骗的，人的反应其实也是很慢的（相对电脑来说）。人眼的记忆时间为`0.1s`，只要每秒进行`10`turn，我们是感觉不出卡顿的。而通常游戏的帧数为60fps，即每秒60幅图像在屏幕上显示，你会感觉游戏非常流畅~当然“帧”和Lockstep中的“turn”并不是一一对应的，这里只是想说明一个turn的时间是非常短的，至少比我们的反应要快的多。
-
-- Lockstep对网络延迟的要求是非常高的，因为每个turn要向所有玩家广播操作，同时也要接收来自其他玩家的操作。只有当每个turn集齐了所有玩家的操作指令，也就是输入确定了之后，才可以进行计算，进入下一个turn，否则就要等待最慢的玩家。当然局域网可以很好的满足这个要求，延迟基本都在1ms左右。
-
-- Lockstep中会不会出现延迟导致的不一致问题？显然不会，从上面的分析可以知道，使用Lockstep的游戏是严格按照turn向前推进的，如果有人延迟比较高，其他玩家必须等待该玩家跟上之后再继续计算，不存在某个玩家领先或落后其他玩家若干个turn的情况。**使用Lockstep同步机制的游戏中，每个玩家的延迟都等于延迟最高的那个人。**（当然这个说法还有待讨论，后面还会说到这个问题）
-
-- Lockstep是非常严格的，要求每一步的的计算结果都完全一样，任何计算错误都有可能导致蝴蝶效应，产生严重的后果，因为状态不能同步的话游戏根本就没有办法进行下去，最终将崩溃退出。
+- 每秒 10 个 turn，是不是画面也只能每秒动 10 次？这里要把逻辑更新和画面渲染分开。举个例子，逻辑每 100 毫秒推进一次，画面可以每秒绘制 60 帧，渲染时在相邻状态之间插值。操作是否跟手，还要看输入延迟和帧间隔。没有一个固定的“人眼记忆时间”能保证画面流畅。
+- 严格的 Lockstep 要拿齐某个 turn 的输入才能模拟这一步。如果有一份指令迟迟没到，这一步就得等。实际实现常把指令安排在未来的回合执行，给网络传输留出时间。
+- 最慢到达的输入可能拖慢所有人，但各玩家的网络延迟可以不同。已经拿齐输入的机器和仍在等包的机器，也未必要在同一个瞬间显示同一帧。
+- 真正要一致的是各端从同一初始状态、按同样顺序处理同一组输入后得到的状态。浮点计算、随机数的消耗顺序等都有可能打破确定性。详见 [Deterministic Lockstep](https://gafferongames.com/post/deterministic_lockstep/) 和 [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/)。
 
 - 《Algorithms and Networking for Computer Games》这本书中关于Lockstep的部分与本文的说法有些不同，我觉得也没有谁对谁错之分，Lockstep更多的是一种思想，算是不一样的理解吧，感兴趣的同学也可以看看书中的章节。书中将Lockstep分为commit和reveal两个阶段，并且采用了流水线的方式。如下图所示
 
@@ -171,7 +168,7 @@ Lockstep同步机制是非常严格的，中途加入游戏是从技术上来讲
 
 接上一个问题，如果`Warcraft III`是严格的Lockstep同步机制，那么一定会出现一人卡、大家都卡的情况，而事实上只有当我们是主机时才会出现这种情况，其他情况下我们延迟高甚至掉线都不影响其他玩家的操作。
 
-因此，Lockstep实际是一种理想的模型，如果在实际中使用会造成非常差的用户体验。那么`Warcraft III`使用的到底是什么同步机制呢？参考[What every programmer needs to know about game networking](http://gafferongames.com/networking-for-game-programmers/what-every-programmer-needs-to-know-about-game-networking/)这篇文章后面一个评论的说法
+那么 `Warcraft III` 使用的到底是什么同步机制呢？下面是当年我在 [What Every Programmer Needs To Know About Game Networking](https://gafferongames.com/post/what_every_programmer_needs_to_know_about_game_networking/) 的评论里读到的一种解释。原评论现已不在这个页面上，这部分保留为当时的推测。
 
 >
 TOADCOP
@@ -223,5 +220,5 @@ Lockstep是出现较早的一种同步机制，不过现在很多RTS游戏中依
 # 0x05 相关资料
 
 - 教材：[《Algorithms and Networking for Computer Games》](http://iclass.iuea.ac.ug/intranet/E-books/COMPUTER_BOOKS/John.Wiley.and.Sons.Algorithms.and.Networking.for.Computer.Games.Jul.2006.pdf)
-- 课程：[CS4344: Networked and Mobile Games](https://www.comp.nus.edu.sg/~ooiwt/cs4344/archives/0708s1/)
-- 硕士论文：[Hybrid Peer-to-Peer Solution forMMORPGs](http://www.diva-portal.org/smash/get/diva2:347749/FULLTEXT01.pdf)
+- 课程：CS4344 Networked and Mobile Games（当年的课程归档页已下线）
+- 硕士论文：[Hybrid Peer-to-Peer Solution for MMORPGs](http://www.diva-portal.org/smash/get/diva2:347749/FULLTEXT01.pdf)

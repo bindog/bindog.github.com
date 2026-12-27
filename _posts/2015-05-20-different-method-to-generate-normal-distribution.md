@@ -31,19 +31,17 @@ tags:
 
 ## 均匀分布
 
-均匀分布是生成其他分布的基础，基本上只要是个编程语言，其标准函数库里面肯定有一个随机生成$[0,1)$之间浮点数的函数，原理很简单，使用的是**线性同余法（linear congruential generator, LCG）**，依据下面这个递推公式
+很多生成器可以提供近似均匀分布在 $[0,1)$ 的伪随机数。底层算法有很多种。比如 [Python 标准库的 `random`](https://docs.python.org/3/library/random.html) 默认使用 Mersenne Twister。这里拿经典的线性同余法（linear congruential generator，LCG）来举例。
 
 $$X_{n+1} = (aX_n + c ) \pmod{m}$$
 
-其中$X$就是伪随机数序列，$X_n$是序列中第$N$个数，$a,c,m$是常数，$a$是乘数，$c$是增量，$m$是模，我们熟悉的随机种子`seed`是$X_0$
+其中$X$就是伪随机数序列，$X_n$是序列中第$n$个数，$a,c,m$是常数，$a$是乘数，$c$是增量，$m$是模，我们熟悉的随机种子`seed`是$X_0$
 
-LCG的周期最大为$m$，但大部分情况都会小于$m$。要令LCG达到最大周期，应符合以下条件：
+当 $m>1$ 时，这个序列最多走过 $m$ 个不同的状态。要让周期达到 $m$，需要下面三个条件。
 
 - $c,m$互素
 - $m$的所有质因数都能整除$a-1$
-- 若$m$是4的倍数，$a-1$也是
-- $a,c,x_0$都比$m$小
-- $a,c$是正整数
+- 若 $m$ 是 4 的倍数，$a-1$ 也必须是 4 的倍数
 
 不过这些约束怎么来的本文就暂不讨论了
 
@@ -109,7 +107,7 @@ protected int next(int bits) {
 
 直接引用教材上的黑体字吧
 
->设随机变量$X$的分布函数为$F(x)$，若存在非负实函数$f(x)$，使对任意实数$x$，有$F(x) = \int_{-\infty}^{x} f(x)\,dx$，则称$X$为连续型随机变量，$f(x)$称为$X$的概率密度函数,简称概率密度或密度函数
+>设随机变量$X$的分布函数为$F(x)$，若存在非负实函数$f(x)$，使对任意实数$x$，有$F(x) = \int_{-\infty}^{x} f(t)\,dt$，则称$X$为连续型随机变量，$f(x)$称为$X$的概率密度函数,简称概率密度或密度函数
 
 看下面这张图也非常清楚，概率分布函数$F(x)$是**cumulative distribution function(CDF)**，概率密度函数$f(x)$是**probability density function(PDF)**
 
@@ -141,7 +139,7 @@ $$f(x) = \frac{1}{\sqrt{2\pi\sigma^2} } e^{ -\frac{(x-\mu)^2}{2\sigma^2} }$$
 
 ## 中心极限定理
 
-设$X_1,X_2,\cdots ,X_n$为独立同分布的随机变量序列，均值为$\mu$，方差为$\sigma^2$，则
+设 $X_1,X_2,\ldots$ 独立同分布，具有有限均值 $\mu$ 和有限正方差 $0<\sigma^2<\infty$。将前 $n$ 项的和标准化，得到的随机变量
 
 $$Z_n=\frac{X_1+X_2+\cdots+X_n-n\mu}{\sigma \sqrt n}$$
 
@@ -149,13 +147,13 @@ $$Z_n=\frac{X_1+X_2+\cdots+X_n-n\mu}{\sigma \sqrt n}$$
 
 $$P\left \{ \frac{X_1+X_2+\cdots+X_n-n\mu}{\sigma \sqrt n} \leq x \right \} \rightarrow \frac{1}{\sqrt{2\pi} } \int_{-\infty }^{x} e^{ -\frac{t^2}{2} } \, dt$$
 
-说人话就是，$n$个相互独立同分布的随机变量之和的分布近似于正态分布，$n$越大，近似程度越好
+说人话就是，先把和减去它的均值，再除以它的标准差，得到的分布才趋近标准正态。原始的和一般不会收敛到一个固定的正态分布。
 
 ## 反变换法(Inverse transform sampling)
 
-假设$u=F(x)$是一个概率分布函数(CDF)，$F^{-1}$是它的反函数，若$U$是一个服从$(0,1)$均匀分布的随机变量，则$F^{-1}(U)$服从函数$F$给出的分布
+设 $F$ 是分布函数，$U$ 在 $(0,1)$ 上服从均匀分布。用广义逆 $F^{-1}(u)=\inf\{x:F(x)\ge u\}$，就算 $F$ 有跳跃，$F^{-1}(U)$ 也服从 $F$。
 
-例如要生成一个服从指数分布的随机变量，我们知道指数分布的概率分布函数(CDF)为$F(x)=1 - e^{ - \lambda x}$，其反函数为$F^{ - 1}(x) = -\frac{\ln (1-x)}{\lambda}$，写程序实现一下
+例如速率参数 $\lambda>0$ 的指数分布。在 $x\ge 0$ 时，$F(x)=1-e^{-\lambda x}$，在 $x<0$ 时，$F(x)=0$。所以 $F^{-1}(u)=-\ln(1-u)/\lambda$。写程序试试看。
 
 {% highlight python %}
 
@@ -164,7 +162,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 def getExponential(SampleSize,p_lambda):
-    result = -np.log(1-np.random.uniform(0,1,SampleSize))/p_lambda
+    result = -np.log1p(-np.random.random(SampleSize)) / p_lambda
     return result
 
 # 生成10000个数，观察它们的分布情况
@@ -179,13 +177,13 @@ plt.show()
 
 ![一万次反变换采样得到的指数分布直方图](https://github.com/user-attachments/assets/24adafea-f30d-4066-88ad-c5b20d0f8c05)
 
-对比维基百科里面标准的指数分布
+再对照一下三个不同速率参数的理论密度。上图的纵轴是每个区间里的样本数，下图的纵轴是密度。要直接比较高度，还得把频数除以样本总数和区间宽度。
 
 ![三个不同速率参数的指数分布密度](https://github.com/user-attachments/assets/c278e18f-dddf-4201-96c9-19e177f0d07a)
 
-那么为什么$F^{-1}(U)$会服从$F$给出的分布呢？其实很好证明，$P(F^{-1}(U) \le x)$，两边同时取$F$得到$P(F^{-1}(U) \le x)=P(U \le F(x))$，根据均匀分布的定义$P(U < y) = y$，所以$P(U \le F(x)) = F(x)$，即$P(F^{-1}(U) \le x)=F(x)$，刚好是随机变量服从某个分布的定义，证毕~
+为什么这个办法管用？按广义逆的定义，$F^{-1}(U)\le x$ 和 $U\le F(x)$ 表示同一个事件，再用均匀分布的性质就行了。
 
-$$\begin{align} P(F^{-1}(U) \le x) & =P(U \le F(x)) \\ & = F(x) \end{align}$$
+$$P(F^{-1}(U)\le x)=P(U\le F(x))=F(x).$$
 
 ## 雅可比矩阵与雅可比行列式
 
@@ -213,9 +211,9 @@ $$ \left | J \right | =r\mathrm{cos}^2 \theta+r\mathrm{sin}^2 \theta=r$$
 
 回顾当初学习二重积分时，利用极坐标变换时的式子如下
 
-$$\int\!\!\!\int\limits_D {f(x,y)dxdy}  = \int\!\!\!\int\limits_D {f(r\cos \theta ,r\sin \theta )rdrd\theta}$$
+$$\iint_D f(x,y)\,dx\,dy=\iint_{D'} f(r\cos\theta,r\sin\theta)\,r\,dr\,d\theta.$$
 
-现在知道那个多出来的$r$是怎么回事了吧？雅可比行列式相当于两个不同坐标系中微小区域面积的缩放倍数
+这里 $D'$ 是原积分域在极坐标下对应的区域。现在知道多出来的 $r$ 是怎么回事了吧？雅可比行列式的绝对值给出了微小面积的缩放倍数。
 
 ## 拒绝采样(Rejection Sampling)
 
@@ -232,13 +230,13 @@ $$\int\!\!\!\int\limits_D {f(x,y)dxdy}  = \int\!\!\!\int\limits_D {f(r\cos \thet
 
 证明过程就不细说了，知道怎么用就行了，感兴趣的可以看看这个文档
 
-- [Acceptance-Rejection Method](http://lc-cf2bfs1v.cn-n1.lcfile.com/eS5xc2TSUPdjJwn3phQV7h6knPXXAQ0oRr4aSlLQ.pdf)
+- [Rejection Sampling（替代失效的课件）](https://bookdown.org/rdpeng/advstatcomp/rejection-sampling.html)
 
 不过在高维的情况下，拒绝采样会出现两个问题，第一是合适的$q$分布比较难以找到，第二是很难确定一个合理的$k$值。这两个问题会造成图中灰色区域的面积变大，从而**导致拒绝率很高，无用计算增加**。
 
 # 0x02 暴力生成正态分布
 
-根据中心极限定理，生成正态分布就非常简单粗暴了，直接生成`n`个独立同分布的随机变量，求和即可。注意，**无论**你使用什么分布，当`n`趋近于无穷大时，它们和的分布都会趋近正态分布！
+用中心极限定理来模拟标准正态分布，最直观的做法就是把若干个独立同分布的变量相加，再标准化。别忘了前面说的有限方差条件。比如独立的标准柯西变量，无论取多少个，样本平均数仍服从标准柯西分布。
 
 以最简单的均匀分布为例，看代码
 
@@ -280,7 +278,7 @@ plt.show()
 
 ![独立随机变量之和的直方图](https://github.com/bindog/bindog.github.com/assets/8023481/1b86be71-cfa9-41c1-ae84-4c29631dff44)
 
-可以看到，`n=1`时其实就是均匀分布，`n=2`时有正态分布的样子了，但不够平滑，随着`n`逐渐增大，直方图轮廓越来越接近正态分布了~因此利用中心极限定理暴力生成服从正态分布的随机数是可行的
+`n=1` 时得到的是平移、缩放后的均匀分布，`n=2` 时密度是三角形。随着 `n` 增大，直方图的中间部分越来越像钟形。不过有限个均匀变量的和有界，再怎么标准化也不会有真正的正态尾部。
 
 但是这样生成正态分布速度是非常慢的，因为要生成若干个同分布随机变量，然后求和、计算，效率非常低。那有没有其他办法呢？
 
@@ -294,7 +292,7 @@ plt.show()
 
 在`y`轴上产生服从(0,1)均匀分布的随机数，水平向右投影到曲线上，然后垂直向下投影到`x`轴，这样在`x`轴上就得到了正态分布。
 
-当然正态分布的概率分布函数不方便直接用数学形式写出，求反函数也无从说起，不过好在`scipy`中有相应的函数，我们直接使用即可
+标准正态分布的分位数可以数值求解。SciPy 提供了 `norm.ppf` 和 [`scipy.special.ndtri`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.ndtri.html)。注意避开概率 0 和 1，否则会得到无穷大。
 
 {% highlight python %}
 
@@ -305,7 +303,9 @@ import numpy as np
 from scipy.stats import norm
 
 def getNormal(SampleSize):
-    iid = np.random.uniform(0,1,SampleSize)
+    iid = np.random.random(SampleSize)
+    while np.any(iid == 0):
+        iid[iid == 0] = np.random.random(np.count_nonzero(iid == 0))
     result = norm.ppf(iid)
     return result
 
@@ -320,7 +320,7 @@ plt.show()
 
 ![反变换采样的直方图](https://github.com/bindog/bindog.github.com/assets/8023481/1453210d-015c-4ef0-8049-6e6944bfe058)
 
-以上两个方法虽然方便也容易理解，但是效率实在太低，并不实用，那么在实际中到底是如何生成正态分布的呢？
+上面的实验演示了两条思路。实际运行多快，还得看分位数实现是否做了向量化。接下来看看另一种巧妙的做法。
 
 # 0x04 Box–Muller算法
 
@@ -342,35 +342,34 @@ plt.show()
 
 后来查了查这个公式，发现这个方法叫做`Box–Muller`，其实本质上也是应用了反变换法，证明方法比较多，这里我们选取一种比较好理解的
 
-我们把反变换法推广到二维的情况，设$U_1,U_2$为$(0,1)$上的均匀分布随机变量，$(U_1,U_2)$的联合概率密度函数为$f(u_1,u_2)=1(0 \le u_1,u_2 \le 1)$，若有：
+先来看看二维的变量变换。设 $X_1,X_2$ 相互独立，都在 $(0,1)$ 上服从均匀分布。我们把第一个数变成半径，第二个数变成角度。
 
-$$\left\{\begin{matrix} {U_1} = {g_1}(X,Y)\\ {U_2} = {g_2}(X,Y) \end{matrix}\right.$$
+$$R=\sqrt{-2\ln X_1},\qquad \Theta=2\pi X_2.$$
 
-其中，$g_1,g_2$的逆变换存在，记为
+再把极坐标变回直角坐标。
 
-$$\left\{\begin{matrix} x = {h_1}({u_1},{u_2})\\ y = {h_2}({u_1},{u_2}) \end{matrix}\right.$$
+$$Y_1=R\cos\Theta,\qquad Y_2=R\sin\Theta.$$
 
-且存在一阶偏导数，设$J$为Jacobian矩阵的行列式
+> **2026 年校订**　原来的推导漏掉了雅可比行列式的绝对值，得出了负的概率密度。这里分两步算，也就不用担心反正切函数选错象限了。
 
-$$ \left | J \right | =\begin{vmatrix} \frac{\partial x}{\partial u_1} & \frac{\partial x}{\partial u_2} \\ \frac{\partial y}{\partial u_1} & \frac{\partial y}{\partial u_2} \end{vmatrix} \ne 0$$
+对 $r\ge 0$，有
 
-则随机变量$(X,Y)$的二维联合密度为（回顾直角坐标和极坐标变换）：
+$$P(R\le r)=P(X_1\ge e^{-r^2/2})=1-e^{-r^2/2}.$$
 
-$$f[h_1(u_1,u_2),h_2(u_1,u_2)] \cdot \left | J \right | = \left | J \right |$$
+求导得 $f_R(r)=r e^{-r^2/2}$。角度 $\Theta$ 在 $(0,2\pi)$ 上均匀分布，又和半径相互独立，所以联合密度为
 
-根据这个定理我们来证明一下，
+$$f_{R,\Theta}(r,\theta)=\frac{r}{2\pi}e^{-r^2/2}.$$
 
-$$\left\{\begin{matrix} Y_1 = \sqrt {- 2\ln X_1} \cos (2\pi X_2) \\ Y_2 = \sqrt {- 2\ln X_1} \sin (2\pi X_2) \end{matrix}\right.$$
+还记得前面极坐标换元时多出来的 $r$ 吗？面积元 $dy_1\,dy_2=r\,dr\,d\theta$，因此在 $r>0$ 时，换回直角坐标要把联合密度除以 $r$。
 
-求反函数得
+$$\begin{aligned}
+f_{Y_1,Y_2}(y_1,y_2)
+&=\frac{1}{2\pi}e^{-(y_1^2+y_2^2)/2}\\
+&=\frac{e^{-y_1^2/2}}{\sqrt{2\pi}}\,
+  \frac{e^{-y_2^2/2}}{\sqrt{2\pi}}.
+\end{aligned}$$
 
-$$\left\{\begin{matrix} X_1 = e^{ - \frac{Y_1^2 + Y_2^2}{2}} \\ X_2 = \frac{1}{2 \pi} \arctan \frac{Y_2}{Y_1} \end{matrix}\right.$$
-
-计算Jacobian行列式
-
-$$\begin{align} \left | J \right | =\begin{vmatrix} \frac{\partial X_1}{\partial Y_1} & \frac{\partial X_1}{\partial Y_2} \\ \frac{\partial X_2}{\partial Y_1} & \frac{\partial X_2}{\partial Y_2} \end{vmatrix} & = \begin{vmatrix} -Y_1 \cdot e^{ -\frac{1}{2}(Y_1^2 + Y_2^2)} & -Y_2 \cdot e^{-\frac{1}{2}(Y_1^2 + Y_2^2)} \\ -\frac{Y_2}{2 \pi (Y_1^2+Y_2^2)} & \frac{Y_1}{2 \pi (Y_1^2+Y_2^2)} \end{vmatrix} \\ & =e^{-\frac{1}{2}(Y_1^2 + Y_2^2)}[\frac{-Y_1^2}{2 \pi (Y_1^2 + Y_2^2)}-\frac{Y_2^2}{2 \pi (Y_1^2 + Y_2^2)}] \\ & =-\frac{1}{2 \pi}e^{-\frac{1}{2}(Y_1^2 + Y_2^2)} \\ & =-(\frac{1}{\sqrt{2 \pi}}e^{-\frac{1}{2}Y_1^2})(\frac{1}{\sqrt{2 \pi}}e^{-\frac{1}{2}Y_2^2}) \end{align}$$
-
-由于$X_1,X_2$为$(0,1)$上的均匀分布，概率密度函数均为$1$，所以$Y_1,Y_2$的联合概率密度函数为$-(\frac{1}{\sqrt{2 \pi}}e^{-\frac{1}{2}Y_1^2})(\frac{1}{\sqrt{2 \pi}}e^{-\frac{1}{2}Y_2^2})$，熟悉二维正态分布的就知道是两个独立的正态分布，所以$Y_1,Y_2$是两个独立且服从正态分布的随机变量~
+这正好是两个标准正态密度的乘积。于是一次计算就得到了两个独立的标准正态变量！原点的概率为零，那里取连续延拓的密度值即可。
 
 
 
@@ -383,10 +382,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 def getNormal(SampleSize):
-    iid = np.random.uniform(0,1,SampleSize)
-    normal1 = np.cos(2*np.pi*iid[0:SampleSize/2-1])*np.sqrt(-2*np.log(iid[SampleSize/2:SampleSize-1]))
-    normal2 = np.sin(2*np.pi*iid[0:SampleSize/2-1])*np.sqrt(-2*np.log(iid[SampleSize/2:SampleSize-1]))
-    return np.hstack((normal1,normal2))
+    pairs = (SampleSize + 1) // 2
+    radius = np.sqrt(-2 * np.log1p(-np.random.random(pairs)))
+    angle = 2 * np.pi * np.random.random(pairs)
+    values = np.concatenate((radius * np.cos(angle), radius * np.sin(angle)))
+    return values[:SampleSize]
 
 # 生成10000000个数，观察它们的分布情况
 SampleSize = 10000000
@@ -400,11 +400,11 @@ plt.show()
 
 ![Box–Muller 方法生成的正态样本](https://github.com/bindog/bindog.github.com/assets/8023481/e449bcce-f0f7-4d29-8cba-15c29b35435f)
 
-这里抽样次数达到1千万次，1秒左右就完成了，速度比暴力生成正态分布要快的多~
+当时在我的机器上，1 千万个样本大约 1 秒就算完了。这里把切片改成了 Python 3 也能用的写法，即使样本数是奇数，也会返回指定数量。
 
 ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布的随机数，所以可以把其中一个保存起来，下次直接使用即可。本文刚开始的那段代码中`nextNextGaussian`就是用来保存它的~
 
-#0x05 Ziggurat Algorithm
+# 0x05 Ziggurat Algorithm
 
 `Box–Muller`算法虽然快了许多，但是由于用到了三角函数和对数函数，相对来说还是比较耗时的，如果想要更快一点有没有办法呢？
 
@@ -412,9 +412,9 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 ![Ziggurat 方法将密度曲线分层](https://github.com/bindog/bindog.github.com/assets/8023481/1499add7-9a52-4d89-b088-74bf7d97d5b4)
 
-如果为了方便，我们当然可以直接使用一个均匀分布，也就是一个矩形，但是这样的话，矩形与正态分布曲线间的距离很大，容易造成**拒绝率很高，无用计算增加**，高效也就无从谈起了
+能不能只画一个矩形把曲线罩住？正态分布的正负两端一直延伸到无穷远，单个有限矩形连尾部都罩不住。要想保留完整的分布，就得另外处理尾部。
 
-再看看上面那张图，我们用多个堆叠在一起的矩形，这样保证阴影部分（被拒绝部分）的始终较小，这样就非常高效了
+再看上图，层层叠起的矩形贴近密度曲线。大多数样本只要看它落在哪个区间，就能确定可以接受，少数落在边缘和尾部的样本才需要额外计算。
 
 简单对图作一个解释：
 
@@ -423,11 +423,11 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 - 当任意选定一个`R[i]`在其中抽样`(x,y)`，若`x<x[i+1]`，`y`必然在曲线下方，满足条件，接受`x`；若`x[i+1]<x<x[i]`，则还需要进一步判断。同样这里`R[0]`和`tail`中的样本需要进行特殊处理
 - 这里为了方便解释，只用了几个矩形，在程序实现的时候，一般使用`128`或`256`个矩形
 
-可以看出，为了提高效率，`Ziggurat`算法中使用了许多技巧性的东西，这在其`C`代码实现中更加明显，使用了与运算和字节等各种小技巧，代码就不在这里贴了，感兴趣可以看看下面几个版本，`C`版本的追求的是极致的速度，每个矩形的边界已经提前计算好了。`C#`版本中的注释非常详细，`Java`版的基本与`C#`一致，但是效率一般。
+当时上传的三份实现已经无法下载。想对着源码看的同学，可以参考下面三个公开实现。不同版本在分层和尾部处理上各有取舍。
 
-- [C](http://lc-cf2bfs1v.cn-n1.lcfile.com/SJBmCG5khBNH0sRRi2EJB6WPp3xRlqEcyY2M7GJD.c)
-- [C#](http://lc-cf2bfs1v.cn-n1.lcfile.com/PtpTppkFFe7lNDG0yuMcY0d2mDyX03BdkECB28E0.cs)
-- [Java](http://lc-cf2bfs1v.cn-n1.lcfile.com/M9ryG8dCNft3VBvUisrQ9ysa3f3XEb1rX0rj545r.java)
+- [C · NumPy 的 random_standard_normal](https://github.com/numpy/numpy/blob/0eb560c6dffac4213394427ca40b6fa82ed58535/numpy/random/src/distributions/distributions.c)
+- [C# · Redzen 的 ZigguratGaussian](https://github.com/colgreen/Redzen/blob/edd7e1986d2057f6cfa662ccc24ee70fe27fffcd/Redzen/Numerics/Distributions/Double/ZigguratGaussian.cs)
+- [Java · Apache Commons RNG 的 ZigguratNormalizedGaussianSampler](https://github.com/apache/commons-rng/blob/8e2b415255d2c5100b681e7740d5caaa2e88ca78/commons-rng-sampling/src/main/java/org/apache/commons/rng/sampling/distribution/ZigguratNormalizedGaussianSampler.java)
 
 最后对比一下`Ziggurat`算法与`Box-muller`算法的效率
 
@@ -435,7 +435,7 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 # 0x06 总结
 
-本文介绍了多种生成正态分布的方法，其中`Box-muller`算法应对一般的需求足够了，但是要生成大量服从正态分布的随机数时，`Ziggurat`算法效率会更高一点~
+这张性能图保留的是当年的测试结果，换一台机器或换一个库，速度排名可能会变。实际在 Python 中做模拟，可以先试试 NumPy 的 [Generator.standard_normal](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.standard_normal.html)，需要优化时再拿自己的数据做比较。
 
 再说点题外话，作为一名普通的程序员，对于很多东西往往不需要了解的非常深入，说白了“会用就行了”。但是有的时候探寻其背后的原理往往能发现别人领会不到的数学之美，这也是写程序之余的一点乐趣吧~
 
@@ -445,13 +445,13 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 # 0x07 参考资料
 
-- [大数定律与中心极限定理](http://lc-cf2bfs1v.cn-n1.lcfile.com/71ErfPP72vdJRcCTIcC9iOVnAPEOVFDveKI1JMO1.pdf)
+- [大数定律与中心极限定理（MIT 18.05 替代讲义）](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class06-prep-b.pdf)
 - [Jacobian 矩陣與行列式](https://ccjou.wordpress.com/2012/11/26/jacobian-%E7%9F%A9%E9%99%A3%E8%88%87%E8%A1%8C%E5%88%97%E5%BC%8F/)
 - [从随机过程到马尔科夫链蒙特卡洛方法](http://www.cnblogs.com/daniel-D/p/3388724.html)
-- [随机数产生原理](http://lc-cf2bfs1v.cn-n1.lcfile.com/uPcW0ce2E0FIDIt53mLwHGJ5s6xTadE4mqVCpsWd.ppt)
-- [Transformed Random Variables](http://www.mathematik.uni-ulm.de/numerik/teaching/ss09/NumFin/Script/chap2_4-2_5.pdf)
+- [Python 伪随机数生成器说明（替代已失效的课件）](https://docs.python.org/3/library/random.html)
+- [Box-Muller Transformation（替代已失效的变量变换讲义）](https://mathworld.wolfram.com/Box-MullerTransformation.html)
 - [Box-Muller Transform Normality](http://math.stackexchange.com/questions/1005236/box-muller-transform-normality)
-- [The Ziggurat Method for Generating Random Variables](http://lc-cf2bfs1v.cn-n1.lcfile.com/nNPPeDafleeRW3U073UA4mPbYiAxhgb0soziU5Uo.pdf)
+- [The Ziggurat Method for Generating Random Variables](https://www.jstatsoft.org/article/view/v005i08)
 - [The Ziggurat Algorithm for Random Gaussian Sampling](http://heliosphan.org/zigguratalgorithm/zigguratalgorithm.html)
 
 

@@ -29,21 +29,21 @@ Kaldi是一个语音识别的C++开发框架，集成了非常多的工具和模
 
 ## 0x01 排查过程
 
-经过一番搜索，在Linux下常用的内存泄露检查工具箱是`valgrind`，这是一个非常强大的工具，光说明使用手册就有400多页。
+经过一番搜索，在Linux下常用的内存分析工具是`valgrind`，这是一个非常强大的工具，光说明使用手册就有400多页。
 
 比较傻瓜的使用方式是直接使用`valgrind`下面的`memcheck`工具，当然这个工具并不是万能的，在Kaldi这种比较复杂庞大的工程下面，想要定位出问题所在并不容易；所以我所使用的工具是`massif`，它能够在程序执行的过程中截取快照，记录每个快照当中，程序内存的详细使用情况，精确到哪个模块的哪一行代码申请占用了内存。
 
 ### valgrind的简单使用
 
-安装配置过程可参考这个[链接](https://segmentfault.com/a/1190000017465212)，如果没有权限的话，安装到自己目录后配置好环境变量即可使用
+下面用 Valgrind 的 [Massif](https://valgrind.org/docs/manual/ms-manual.html) 看堆内存随时间的变化。它能帮我们找到内存用在哪儿，判断是否泄漏还得看对象的生命周期。
 
 执行命令
 
 ```bash
 # 说明
 # ./后面可以跟你需要tracking内存的程序及其参数
-# 注意这个模式下只tracking堆内存，如果想要记录所有内存情况，需要加上一个--page-as-heap选项
-# threshold表示追踪的最低的内存百分比，例如设为1.0表示占比在1.0%以下的内存就不记录了
+# 默认按堆分配统计，--pages-as-heap=yes 改为跟踪映射的内存页，--stacks=yes 可在默认模式下统计栈
+# --threshold 指定在详细快照中单独列出分配调用位置的最低占比，低于阈值的条目会合并显示
 # time-unit是一个比较迷的参数，影响的是最后画出内存变化趋势图，可选单位的有时间(ms)、指令数(默认)、内存量(B)
 # massif-out-file指定输出的文件名
 valgrind --tool=massif --threshold=0.0 --time-unit=ms --massif-out-file=memory_footprint ./batched-wav-nnet3-cuda config.yaml
@@ -62,7 +62,7 @@ ms_print memory_footprint > vis.txt
 
 ![Kaldi 进程的内存分布](https://github.com/user-attachments/assets/0efa31b4-693f-44f4-939d-a6128129f8b0)
 
-只要在编译C++程序的时候加上了`-g`选项，就可以从这里详细的看到是程序的哪一行代码申请占用了内存；例如上图有好处几`resize`函数，那么很显然就是`std::vector`里面的`resize`函数申请占用了内存
+编译时带上 `-g` 并保留调试信息，更容易把调用栈对应到源码。比如图里有几处 `resize`，可以顺着调用栈看看哪些容器申请了这些内存。
 
 ### 正确释放STL当中vector的内存
 
@@ -76,18 +76,20 @@ std::vector<obj> test = ...;
 test.clear();
 ```
 
-很多人以为调用了`clear`函数之后，其占用的内存空间就自然而然的释放掉了，其实不然，vector当中有一个**capacity**的概念，调用`clear`函数只是使用vector的size变为了0，而其capacity没有变化，也就是所占用的内存没有发生变化，正确的释放方式如下：
+调用 `clear()` 会销毁元素，把 `size()` 变成 0。原来为元素预留的容量还在，元素自己管理的资源则可能已经释放。若容器还要长期存在而缓冲区不再使用，使用默认分配器时可以与一个临时空容器交换。
 
 ```cpp
 std::vector<obj>().swap(test);
 ```
 
-当然，在C++11当中，我们又多了一种选择
+C++11 里还可以请求收缩容量。
 
 ```cpp
 test.clear();
 test.shrink_to_fit();
 ```
+
+> **2026 年校订**　[`shrink_to_fit()`](https://eel.is/c++draft/vector.capacity) 只是请求，实现可以忽略它。即使内存已经交还给分配器，进程的常驻内存也未必立即下降。
 
 在NVIDIA工程师的实现当中，有好几处类似这种没有正确释放vector内存的情况，一一更正之后内存占用下降到了30G左右。由于这部分不是本文的重点，具体的截图就不贴出来了。
 
@@ -108,24 +110,23 @@ test.shrink_to_fit();
 - https://stackoverflow.com/questions/10943907/linux-allocator-does-not-release-small-chunks-of-memory
 - https://www.cnblogs.com/lookof/archive/2013/03/26/2981768.html
 
-简单来说，“罪魁祸首”正是glibc的一个默认机制：**非常小的内存块在释放时不返还给操作系统，而由程序自己管理，下次需要使用时直接分配，无需再向操作系统申请**。这个机制的出发点的是好的，为了提高效率嘛，毕竟调用操作系统API没有那么高效，何况一个普通的程序产生的内存碎片并不会太多，影响也无伤大雅。谁知道Kaldi所使用的这个`openfst`产生的内存碎片有1亿多份，加起来总量有10多个G，而且几乎全部在阈值以下，全都没有释放掉……
+这次用的 glibc 分配器可以保留空闲空间，留待下次分配复用。一个页里如果还夹着活跃对象，空出来的部分未必能马上交还给操作系统。
 
-(ps:在Linux下，`malloc()`/`free()`的实现是由glibc负责的。这是一个相当底层的库，它会根据一定的策略，与系统底层通信（调用系统API）。因为glibc的这层关系，在涉及到内存管理方面，用户程序并不会直接和linux kernel进行交互，而是交由glibc托管，所以可以认为glibc提供了一个默认版本的内存管理器。它们的关系就像这样：用户程序 ---> glibc ---> linux kernel)
-
-解决方法也非常简单，只需要在原来的代码中加一行`malloc_trim(0)`(依赖`malloc.h`)即可，这行代码会将刚才所有的内存碎片返还给操作系统。
+在这个程序里，我加了 `malloc_trim(0)`（需要 `<malloc.h>`），常驻内存就降下来了。[手册](https://man7.org/linux/man-pages/man3/malloc_trim.3.html)说它会尝试释放合适的空闲页，能释放多少要看内存布局。它无法替程序回收还被容器持有的对象。
 
 ### 多线程中的陷阱
 
-前面我们说到还有一个问题是随着程序的运行，内存会不断增长，显然也是某个地方内存未被释放累积引起的，但是遗憾的是，观察`valgrind`的tracking结果之后发现，这部分内存不是在堆上，而是在栈上。而下面的这个问题需要我们深入到代码层面，逐步调试。
+还有一个问题，程序跑着跑着，内存就涨了。默认的 Massif 统计没能解释我看到的全部增量，仅凭这个现象也没法断定增长发生在栈上，只好深入代码逐步调试。
 
 具体的方法其实难度不大，但是对耐心要求较高……这里我所使用的方法是`gdb`外加`watch`监视内存变化。
 
 ```bash
 # 先启动gdb
-gdb ./batched-wav-nnet3-cuda config.yaml
+gdb --args ./batched-wav-nnet3-cuda config.yaml
 # 打开另外一个shell 可以利用tmux的panel，这样在同一个界面里比较容易观察
-watch -n 0.1 -d cat /proc/[pid]/statm
-# statm显示的结果的含义(注意这里的单位是页，也就是4KB，换算内存占用的时候要乘以4)
+# 先把 pid 换成被调试进程的实际 PID
+watch -n 0.1 -d cat /proc/$pid/statm
+# 数值以页为单位，乘以 getconf PAGESIZE 的结果才是字节数
 # size       (1) total program size
 #            (same as VmSize in /proc/[pid]/status)
 # resident   (2) resident set size
@@ -139,15 +140,16 @@ watch -n 0.1 -d cat /proc/[pid]/statm
 # 上面的几个结果，我们重点关注第二项resident即可
 ```
 
-如果目标程序是一个单线程的程序，那么这个方法可以说是非常perfect的，哪一行代码申请占用了内存，所见即所得。
+[`statm`](https://man7.org/linux/man-pages/man5/proc_pid_statm.5.html) 里的 resident 是进程级的近似值，用来观察趋势还不错。即便是单线程，也很难仅凭它断言某行代码分配了多少内存。
 
-遗憾的是，我们面对的程序是一个多线程程序，所以使用gdb的`step`和`continue`调试当前线程的时候，其他线程也是同步执行的；也就是说如果你发现监视窗口当中内存占用增加了，那并不一定是当前代码引起的……所以我们在调试当前线程时，必须锁定其他线程，如下
+我们的程序又是多线程的，单步时看到的变化还可能来自其他线程。可以用 [GDB 的调度锁定](https://sourceware.org/gdb/current/onlinedocs/gdb.html/All_002dStop-Mode.html)缩小排查范围。
 
 ```bash
-set scheduler-locking off|on|step
-# off 不锁定任何线程，也就是所有线程都执行，这是默认值。
-# on 只有当前被调试程序会执行。
-# step 在单步的时候，除了next过一个函数的情况(熟悉情况的人可能知道，这其实是一个设置断点然后continue的行为)以外，只有当前线程会执行。
+show scheduler-locking
+set scheduler-locking step
+# step 在单步时锁定其他线程，继续运行时解除
+# on 只允许当前线程运行
+# off 解除锁定
 ```
 
 但是这个方案并不完美，我们面对的这个多线程程序涉及到多个队列，如果锁死了其他线程，某些前置的任务没有放进队列，当前调试的线程也会卡住不动。总之，需要来回切换，非常折磨耐心，在一番折腾之后总算是定位到了问题所在，问题还是出在和STL相关的地方，`std::unordered_map`里面存储的任务状态未被释放引起的。
@@ -158,9 +160,9 @@ set scheduler-locking off|on|step
 
 ## 0x02 更进一步？
 
-当然，如果我们仅仅于满足解决几个小问题是远远不够的，我们希望的是掌握一套方法论，在面对同样甚至更复杂问题时能够有条理和步骤的各个击破。现在问题来了，`valgrind`的`massif`工具是自己决定在程序的哪个阶段做snapshot，这个粒度是非常粗线条的。而单独使用`gdb`的话又不能充分利用`valgrind`的优势，只能单步慢慢分析，还要面对多线程的难题，效率低下。有没有一种方法，能够像外科手术一样精确，比如执行到某行代码时停住，然后用`valgrind`做snapshot，并用于后续对比分析？
+当然，如果我们仅仅满足于解决几个小问题是远远不够的，我们希望的是掌握一套方法论，在面对同样甚至更复杂问题时能够有条理和步骤的各个击破。现在问题来了，`valgrind`的`massif`工具是自己决定在程序的哪个阶段做snapshot，这个粒度是非常粗线条的。而单独使用`gdb`的话又不能充分利用`valgrind`的优势，只能单步慢慢分析，还要面对多线程的难题，效率低下。有没有一种方法，能够像外科手术一样精确，比如执行到某行代码时停住，然后用`valgrind`做snapshot，并用于后续对比分析？
 
-这个时候如果仔细阅读一下`valgrind`的说明文档，就会发现这个工具的强大远远超出你的想像。`valgrind`集成了一个`vgdb`工具，能够很好的和`gdb`配合起来，在调试程序的过程中，利用`gdb`步进到需要snapshot的位置，利用内置的命令即可snapshot，具体操方式如下所示：
+这个时候如果仔细阅读一下`valgrind`的说明文档，就会发现这个工具的强大远远超出你的想像。`valgrind`集成了一个`vgdb`工具，能够很好的和`gdb`配合起来，在调试程序的过程中，利用`gdb`步进到需要snapshot的位置，利用内置的命令即可snapshot，具体操作方式如下所示：
 
 ```bash
 # 基本命令和刚才类似，使用vgdb需要加入--vgdb=yes和--vgdb-error=0选项
@@ -170,7 +172,7 @@ valgrind --tool=massif --pages-as-heap=yes --threshold=0.0 --time-unit=ms --vgdb
 # 这个命令等下需要用到
 
 # 启动另一个shell，执行
-gdb ./batched-wav-nnet-cuda
+gdb ./batched-wav-nnet3-cuda
 # 然后再执行刚才的命令
 target remote | /path/to/your/vgdb --pid=xxxxx
 # 然后就可以像调试正常程序一样下断点、步进、步过等等

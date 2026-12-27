@@ -15,7 +15,7 @@ tags:
 * content
 {:toc}
 
-去年的工作了，一直没抽出时间整理出来，模型并行看似神秘，在网上搜索相关资料的时候大部也是以谈原理的居多，唯独少了有人拿出代码来捅破这层窗户纸。这里我放出一个PyTorch版本的[Demo](https://github.com/bindog/pytorch-model-parallel)供大家参考交流。
+去年的工作了，一直没抽出时间整理出来，模型并行看似神秘，在网上搜索相关资料的时候大部分也是以谈原理的居多，唯独少了有人拿出代码来捅破这层窗户纸。这里我放出一个PyTorch版本的[Demo](https://github.com/bindog/pytorch-model-parallel)供大家参考交流。
 
 
 
@@ -29,9 +29,11 @@ tags:
 
 ## 0x00 什么是模型并行？
 
-一般大家比较常见的并行模式是数据并行，也就是PyTorch里面提供的`nn.DataParallel`，在使用多卡的时候，会自动在batch_size这个方向上做划分，把计算量分摊到不同的显卡上面。注意在这种模式下面，**每张显卡上都有一个完整的模型副本**。对于普通的数据集来说这种方式并不会有太大问题，但是在应对人脸识别这种应用时，如果有百万甚至上亿类别的数据量级，这种方式就会有问题了。我们可以简单计算一下最后FC层的参数数量需要占用的显存空间。假设权重以单精度FP32进行存储(需要4个字节)，人脸特征维数为512，人脸的类别有1000万，那么最后FC层参数所需要的存储空间大约为19GB左右，这还没有算上网络当中其他参数以及中间结果所需要的空间，以大家目前最常用的显卡GTX 1080 Ti来看，这肯定是装不下的。
+一般大家比较常见的并行模式是数据并行，也就是PyTorch里面提供的`nn.DataParallel`，在使用多卡的时候，会自动在batch_size这个方向上做划分，把计算量分摊到不同的显卡上面。注意在这种模式下面，**每张显卡上都有一个完整的模型副本**。对于普通的数据集来说这种方式并不会有太大问题，但是在应对人脸识别这种应用时，如果有百万甚至上亿类别的数据量级，这种方式就会有问题了。我们可以简单计算一下最后FC层的参数数量需要占用的显存空间。假设权重以单精度FP32进行存储(需要4个字节)，人脸特征维数为512，人脸的类别有1000万，那么最后FC层参数所需要的存储空间为 20.48 GB（约 19.07 GiB），这还没有算上网络当中其他参数以及中间结果所需要的空间，以当年的 GTX 1080 Ti 来看，这肯定是装不下的。
 
-刚才我们说了，在多卡数据并行的模式下，每张显卡上都会有一个完整的模型副本，但是我们仔细分析一下就会发现，在FC层上有着很大的改进空间。如果说前面的卷积层部分存在着很复杂的连接和依赖关系，我们无法将很好的将他们划分到不同的显卡的上以节省空间。FC层天生就具备着可划分的属性，他无非就是一个简单的矩阵乘法和加法(有bias的情况下)，我们计算0~1000类别的logits和5000~6000类别的logits是完全独立互不影响的。因此，在多卡的情况下，我们完全可以利用这个特性将FC层划分为多个部分分别计算。这样一来，每张显卡存储的模型就变成了：**FC层之前的网络副本和FC层的一部分**，在刚才的例子中，如果我们用到8张显卡，那么FC层分摊到每个显卡上的存储空间大约只有2GB多，这是完全可以接受的。
+> **2026 年校订**　现在做多卡数据并行，PyTorch [推荐使用 DistributedDataParallel](https://docs.pytorch.org/docs/stable/generated/torch.nn.DataParallel.html)（DDP）。每个进程通常各有一份模型，输入分片由调用方处理。单个全连接层太大、一张卡放不下的问题，单用 DDP 依然解决不了。
+
+刚才我们说了，在多卡数据并行的模式下，每张显卡上都会有一个完整的模型副本，但是我们仔细分析一下就会发现，在FC层上有着很大的改进空间。如果说前面的卷积层部分存在着很复杂的连接和依赖关系，我们很难把它们划分到不同的显卡上以节省空间。FC层天生就具备着可划分的属性，它无非就是一个简单的矩阵乘法和加法(有bias的情况下)，我们计算0~1000类别的logits和5000~6000类别的logits是完全独立互不影响的。因此，在多卡的情况下，我们完全可以利用这个特性将FC层划分为多个部分分别计算。这样一来，每张显卡存储的模型就变成了：**FC层之前的网络副本和FC层的一部分**，在刚才的例子中，如果我们用到8张显卡，那么FC层分摊到每个显卡上的存储空间大约只有2GB多，这是完全可以接受的。
 
 但是，说起来容易，真正实践起来还是有不少细节问题需要考虑。我们接着往下分析。
 
@@ -94,17 +96,19 @@ class FullyConnected(nn.Module):
 
 $$p_i=\frac{e^{x_i}}{\sum_{k=1}^N e^{x_k}}$$
 
-这里就遇到了第一个难题了，分母需要计算整体的和，而由于我们对FC层做了划分，每张显卡都只有一小部分，怎么办呢？没办法，这里必须要进行一次同步，在PyTorch中不同显卡如何进行信息同步呢？大家可以参考这个[文档](https://pytorch.org/docs/stable/_modules/torch/cuda/comm.html)中的内容，使用`torch.cuda.comm`提供的函数即可。看起来计算softmax的问题就解决了，如果你直接使用这个公式去计算softmax，训练一段时间后你就会发现loss变成了NAN，为什么呢？因为溢出了……所以说细节是魔鬼啊，目前所有主流的深度学习框架都封装的特别好，把这个细节细隐藏掉了，能够保证数值稳定性的softmax计算应该是下面这样的：
+这里就遇到了第一个难题了，分母需要计算整体的和，而由于我们对FC层做了划分，每张显卡都只有一小部分，怎么办呢？没办法，这里必须要进行一次同步，在PyTorch中不同显卡如何进行信息同步呢？当时的例子用到了 `torch.cuda.comm`，跨进程通信可以参考 [torch.distributed](https://docs.pytorch.org/docs/stable/distributed.html)。看起来计算softmax的问题就解决了，如果你直接使用这个公式去计算softmax，训练一段时间后你就会发现loss变成了NAN，为什么呢？因为溢出了……所以说细节是魔鬼啊，目前所有主流的深度学习框架都封装的特别好，把这个细节细隐藏掉了，能够保证数值稳定性的softmax计算应该是下面这样的：
 
 $$p_i=\frac{e^{x_i-C}}{\sum_{k=1}^N e^{x_k-C}}$$
 
 其中$C=\max (x_1,x_2,\cdots, x_N)$，这里用numpy示例一下：
 
 ```python
+import numpy as np
+
 def stable_softmax(x):
-    z = x - max(x)
+    z = x - np.max(x, axis=-1, keepdims=True)
     numerator = np.exp(z)
-    denominator = np.sum(numerator)
+    denominator = np.sum(numerator, axis=-1, keepdims=True)
     softmax = numerator / denominator
     return softmax
 ```
@@ -113,21 +117,21 @@ def stable_softmax(x):
 
 ### 计算loss
 
-当我们得到softmax的输出之后，接下来就是算loss，然后求导反向传播了，由于我们不能使用PyTorch提供的`nn.CrossEntropy`，所以我们必须手动计算loss，手动求导。大家不要被所谓的手动求导吓倒，实际上这个过程并不难，而且由于我们使用的是softmax+crossentropy，最终求导得到的输出层(也就是我们常说的logits，softmax前面的那一层)梯度形式简单的出奇，就是**softmax输出减去对应的one-hot形式的label**，$\frac{\delta L}{\delta o_i}=p_i-y_i$
+类别分散在几张卡上，直接在各卡独立调用 `nn.CrossEntropyLoss` 会用各自的类别做归一化，分母就不对了。好在做完上面的全局 softmax，未加权、无标签平滑的单个样本的交叉熵，对 logits 的导数很简单，$\partial L/\partial o_i=p_i-y_i$，也就是 **softmax 输出减去 one-hot 标签**。若对一批样本取平均，还要除以批大小。
 
-如果你对这个过程不太清楚，可以参考这个下面这个网页，里面有非常详细的推导过程
+详细推导见下文。
 
 - [Classification and Loss Evaluation - Softmax and Cross Entropy Loss](https://deepnotes.io/softmax-crossentropy)
 
-这个优雅的表达式有什么好处呢？这意味着我们甚至**可以不用计算loss就能直接得到梯度，而且不需要跨卡信息同步，每个卡就能够计算得到自己对应那部分的梯度**。
+这样一来，在全局最大值与指数和已经同步、各卡也都拿到对应标签的前提下，每张卡都能就地计算自己那部分 logits 的梯度，无需为了求这一步梯度先收集所有 logits。
 
 当然，不算loss的话，我们就缺少了训练过程中一个很重要的指示信息，但是由于算loss的值又需要引入额外的通信同步开销，所以我们可以折中一下，每隔10步或者100步计算一次。这里我们额外加上一个compute_loss参数作为flag，指示是否计算loss
 
 ### 反向传播
 
-即然是手动算loss和梯度，那么显然反向传播的过程也要自己动手来写了。在PyTorch当中forward函数大家写的比较多，那么backward函数怎么写呢？首先需要注意的是，**backward函数写在nn.Module中是不起作用的，必须要写在torch.autograd.Function里面**，详情可以参考这个[网页](https://zhuanlan.zhihu.com/p/37213786)，其次需要注意的是，**对应的forward函数中有多少个参数(不包括self)，相应的backward函数中就要返回多少个梯度**。由于在模型并行当中，我们无法预知使用了几个显卡，所以forward中的参数数量与backward中的返回值数量都是不确定的。
+这里要定制求导规则，得实现 `torch.autograd.Function`。单给 `nn.Module` 写一个同名的 `backward` 方法，自动求导引擎不会调用它。`backward` 应为 `forward` 的各个输入按顺序返回梯度，不可求导的参数对应 `None`。
 
-更多细节大家直接看代码就好了：
+> **2026 年校订**　以下是当年的接口和计算思路。新代码请用 [静态方法和 `apply`](https://docs.pytorch.org/docs/stable/notes/extending.html)。跨卡拼接前先把张量放到同一设备。旧版还漏乘了上游传入的 `loss_grad`，只有上游梯度等于 1 时才凑巧算对。这个坑在[后续的混合精度实验](/blog/2020/04/12/model-parallel-with-apex/)里踩到了。
 
 ```python
 class ModelParallelCrossEntropy(nn.Module):
@@ -150,7 +154,7 @@ class ModelParallelCrossEntropyFunc(Function):
         max_list = []
         for arg in args:
             m, _ = torch.max(arg, dim=1, keepdim=True)
-            max_list.append(m)
+            max_list.append(m.to(args[0].device))
         mc = torch.cat(max_list, dim=1)
         m, _ = torch.max(mc, dim=1, keepdim=True)
         nargs = [arg - m.to(gpu_id) for gpu_id, arg in enumerate(args)]
@@ -189,7 +193,7 @@ class ModelParallelCrossEntropyFunc(Function):
         grad_logit_list = []
         for gpu_id, softmax in enumerate(self.saved_variables):
             grad_logit = (softmax - self.label_split[gpu_id]) / self.batch_size
-            grad_logit_list.append(grad_logit)
+            grad_logit_list.append(grad_logit * loss_grad.to(grad_logit.device))
         return tuple(grad_logit_list)
 ```
 
@@ -197,7 +201,7 @@ class ModelParallelCrossEntropyFunc(Function):
 
 ![均衡后的各卡显存占用](https://github.com/user-attachments/assets/3b3e841b-9e7a-42cd-8061-e79ae2ef7dc0)
 
-甚至训练速度也有略微的提升，在朴素的模型并行中，我们需要把其他每个卡的输出concat到0号卡上，相当于做了一次同步，通信同步的信息量(每个卡的logits)其实是非常大的。而使用模型并行后，我们虽然做了两次同步，但是每次同步的信息量都非常小，第一次是一个最大值，第二次是一个部分和。
+甚至训练速度也有略微的提升，在朴素的模型并行中，我们需要把其他每个卡的输出concat到0号卡上，相当于做了一次同步，通信同步的信息量(每个卡的logits)其实是非常大的。而使用模型并行后，我们虽然做了两次同步，但是每次同步的信息量都非常小，第一次是每个样本的最大值，第二次是每个样本的指数和。
 
 ## 0x03 和其他魔改loss相结合
 

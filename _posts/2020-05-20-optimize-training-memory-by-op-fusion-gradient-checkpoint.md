@@ -31,7 +31,7 @@ tags:
 
 先明确一点，所谓自动求导框架实际上是“半自动”的：它并非直接求出一个复杂函数导数的解析形式，而是通过构建计算图和预先写好的基础函数的求导规则，结合链式求导法则实现的自动求导。
 
-以swish acivation为例进行说明，其表达式为`f(x) = x * sigmoid(x)`，通过简单的数学推导得到其梯度的解析式为`f'(x) = sigmoid(x) + x * sigmoid(x) * (1 - sigmoid(x))`；先把这个结果放一边，看看自动求导框架是如何一步步求出这个结果的，画出计算图如下：
+以swish activation为例进行说明，其表达式为`f(x) = x * sigmoid(x)`，通过简单的数学推导得到其梯度的解析式为`f'(x) = sigmoid(x) + x * sigmoid(x) * (1 - sigmoid(x))`；先把这个结果放一边，看看自动求导框架是如何一步步求出这个结果的，画出计算图如下：
 
 ![Swish 分解成三个运算](https://github.com/user-attachments/assets/18a629eb-b577-4bd0-9bb0-097ea3854b31)
 
@@ -49,17 +49,17 @@ g(x) = sigmoid(x)  # 1 / (1 + exp(-x))
 
 ## 显存被谁吃掉了
 
-先说一个结论，在绝大多数神经网络的训练过程中，显存占用的大头是中间结果，也就是所谓的“特征图”。那我们为什么要保留中间结果呢？当然是为了方便求导啊！还是以swish acivation为例，把它放入神经网络来看，x就是前一层输出的中间结果(特征图)
+先说一个结论，在当时测试的这类卷积网络上，显存占用的大头是中间结果，也就是所谓的“特征图”。那我们为什么要保留中间结果呢？当然是为了方便求导啊！还是以swish activation为例，把它放入神经网络来看，x就是前一层输出的中间结果(特征图)
 
 - **在适用乘法的求导规则时，要求我们要事先保留下中间结果x和sigmoid(x)**，有人可能会说只保留一个x不就可以了吗？sigmoid(x)可以通过计算得出，注意框架定义的乘法及其求导规则是通用规则，乘法的左右两边完全可能是不相关的两个值，所以必须同时保留下来。
 
 - **在对sigmoid函数适用求导规则时，需要存下中间结果x**。
 
-在不考虑框架自身优化的情况下，显存占用就包括了两个x和一个sigmoid(x)，注意x可不是一个单独的数值，而是类似`32x32x128`这样大小的特征图，考虑到swish acivation在网络中数量庞大，每出现一次就意味着巨大的显存浪费。
+在不考虑框架自身优化的情况下，显存占用就包括了两个x和一个sigmoid(x)，注意x可不是一个单独的数值，而是类似`32x32x128`这样大小的特征图，考虑到swish activation在网络中数量庞大，每出现一次就意味着巨大的显存浪费。
 
 ## 手动合并OP
 
-那么有没有办法优化呢？当然是可以的，既然我们能用数学公式提前算出swish acivation的梯度，那么直接将其视为一个整体不就好了？无非就是定义一个新的函数和新的求导规则
+那么有没有办法优化呢？当然是可以的，既然我们能用数学公式提前算出swish activation的梯度，那么直接将其视为一个整体不就好了？无非就是定义一个新的函数和新的求导规则
 
 ```python
 swish(x) = x * sigmoid(x)
@@ -71,9 +71,9 @@ swish(x) = x * sigmoid(x)
 ![合并后的 Swish 计算图](https://github.com/user-attachments/assets/ec683ad7-57fa-4fbf-93e8-3b5d228813dc)
 
 x的梯度可以直接根据新的规则求出，而在新的规则下，我们只需要保留x这一个中间结果即可，sigmoid(x)可以根据x求出。
-
-所以说，自动求导框架虽然省事，但是其缺陷也很明显，由于大部分求导规则是面向通用的函数，很难针对特定的场景进行自动优化而导致显存浪费。对swish acivation这样的函数，只能依靠工程师的经验手动的进行优化。
-
+把多个基础运算合起来定义求导规则，就可以选择保存哪些中间结果、哪些留到反向传播时重算。能省多少显存，还得看框架原来保存了什么。
+所以说，自动求导框架虽然省事，但是其缺陷也很明显，由于大部分求导规则是面向通用的函数，很难针对特定的场景进行自动优化而导致显存浪费。对swish activation这样的函数，只能依靠工程师的经验手动的进行优化。
+> **2026 年校订**　这里的 `x * sigmoid(x)` 已有内置算子 [`torch.nn.SiLU`](https://docs.pytorch.org/docs/stable/generated/torch.nn.SiLU.html)。手写的例子保留下来方便理解求导过程。文末的速度和显存数字是旧版环境的实测结果。
 需要指出的是，现有的一些框架如TVM和TensorRT也能自动的对某些算子进行融合，进而大大提高计算效率，降低显存消耗，但是这些都属于部署阶段了，而本文讨论的均为训练阶段。
 
 类似的优化案例还有[inplace-abn](https://github.com/mapillary/inplace_abn)，针对的是类似`BN-ReLU-Conv`这样的常见结构组合，如下所示
@@ -84,31 +84,31 @@ x的梯度可以直接根据新的规则求出，而在新的规则下，我们�
 
 ![原位激活批归一化的两种方案](https://github.com/user-attachments/assets/2f946912-ed6a-449b-a27b-02bcc432762a)
 
-接下来的事情就是用数学的方式手动求出导数，然后定义成规则即可。
+下面按单个通道、$m$ 个输入来推导。记 $y_i=\gamma\hat{x}_i+\beta$，激活后为 $z_i$，$g_i=\partial L/\partial y_i$ 已包含激活函数的导数。为方便排版，记 $r=1/\sqrt{\sigma_{\mathcal B}^2+\epsilon}$。
 
 对I型，我们有
 
 $$
-\begin{array}{c}
-\frac{\partial y_{j}}{\partial \gamma}=\hat{x}_{j}, \quad \frac{\partial y_{j}}{\partial \beta}=1, \quad \frac{\partial y_{j}}{\partial \hat{x}_{j}}=\gamma \\
-\frac{\partial L}{\partial \gamma}=\sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}} \frac{\partial y_{j}}{\partial \gamma}=\sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}} \hat{x}_{j}, \quad \frac{\partial L}{\partial \beta}=\sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}} \frac{\partial y_{j}}{\partial \beta}=\sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}}, \quad \frac{\partial L}{\partial \hat{x}_{j}}=\frac{\partial L}{\partial y_{j}} \frac{\partial y_{j}}{\partial \hat{x}_{j}}=\frac{\partial L}{\partial y_{j}} \gamma \\
-\frac{\partial \hat{x}_{j}}{\partial \sigma_{\mathcal{B}}^{2}}=-\frac{1}{2\left(\sigma_{\mathcal{B}}^{2}+\epsilon\right)} \frac{x_{j}-\mu_{\mathcal{B}}}{\sqrt{\sigma_{\mathcal{B}}^{2}+\epsilon}}=-\frac{\hat{x}_{j}}{2\left(\sigma_{\mathcal{B}}^{2}+\epsilon\right)}, \quad \frac{\partial \hat{x}_{j}}{\partial \mu_{\mathcal{B}}}=-\frac{1}{\sqrt{\sigma_{\mathcal{B}}^{2}+\epsilon}} \\
-\frac{\partial L}{\partial \sigma_{\mathcal{B}}^{2}}=\sum_{j=1}^{m} \frac{\partial L}{\partial \hat{x}_{j}} \frac{\partial \hat{x}_{j}}{\partial \sigma_{\mathcal{B}}^{2}}=-\frac{\gamma}{2\left(\sigma_{\mathcal{B}}^{2}+\epsilon\right)} \sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}} \hat{x}_{j}=-\frac{\gamma}{2\left(\sigma_{\mathcal{B}}^{2}+\epsilon\right)} \frac{\partial L}{\partial \gamma} \\
-\frac{\partial L}{\partial \mu_{\mathcal{B}}}=\sum_{j=1}^{m} \frac{\partial L}{\partial \hat{x}_{j}} \frac{\partial \hat{x}_{j}}{\partial \mu_{\mathcal{B}}}=-\frac{\gamma}{\sqrt{\sigma_{\mathcal{B}}^{2}+\epsilon}} \sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}}=-\frac{\gamma}{\sqrt{\sigma_{\mathcal{B}}^{2}+\epsilon}} \frac{\partial L}{\partial \beta} \\
-\frac{\partial \sigma_{\mathcal{B}}^{2}}{\partial x_{i}}=\frac{2\left(x_{i}-\mu_{\mathcal{B}}\right)}{m}, \quad \frac{\partial \mu_{\mathcal{B}}}{\partial x_{i}}=\frac{1}{m}, \quad \frac{\partial \hat{x}_{i}}{\partial x_{i}}=\frac{1}{\sqrt{\sigma_{\mathcal{B}}^{2}+\epsilon}} \\
-\frac{\partial L}{\partial x_{i}}=\frac{\partial L}{\partial \hat{x}_{i}} \frac{\partial \hat{x}_{i}}{\partial x_{i}}+\frac{\partial L}{\partial \sigma_{\mathcal{B}}^{2}} \frac{\partial \sigma_{\mathcal{B}}^{2}}{\partial x_{i}}+\frac{\partial L}{\partial \mu_{\mathcal{B}}} \frac{\partial \mu_{\mathcal{B}}}{\partial x_{i}}=\left(\frac{\partial L}{\partial y_{i}}-\frac{1}{m} \frac{\partial L}{\partial \gamma} \hat{x}_{i}-\frac{1}{m} \frac{\partial L}{\partial \beta}\right) \frac{\gamma}{\sqrt{\sigma_{\mathcal{B}}^{2}+\epsilon}}
-\end{array}
+\begin{aligned}
+g_\gamma &= \frac{\partial L}{\partial\gamma} = \sum_j g_j \hat{x}_j,\quad
+g_\beta = \frac{\partial L}{\partial\beta} = \sum_j g_j \\
+\frac{\partial L}{\partial\hat{x}_j}&=\gamma g_j\\
+\frac{\partial L}{\partial \sigma_{\mathcal B}^2}&=-\tfrac12\gamma r^2 g_\gamma\\
+\frac{\partial L}{\partial\mu_{\mathcal B}}&=-\gamma r g_\beta\\
+\frac{\partial \sigma_{\mathcal B}^2}{\partial x_i}&=\frac{2(x_i-\mu_{\mathcal B})}{m},\quad
+\frac{\partial \mu_{\mathcal B}}{\partial x_i}=\frac{1}{m}\\
+\frac{\partial L}{\partial x_i}&=\gamma r\left(g_i-\frac{g_\gamma\hat{x}_i+g_\beta}{m}\right)
+\end{aligned}
 $$
 
-对II型，更进一步，直接用$y_i=\hat x_i * \gamma + \beta$的反函数，$\hat x_i=\frac{y_i-\beta}{\gamma}$进行替换即可
+对 II 型，如果激活函数可逆，且 $\gamma\ne 0$，就能从 $z_i$ 还原出 $y_i$，再代入 $\hat{x}_i=(y_i-\beta)/\gamma$。例如 Leaky ReLU 的负半轴斜率取正数时可逆。若 $\gamma$ 为零或接近零，直接做这个除法会失效或带来数值问题。
 
 $$
-\begin{array}{c}
-\frac{\partial L}{\partial \gamma}=\sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}} \hat{x}_{j}=\sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}} \frac{y_{j}-\beta}{\gamma}=\frac{1}{\gamma} \sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}} y_{j}-\frac{\beta}{\gamma} \sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}}=\frac{1}{\gamma}\left[\sum_{j=1}^{m} \frac{\partial L}{\partial y_{j}} y_{j}-\beta \frac{\partial L}{\partial \beta}\right] \\
-\frac{\partial L}{\partial x_{i}}=\left(\frac{\partial L}{\partial y_{i}}-\frac{1}{m} \frac{\partial L}{\partial \gamma} \hat{x}_{i}-\frac{1}{m} \frac{\partial L}{\partial \beta}\right) \frac{\gamma}{\sqrt{\sigma_{\mathcal{B}}^{2}+\epsilon}} \\
-=\left(\frac{\partial L}{\partial y_{i}}-\frac{1}{m} \frac{\partial L}{\partial \gamma} \frac{y_{i}-\beta}{\gamma}-\frac{1}{m} \frac{\partial L}{\partial \beta}\right) \frac{\gamma}{\sqrt{\sigma_{\mathcal{B}}^{2}+\epsilon}} \\
-=\left[\frac{\partial L}{\partial y_{i}}-\frac{1}{\gamma m} \frac{\partial L}{\partial \gamma} y_{i}-\frac{1}{m}\left(\frac{\partial L}{\partial \beta}-\frac{\beta}{\gamma} \frac{\partial L}{\partial \gamma}\right)\right] \frac{\gamma}{\sqrt{\sigma_{\mathcal{B}}^{2}+\epsilon}}
-\end{array}
+\begin{aligned}
+g_\gamma &= \frac{\sum_j g_j y_j - \beta g_\beta}{\gamma}\\
+\frac{\partial L}{\partial x_i}
+&=r\left(\gamma g_i-\frac{g_\gamma (y_i-\beta)+\gamma g_\beta}{m}\right)
+\end{aligned}
 $$
 
 虽然推导过程有些复杂，但写出求导公式后，我们只需要将其封装进手写的模块中即可。[原论文](https://arxiv.org/pdf/1712.02616.pdf)中的实现表明，采用Inplace-abn后，显存占用最高可下降50%左右，而且由于`Leaky ReLU`实际效果其实与`ReLU`非常接近，省下来的显存可以用于提高batch_size，模型训练实际上能从中得到更大收益。
@@ -119,9 +119,11 @@ $$
 
 如果沿着这个思路更进一步，所有的中间结果都不需要存储了，只需要存最初的输入即可，因为**所有的中间结果都可以由输入重新计算得到**，然而这个方案显然是不划算的，因为反向传播的过程是“由深入浅”，而计算中间结果的过程是“由浅入深”，二者的方向并不匹配，每当我们需要中间结果时就需要从头再来一遍，这样的计算和时间开销显然是不划算的。
 
-如果折中一下呢？这就是OpenAI提出的`gradient-checkpoint`的思路，在神经网络中间设置若干个检查点(checkpoint)，检查点以外的中间结果全部舍弃，反向传播求导数的时间，需要某个中间结果时，从最近的检查点开始计算，这样既节省了显存，又避免了从头计算的繁琐过程；
+如果折中一下呢？陈天奇等人在 [Training Deep Nets with Sublinear Memory Cost](https://arxiv.org/abs/1604.06174) 中讨论了这个思路。在网络中间保留一些检查点，反向传播用到没有保存的中间结果时，再从检查点出发重算相应的一段。
 
 从代码层面来看，[原版实现](https://github.com/cybertronai/gradient-checkpointing)用的是tensorflow，由于是静态图的缘故，需要用到grapheditor等一系列骚操作，而且包含了很多“智能”寻找bottleneck选择为checkpoint的代码，很容易劝退新人。但是如果看一下pytorch的[官方实现](https://github.com/pytorch/pytorch/blob/176174a68ba2d36b9a5aaef0943421682ecc66d4/torch/utils/checkpoint.py#L55)，你会惊讶的发现`gradient-checkpoint`的核心部分出奇的简单，这也算是动态图以及pytorch的一点小优势吧，当然pytorch版本的实现并不包括智能寻找checkpoint点的功能，需要人为设定。核心代码如下所示：
+
+> **2026 年校订**　下面是旧版实现的节选。现在可直接调用 [`torch.utils.checkpoint.checkpoint`](https://docs.pytorch.org/docs/stable/checkpoint.html)，显式传入 `use_reentrant=False`。重算时函数的行为要和前向一致，尤其要留意随机数和可变的全局状态。旧示例中对 `.grad()` 的限制只适用于可重入实现。
 
 ```python
 class CheckpointFunction(torch.autograd.Function):

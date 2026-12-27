@@ -20,6 +20,8 @@ tags:
 
 最近在学习`Python`的过程中再次遇到了这个问题，决定认认真真把编码问题搞清楚，同时也把经验和心得分享给大家。如有谬误，欢迎大家批评指正~
 
+> **2026 年校订**　文中的实验使用旧版 Windows 记事本和 Python 2。微软从 [Windows 10 预览版 18298](https://blogs.windows.com/windows-insider/2018/12/10/announcing-windows-10-insider-preview-build-18298/) 开始将新文件默认编码改为不带 BOM 的 UTF-8。[Python 2 也已停止维护](https://www.python.org/doc/sunset-python-2/)。旧例子保留在这里，文末补了 Python 3 的写法。
+
 
 
 
@@ -31,10 +33,9 @@ tags:
 
 有几点这里还是要再次强调一下：
 
- - 字符的编码与字符在计算机中的存储是并非完全一样
- - `Unicode`只是一个符号集，它只规定了符号的二进制代码，却没有规定这个二进制代码应该如何存储
- - `utf-8`是`Unicode`的一种实现，其他还有`utf-16`和`utf-32`，只不过用的很少罢了
- - 虽然都支持中文，但是`utf-8`和`gb`系列的编码是**完全不兼容的**，要想互相转换必须要通过`Unicode`作为媒介
+- Unicode 标准给字符分配码点。比如“联”的码点是 `U+8054`。
+- UTF-8、UTF-16 和 UTF-32 都是 Unicode 编码形式，同一个码点可以有不同的字节表示。
+- UTF-8 和 GBK 对 ASCII 范围的字符编码一致，汉字的表示通常不同。转换时先按来源编码解码为文本，再按目标编码编码成字节。
 
 
 # 0x02 一个关于联通的经典笑话
@@ -55,13 +56,13 @@ print repr(teststr.encode("gbk"))
 # '\xe8\x81\x94\xe9\x80\x9a'
 # '\xc1\xaa\xcd\xa8'
 {% endhighlight %}
-然后再来看看记事本是怎么存储这两个字的，`Windows`下记事本支持4种编码方式，如图
+再来看看当时那台 Windows 机器上，记事本是怎么存这两个字的。旧版保存对话框里有四个选项。
 
 ![旧版记事本的四种保存选项](https://github.com/user-attachments/assets/1b892325-1872-46ff-bd2b-3c0780e3ed2d)
 
 其中默认的是`ANSI`，我们分别用这4种方式保存“联通”两个字并用`010Editor`打开查看
 
-以`ANSI`编码保存(中文字符其实就是用`GBK`编码)
+以 `ANSI` 保存。这里使用简体中文系统的代码页 936，别的机器上 [ANSI 代码页可能不同](https://learn.microsoft.com/en-us/windows/win32/intl/code-page-identifiers)。
 
 ![联通的 GBK 字节](https://github.com/user-attachments/assets/db21dfa8-12d8-4628-9bcd-b2e6d90bfd89)
 
@@ -77,30 +78,28 @@ print repr(teststr.encode("gbk"))
 
 ![联通的 UTF-8 字节与 BOM](https://github.com/user-attachments/assets/18704c54-a8e2-4110-972b-ffe945f0f9f3)
 
-你看，字符在计算机中的存储形式的确与它们的编码表示略有不同，这里不再赘述，看完第一部分中推荐的文章你自然就明白了。
+对照一下，“联”在 UTF-16 里占一个 16 位码元，小端存成 `54 80`，大端则是 `80 54`。在 UTF-8 里，它占三个字节 `E8 81 94`。
 
-这里再啰嗦一句，最后一张图中开始的三个字节`EF BB BF`就是`BOM`了，全称Byte Order Mark，这玩意也是很多乱码问题的来源，`Linux`下很多程序就不认`BOM`。因此，强烈不建议使用`BOM`，使用`Notepad++`之类的软件保存文本时，尽量选择“以UTF-8无BOM格式编码”。我们在`010Editor`中手动把这前三个字节删掉后保存，然后再次用记事本打开，依然可以正常显示“联通”两个字，也就是说记事本是**可以识别UTF-8无BOM编码的。**
+最后一张图开头的三个字节 `EF BB BF` 就是 BOM（Byte Order Mark）。UTF-8 没有字节序之分，这里的 BOM 只起到编码签名的作用。是否需要它，取决于读取文件的程序和格式约定。
 
-我们继续回到这个问题，为什么再次打开以`ANSI`形式保存的“联通”两个字会出现乱码呢？这里就涉及到`Windows`记事本的处理策略了，当你打开一个文本文件时，记事本并不知道这个文件采用的是什么编码。此时可以采用两种策略，一种是询问用户以什么编码打开，当然这种方式是以降低用户体验为代价的，另一种方式就是猜了，也就是记事本所采用的方式。
+回到“联通”的笑话。如果文件里没有编码声明或签名，编辑器就可能需要猜测编码。问题是，同一串字节可以有多种解释，猜测总有猜错的时候。
 
 如果你看过了第一部分的基础知识，那么就应该清楚`utf-8`的编码规则
 ![UTF-8 的一至四字节结构](https://github.com/user-attachments/assets/eb9ee8a8-050a-4b9a-b335-f92ca8341458)
 
-可以看出来还是有一定规律的，我们可以写的一个正则表达式来匹配这种模式
+下面保留当时用来说明问题的正则。它只粗略检查字节形状，放过了很多非法序列，甚至接受了早已淘汰的五、六字节形式。
 
 {% highlight python %}
 [\x01-\x7f]|[\xc0-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf]{2}|[\xf0-\xf7][\x80-\xbf]{3}|[\xf8-\xfb][\x80-\xbf]{4}|[\xfc-\xfd][\x80-\xbf]{5}
 {% endhighlight %}
 
-相信你已经看晕了，没关系，我们用一个[正则表达式可视化工具](http://www.regexper.com/)来解析一下
+用刚才的例子看看，宽松匹配和严格校验会有什么不同。
 
 ![宽松正则和严格 UTF-8 校验的差异](https://github.com/user-attachments/assets/0c6c69c7-8929-4283-910e-049b6d5b3d0b)
 
-根据这个图，再结合上面那张表，是不是一目了然呢？
+“联通”的 GBK 字节是 `C1 AA CD A8`。把它两两一分，两组都能匹配上面的宽松正则。但是，[RFC 3629](https://www.rfc-editor.org/rfc/rfc3629#section-4) 规定 UTF-8 两字节序列的首字节必须在 `C2` 到 `DF` 之间，开头的 `C1` 已经不合法了。用严格的 UTF-8 解码器来读，这里就会报错。
 
-当记事本遇到一个未知编码的文件，如果发现其字节流符合`utf-8`的编码标准，就认为这个文件是以`utf-8`编码的。我们来看“联通”这两个字的`gbk`编码，联`C1 AA`，通` CD A8`，与上面的正则表达式对比后就可以发现，这两个字的`gbk`编码恰好是符合`utf-8`编码规范的(落在`[\xC0-\xDF][\x80-\xBF]`这个范围中)，所以记事本就猜这个文件是以`utf-8`编码的，自然会出现乱码。
-
-那么，还有哪些中文字符存在这些问题呢？我们用一个程序把它们全找出来
+所以这个笑话可以说明自动识别有局限，不能拿它来推断记事本内部用了哪条正则。下面的老程序列出的是能匹配那条宽松规则的 GBK 字符。
 
 {% highlight python %}
 col = "     "
@@ -259,12 +258,12 @@ DFA0	郀	摺	撷	撸	撙	撺	擀	擐	擗	擤	擢	攉	攥	攮	弋	忒
 DFB0	甙	弑	卟	叱	叽	叩	叨	叻	吒	吖	吆	呋	呒	呓	呔	呖
 {% endhighlight %}
 
-凡是**仅由**这张表里面的字构成的文本输入到记事本里用`ANSI`保存后，再次打开都会变成乱码。比如我们输入“昆莱山”三个字(你们懂的)，保存后再次打开，果然是乱码。
+当年我还试过“昆莱山”三个字（你们懂的），也遇到了乱码。表里的字只表示可能触发那种误判，换一个编辑器或版本，结果可能完全不同。
 
 如果你能看明白这个例子，相信你对字符串编码会有一个更加深入的认识。
 
 # 0x03 Python中乱码处理的一般方法
-(这里所说的方法适用`Python 2.X`，在`Python 3`中字符串已经不是老大难的问题了)
+这一节仍用 Python 2 演示。到了 Python 3，文本是 `str`，原始字节是 `bytes`。
 
 `Python`中乱码处理的关键在于理解`str`和`unicode`的关系，它们都是`basestring`的子类，用下面一张图可以很好表示它们的关系
 ![Python 2 字节串与 Unicode 文本的编解码](https://github.com/user-attachments/assets/89541d3d-255e-4375-a29c-37984b003dcf)
@@ -290,7 +289,7 @@ print chardet.detect(fstr)
 # {'confidence': XXX, 'encoding': 'XXX'}
 {% endhighlight %}
 
-输出有两个值，后一个是`chardet`认为可能的编码，前一个表示可能性的大小。只要我们提供的字符串没有什么问题，一般`chardet`都可以给出一个比较准确的答案。在知道目标采用了什么编码后，就可以使用前面的方法进行编码转换了。
+`chardet` 给出候选编码及置信度。短文本尤其容易猜错，有文件格式说明、明确的协议约定或可靠的来源信息时，应优先采用这些信息。
 
 
 
@@ -319,18 +318,8 @@ gbkf.close()
 最后，再总结几点`Python 2.X`中常见的字符串问题
 
  - `Python`默认脚本文件都是ASCII编码的，当文件中有非ASCII编码范围内的字符的时候就要使用“编码指示”来修正，也就是在文件第一行或第二行指定编码声明：`# -*- coding=utf-8 -*-`或者`#coding=utf-8`
- - 在`Python`中str和unicode在编码和解码过程中，如果将一个str直接编码成另一种编码，或者把str与一个unicode相加，会先把str解码成unicode，采用的编码为默认编码，一般默认编码是`ascii`，我们可以使用下面的代码来改变`Python`默认编码
-
- {% highlight python %}
-# -*- coding=utf-8 -*-
-import sys
-reload(sys)
-sys.setdefaultencoding('utf-8')
-s = '测试'
-s.encode('gb2312')
-{% endhighlight %}
-
- - 有些时候字符串中大部分字符编码都是正确的，但是偶尔出现了一两个非法字符，这时候使用`decode`会抛出异常而无法正常解码，不过我们可以使用`decode`的第二个参数来解决这个问题，如`s.decode('gbk', 'ignore')`，因为`decode`的函数原型是`decode([encoding], [errors='strict'])`，可以用第二个参数控制错误处理的策略，默认的参数就是`strict`，代表遇到非法字符时抛出异常，如果设置为`ignore`，则会忽略非法字符，如果设置为`replace`，则会用`?`取代非法字符。
+ - Python 2 在混用 `str` 和 `unicode` 时可能触发隐式转换。与其修改解释器的全局默认编码，更稳妥的办法是显式指定每次转换所用的编码。
+ - `s.decode('gbk', 'ignore')` 会悄悄丢弃无法解码的字节。需要保全数据时应保留原始字节，先查明失败的位置和原因。
 
 # 0x04 建议
 先看看下面的代码
@@ -349,11 +338,21 @@ print len(gbkstr)
 # 4
 {% endhighlight %}
 
-注意，`Python`中对`str`进行`len()`操作，计算的可是字节的长度，而并非我们逻辑上的一个字。所以下面提一些建议供大家参考~
+这里运行的是 Python 2，`str` 里装的是字节。换成 Python 3 再来试一次。
 
-- 使用字符编码声明，并且同一工程中的所有源代码文件使用相同的字符编码声明。
-- 工程开发中尽量使用`utf-8`编码，如果为了节省流量或者空间`gbk`编码也是可以的。
-- 字符在`Python`内部处理时尽量使用`unicode`，输入时进行`decode`，输出时再进行`encode`，就像第三部分的第一张图那样，这样就避免了刚才的那个问题。
+{% highlight python %}
+text = '联通'
+raw = text.encode('gbk')
+print(len(text), len(raw))      # 2 4
+print(raw.hex())                # c1aacda8
+assert raw.decode('gbk') == text
+try:
+    raw.decode('utf-8')
+except UnicodeDecodeError as exc:
+    print(exc.start)            # 0
+{% endhighlight %}
+
+Python 3 的 `len(str)` 数的是 Unicode 码点，`len(bytes)` 数的是字节。一个看起来完整的字符有时由多个码点组成。实际写程序时，读入时按约定解码，中间处理文本，写出时再编码。可以接着看 [Python Unicode 指南](https://docs.python.org/3/howto/unicode.html)。
 
 # 0x05 体会
 

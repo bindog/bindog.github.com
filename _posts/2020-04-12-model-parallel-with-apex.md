@@ -27,7 +27,9 @@ tags:
 
 ## 混合精度训练
 
-如果训练使用的框架是pytorch，那么首选的应该是N厂的[apex](https://github.com/NVIDIA/apex)，经过好几年的迭代，目前的apex使用起来已经非常傻瓜，基本上能用的trick全都已经集成了，看一遍`README`里面的示例就知道怎么改造自己的程序了。
+当时我们的训练框架是 PyTorch，混合精度用的是 NVIDIA 的 [Apex](https://github.com/NVIDIA/apex)。下面记录这个版本的改造过程。
+
+> **2026 年校订**　新项目可以直接用 [PyTorch AMP](https://docs.pytorch.org/docs/stable/amp.html)。CUDA 上以 FP16 训练时，常用 `torch.amp.autocast("cuda")` 包住前向和损失计算，在这个上下文外调用 `scaler.scale(loss).backward()`、`scaler.step(optimizer)` 和 `scaler.update()`。这里的 `scaler` 是 `torch.amp.GradScaler("cuda")` 的实例。下文的 `amp.initialize` 等是 Apex 的旧接口。
 
 刚才提到混合精度训练中的trick，这篇[论文](https://arxiv.org/pdf/1710.03740.pdf)是必读文献，里面囊括了几个非常重要的trick：FP32 master  copy of weights和loss scaling等
 
@@ -59,7 +61,7 @@ with amp.scale_loss(loss, optimizer) as scaled_loss:
 ...
 ```
 
-正常情况下，如果定义的模型没有引入一些第三方外部模块，都是常见的一些网络的话，那么使用起来是没有什么总是的。但如果使用了一些外部模块(CUDA实现的一些新算子等)不支持FP16，那么我们需要对相应的函数做一些标记注册`@amp.float_function`，典型的例子如这个DCN[实现](https://github.com/lbin/DCNv2/blob/master/dcn_v2.py)
+正常情况下，如果定义的模型没有引入一些第三方外部模块，都是常见的一些网络的话，那么使用起来是没有什么问题的。但如果使用了一些外部模块(CUDA实现的一些新算子等)不支持FP16，那么我们需要对相应的函数做一些标记注册`@amp.float_function`，典型的例子如这个DCN[实现](https://github.com/lbin/DCNv2/blob/master/dcn_v2.py)
 
 至此，基本的混合精度训练就介绍完了，下面聊聊在改造模型并行程序适配混合精度训练中遇到的一些问题。
 
@@ -67,17 +69,17 @@ with amp.scale_loss(loss, optimizer) as scaled_loss:
 
 对之前模型并行不熟悉的同学可参考这篇文章：[如何支撑上亿类别的人脸训练？——显存均衡的模型并行(PyTorch实现)](https://bindog.github.io/blog/2019/09/05/gpu-memory-balanced-model-parallel/)
 
-改造过程主要涉及三部分，一是由于pytorch在1.3.0版本后仅支持`@staticmethod`形式的`torch.autograd.Function`，所以需要对之前所写的`ModelParallelCrossEntropy`进行重写，二是由于`ModelParallelCrossEntropy`所处的位置非常尴尬，它不属于深度学习网络的一部分，也不包括任何参数，是最后计算loss的模块，因此有些操作不能靠apex自动完成，需要手动加上；三是一个细节优化，在原来的实现中，`one-hot label`也是一个显存消耗大户，尤其是label数量到达百万级别后，这里我们使用`sparse tensor`对其进行优化。
+改造过程主要涉及三部分，一是为了适配当时 PyTorch 推荐的`@staticmethod`形式的`torch.autograd.Function`，所以需要对之前所写的`ModelParallelCrossEntropy`进行重写，二是由于`ModelParallelCrossEntropy`所处的位置非常尴尬，它不属于深度学习网络的一部分，也不包括任何参数，是最后计算loss的模块，因此有些操作不能靠apex自动完成，需要手动加上；三是一个细节优化，在原来的实现中，`one-hot label`也是一个显存消耗大户，尤其是label数量到达百万级别后，这里我们使用`sparse tensor`对其进行优化。
 
 ### 重写@staticmethod
 
-pytorch官方文档中有专门的一篇[教程](https://pytorch.org/tutorials/beginner/examples_autograd/two_layer_net_custom_function.html)说明如何自定义一个新的`Function`，注意和原来实现的主要区别在于：
+pytorch官方文档中有专门的一篇[教程](https://docs.pytorch.org/docs/stable/notes/extending.html)说明如何自定义一个新的`Function`，注意和原来实现的主要区别在于：
 
 - 没有了初始化函数\__init__
 - forward和backward函数均为`@staticmethod`
 - forward和backward函数中原来的`self`由`ctx`替代，功能类似
 
-注意，由于没有了初始化函数，我们无法在初始化的时候传入一些控制参数，如显卡数量、是否计算loss等，只能在forward的时候将其传入(forward只接受tensor类型参数，布尔型等参数需要根据情况进行转换)，在backward的时候，对这些参数我们也需要返回其梯度(None即可)
+像显卡数量、是否计算 loss 这些控制参数，可以通过 `apply` 传给 `forward`。[自定义 Function](https://docs.pytorch.org/docs/stable/notes/extending.html) 也可以接收布尔值等非张量参数。在 `backward` 的返回值中，这些不可求导的输入对应 `None`。
 
 ### backward中的问题修复
 
@@ -95,7 +97,7 @@ pytorch官方文档中有专门的一篇[教程](https://pytorch.org/tutorials/b
 
 ## 总结
 
-本次改进的更新仍在原来的[repo](https://github.com/bindog/pytorch-model-parallel/tree/apex_debug)`apex_debug`分支下，后续有更好的思路我也会持续更新，也欢迎大家提issue
+原来的 `apex_debug` 分支链接已经失效。这里保留[项目仓库](https://github.com/bindog/pytorch-model-parallel)，仓库当前版本可能与本文示例有出入。
 
 
 如果觉得本文对您有帮助，欢迎打赏我一杯奶茶钱~

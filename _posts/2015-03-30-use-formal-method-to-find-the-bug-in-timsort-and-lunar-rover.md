@@ -37,9 +37,11 @@ Timsort算法是Tim Peters于2002年提出的一个排序算法（以自己名�
 
 ![常见排序算法的复杂度比较](https://github.com/bindog/bindog.github.com/assets/8023481/316cb34c-dea5-4d42-9a8d-24f5eb374559)
 
-其他乱七八糟的排序算法就不看了（也看不懂……），看看那些眼熟的排序算法，快排虽然平均时间复杂度非常好，但是在最优、最坏时间复杂度以及算法的稳定性上来说都不如Timsort
+拿常见的原地快速排序举例，平均时间复杂度为 $O(n\log n)$，最坏可以退化到 $O(n^2)$，通常也不稳定。TimSort 是稳定排序，最坏时间复杂度为 $O(n\log n)$，遇到已经有序的输入，只需线性时间扫描。
 
-所以Timsort成为了Python内置的排序算法，后来Java SE 7、Android和GNU Octave都引入了Timsort排序算法。
+Python 的列表排序用到了 TimSort，Java SE 7 也把它用于对象数组。Java 对基本类型数组另有实现。
+
+> **2026 年校订**　本文讨论的是 2015 年前后的旧实现。对照今天的 [OpenJDK TimSort.java](https://github.com/openjdk/jdk/blob/master/src/java.base/share/classes/java/util/TimSort.java)，`mergeCollapse` 已经会额外检查下一组 run 的长度关系，栈容量也有调整。[CPython 3.11 的设计说明](https://github.com/python/cpython/blob/3.11/Objects/listsort.txt)则介绍了 Powersort 归并策略。下文的栈规则适合用来理解当年的问题。
 
 那么这么优秀的一个算法，怎么会出现Bug呢？当然这并非Timsort算法思想的问题，而是写程序的人犯的错误，原因就是Timsort太复杂了（相比其他算法而言），当初写程序的人无意中忽略了一种比较特殊的情况……
 
@@ -49,7 +51,7 @@ Timsort算法是Tim Peters于2002年提出的一个排序算法（以自己名�
 
 简单来说，Timsort是一种结合了归并排序和插入排序的混合算法，它基于一个简单的事实，实际中大部分数据都是**部分有序**（升序或降序）的。
 
-Timsort排序算法中定义数组中的有序片段为run，每个run都要求单调递增或严格单调递减（保证算法的稳定性），如下图所示
+Timsort排序算法中定义数组中的有序片段为run，在这里每个 run 都要求单调不减或严格单调递减（保证算法的稳定性），如下图所示
 
 ![TimSort 检测到的三个有序段](https://github.com/bindog/bindog.github.com/assets/8023481/5a6c010d-d1f8-4fa8-b242-939d3064c9c5)
 
@@ -189,7 +191,7 @@ for n in ns:
     fibsum = 0
     for i in range(n):
         fibsum += fib(i)
-    print "n={0},sum={1}".format(n,fibsum)
+    print("n={0},sum={1}".format(n,fibsum))
 
 # 输出
 # n=5,sum=119
@@ -197,11 +199,11 @@ for n in ns:
 # n=19,sum=119150
 # n=39,sum=1802926565
 # n=40,sum=2917196495
-# ps:Java中int的最大值为2147483648，1802926565 < 2147483648 < 2917196495
+# ps:Java中int的最大值为2147483647，1802926565 < 2147483647 < 2917196495
 
 {% endhighlight %}
 
-那么为什么只选取4个区间呢？为什么选择minrun=16呢？我个人认为是为了省事，反正能保证栈空间够用就行。
+这四个区间来自这份实现的栈容量选择。旧代码把 `MIN_MERGE` 设为 32，对于需要拆分的大数组，`minRunLength` 算出的长度在 16 到 32 之间。这里用下界 16 来估算能放进多少个 run。
 
 但是请注意这是在理想条件下，也就是栈内每个run都必须满足这个约束条件。而我们刚才给出了一个反例，那么在反例出现的情况下，用到栈的大小会比我们预想的要大一些。
 
@@ -209,7 +211,7 @@ for n in ns:
 
 ![论文列出的运行段栈空间](https://github.com/bindog/bindog.github.com/assets/8023481/6a980f6f-4bf7-4fb2-8ad5-5ca689c724d4)
 
-第二行表示最坏情况下需要用到栈的大小，第三行表示Timsort算法实际给出的栈大小（见上文JDK源码）。有意思的是在Array长度为65536时，最初Java中Timsort设定栈的长度为19，但是后来有人报告了[Bug](http://bugs.java.com/view_bug.do?bug_id=8011944)，也就是说这个Bug在实际中是出现过的。然而Java开源社区的程序员可能无法定位这个Bug的根源，只好从表面解决这个问题，在后来的更新中把栈的大小改成了24……（不过确实也解决了问题）但是隐患依然存在的，可以看到在Array长度为67108864时，最坏情况下用到的栈大小41，而Java中Timsort设定的长度为40。所以只要精心构造一个Array，就能触发这个Bug。然而如本文开头所说，Java开源社区的程序员依然不从根本上解决问题，还是用老办法，增加栈的大小……（老子就会这一个技能，不服你来咬我啊）
+以数组长度为 65,536 的情况为例，早期版本预留了 19 个位置，后来改成了 24 个。不过表里还有一个更大的例子，长度为 67,108,864 时可能用到 41 个位置，超过了当时预留的 40 个。要论证栈空间够用，关键是弄清楚程序在每次合并后到底维持了哪些约束。
 
 # 0x04 如何发现这个Bug
 
