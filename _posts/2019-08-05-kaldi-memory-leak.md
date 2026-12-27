@@ -56,11 +56,11 @@ ms_print memory_footprint > vis.txt
 
 基本的情况如下所示，可以看到堆内存随时间的变化情况，下面还有详细的每个snapshot内部的内存分部情况
 
-![1564892447016.png](https://i.loli.net/2019/08/05/eIyhcqru8KEBnzN.png)
+![Kaldi 内存排查时的进程统计](https://github.com/user-attachments/assets/c689a15a-fec4-43d2-85d2-f0589fa77aae)
 
 一个详细的snapshot内存记录如下所示：
 
-![1564892845066.png](https://i.loli.net/2019/08/05/c7e8g2jwWRJIbqa.png)
+![Kaldi 进程的内存分布](https://github.com/user-attachments/assets/0efa31b4-693f-44f4-939d-a6128129f8b0)
 
 只要在编译C++程序的时候加上了`-g`选项，就可以从这里详细的看到是程序的哪一行代码申请占用了内存；例如上图有好处几`resize`函数，那么很显然就是`std::vector`里面的`resize`函数申请占用了内存
 
@@ -188,7 +188,7 @@ monitor detailed_snapshot [file_name]
 
 如果觉得本文对您有帮助，欢迎打赏我一杯咖啡钱~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)
 
 
 ## 参考资料

@@ -33,7 +33,7 @@ tags:
 
 以swish acivation为例进行说明，其表达式为`f(x) = x * sigmoid(x)`，通过简单的数学推导得到其梯度的解析式为`f'(x) = sigmoid(x) + x * sigmoid(x) * (1 - sigmoid(x))`；先把这个结果放一边，看看自动求导框架是如何一步步求出这个结果的，画出计算图如下：
 
-![](https://i.loli.net/2020/05/20/OnMGDQVtCSwa2or.png)
+![Swish 分解成三个运算](https://github.com/user-attachments/assets/18a629eb-b577-4bd0-9bb0-097ea3854b31)
 
 除了计算图以外，我们还需要定义几个基本函数的求导规则，在这个例子里涉及两个函数，一个是乘法，另一个是sigmoid函数(实际上sigmoid也是由几个基本函数构成的，这里我们将其视为一个整体)
 
@@ -68,7 +68,7 @@ swish(x) = x * sigmoid(x)
 
 这样一来，计算图变成了下面这个样子：
 
-![new_compute_graph](https://i.loli.net/2020/05/20/UM9BKq1ASaheDjV.png)
+![合并后的 Swish 计算图](https://github.com/user-attachments/assets/ec683ad7-57fa-4fbf-93e8-3b5d228813dc)
 
 x的梯度可以直接根据新的规则求出，而在新的规则下，我们只需要保留x这一个中间结果即可，sigmoid(x)可以根据x求出。
 
@@ -78,11 +78,11 @@ x的梯度可以直接根据新的规则求出，而在新的规则下，我们�
 
 类似的优化案例还有[inplace-abn](https://github.com/mapillary/inplace_abn)，针对的是类似`BN-ReLU-Conv`这样的常见结构组合，如下所示
 
-![std_bn_relu_conv](https://i.loli.net/2020/05/20/b7fGemSC1WxN6ag.png)
+![常规批归一化与激活的前向和反向流程](https://github.com/user-attachments/assets/de34c718-6c13-4261-b74e-18813f3b7bf7)
 
 图中的虚线框是需要保留的中间结果，inplace-abn的优化思路是只保留中间结果`z`，通过反推得到`x`，然而众所周知`ReLU`是不可逆的运算，因此inplace-abn将其替换为了`Leaky ReLU`，计算图变成了如下形式：
 
-![inplace_abn_graph](https://i.loli.net/2020/05/20/vIBS8qnoMWUzgZ7.png)
+![原位激活批归一化的两种方案](https://github.com/user-attachments/assets/2f946912-ed6a-449b-a27b-02bcc432762a)
 
 接下来的事情就是用数学的方式手动求出导数，然后定义成规则即可。
 
@@ -198,4 +198,4 @@ pytorch在用户自定义扩展上也是做了非常多的支持，用户能非�
 
 如果觉得本文对您有帮助，欢迎打赏我一杯奶茶钱~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)

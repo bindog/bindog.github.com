@@ -35,7 +35,7 @@ tags:
 
 Timsort算法是Tim Peters于2002年提出的一个排序算法（以自己名字命名的……），相比其他排序算法算是后起之秀了。我们评价一个排序算法的好坏要从许多方面衡量，看看下面这张图
 
-![timsort table](https://github.com/bindog/bindog.github.com/assets/8023481/316cb34c-dea5-4d42-9a8d-24f5eb374559)
+![常见排序算法的复杂度比较](https://github.com/bindog/bindog.github.com/assets/8023481/316cb34c-dea5-4d42-9a8d-24f5eb374559)
 
 其他乱七八糟的排序算法就不看了（也看不懂……），看看那些眼熟的排序算法，快排虽然平均时间复杂度非常好，但是在最优、最坏时间复杂度以及算法的稳定性上来说都不如Timsort
 
@@ -51,7 +51,7 @@ Timsort算法是Tim Peters于2002年提出的一个排序算法（以自己名�
 
 Timsort排序算法中定义数组中的有序片段为run，每个run都要求单调递增或严格单调递减（保证算法的稳定性），如下图所示
 
-![timsort run](https://github.com/bindog/bindog.github.com/assets/8023481/5a6c010d-d1f8-4fa8-b242-939d3064c9c5)
+![TimSort 检测到的三个有序段](https://github.com/bindog/bindog.github.com/assets/8023481/5a6c010d-d1f8-4fa8-b242-939d3064c9c5)
 
 抛开一些细节，Timsort排序算法可以概括成两步：
 
@@ -67,23 +67,23 @@ Timsort排序算法中定义数组中的有序片段为run，每个run都要求�
 
 下面以一个实例进行说明，这个例子中我们设置minrun=4，也就是说run的最小长度不能小于4。每划分出一个run就将其入栈，如下图所示
 
-![timsort_ex1](https://github.com/bindog/bindog.github.com/assets/8023481/15928709-6af4-4787-910d-7b27e0eb9e54)
+![初始有序段与待处理的数组](https://github.com/bindog/bindog.github.com/assets/8023481/15928709-6af4-4787-910d-7b27e0eb9e54)
 
 注意，此时栈顶的run是不满足约束条件的，因为此时runLen[0] < runLen[1]，所以要对这两个run进行归并，当然这个过程使用的是归并排序。
 
 如果遇到有序片段长度小于minrun，则要进行补齐，如下图所示
 
-![timsort_ex2](https://github.com/bindog/bindog.github.com/assets/8023481/6c434ff8-df53-421d-b707-ccc781190103)
+![扩展并合并相邻的有序段](https://github.com/bindog/bindog.github.com/assets/8023481/6c434ff8-df53-421d-b707-ccc781190103)
 
 注意，此时栈顶run是满足约束条件的，10 > 5 + 4，5 > 4，因此不需要进行归并。
 
 最后数组元素个数不足minrun了，只能作为一个run了
 
-![timsort_ex3](https://github.com/bindog/bindog.github.com/assets/8023481/562a73e9-819e-40de-812d-d0c867a5bfc2)
+![合并后的数组和栈状态](https://github.com/bindog/bindog.github.com/assets/8023481/562a73e9-819e-40de-812d-d0c867a5bfc2)
 
 此时栈顶的run又不满足约束条件了，5 < 4 + 2，所以需要进行归并。后续过程如下图所示
 
-![timsort_ex4](https://github.com/bindog/bindog.github.com/assets/8023481/d0aea0a9-fe13-4752-8837-2954bee9217d)
+![合并顺序的彩色示例](https://github.com/bindog/bindog.github.com/assets/8023481/d0aea0a9-fe13-4752-8837-2954bee9217d)
 
 这样排序过程就完成了~有的同学可能会有疑问，为什么要有那个奇怪的约束条件呢？每次入栈的时候直接进行归并不行吗？这主要是考虑到归并排序的效率问题，因为将一个长序列和一个短序列进行归并排序从效率和代价的角度来看是不划算的，而两个长度均衡的序列进行归并排序时才是比较合理的也比较高效的。
 
@@ -91,7 +91,7 @@ Timsort排序算法中定义数组中的有序片段为run，每个run都要求�
 
 为了更直观的理解Timsort算法的过程，可以看看下面这张gif动画图，是不是与我们刚才描述的算法过程基本一致呢？
 
-![demo](https://github.com/bindog/bindog.github.com/assets/8023481/1f6c87b6-41aa-42a9-8565-d0a48c30e704)
+![排序过程动画](https://github.com/bindog/bindog.github.com/assets/8023481/1f6c87b6-41aa-42a9-8565-d0a48c30e704)
 
 
 # 0x03 Timsort中的Bug
@@ -207,7 +207,7 @@ for n in ns:
 
 国外的这个技术团队在论文中算出了最坏情况下用到栈的大小，并画出了一张表
 
-![timsort_stacksize](https://github.com/bindog/bindog.github.com/assets/8023481/6a980f6f-4bf7-4fb2-8ad5-5ca689c724d4)
+![论文列出的运行段栈空间](https://github.com/bindog/bindog.github.com/assets/8023481/6a980f6f-4bf7-4fb2-8ad5-5ca689c724d4)
 
 第二行表示最坏情况下需要用到栈的大小，第三行表示Timsort算法实际给出的栈大小（见上文JDK源码）。有意思的是在Array长度为65536时，最初Java中Timsort设定栈的长度为19，但是后来有人报告了[Bug](http://bugs.java.com/view_bug.do?bug_id=8011944)，也就是说这个Bug在实际中是出现过的。然而Java开源社区的程序员可能无法定位这个Bug的根源，只好从表面解决这个问题，在后来的更新中把栈的大小改成了24……（不过确实也解决了问题）但是隐患依然存在的，可以看到在Array长度为67108864时，最坏情况下用到的栈大小41，而Java中Timsort设定的长度为40。所以只要精心构造一个Array，就能触发这个Bug。然而如本文开头所说，Java开源社区的程序员依然不从根本上解决问题，还是用老办法，增加栈的大小……（老子就会这一个技能，不服你来咬我啊）
 
@@ -326,21 +326,21 @@ private void newMergeCollapse() {
 
 所以形式化方法一个非常重要的市场就是航空航天领域，去年在新加坡举行的第19届形式化方法国际研讨会上，有两个来自中国的团队进行了汇报，巧合的是他们汇报的题目都与玉兔月球车相关，一个与月球软着陆控制相关，另一个与玉兔月球车控制系统相关。而我有幸在其他场合聆听过其中用形式化方法验证玉兔控制系统那个团队的报告，切实感受到形式化方法的强大与复杂。
 
-![fm2014](https://github.com/bindog/bindog.github.com/assets/8023481/3cf2a04d-aa7c-48da-a554-a9540935d8f7)
+![FM 2014 会议日程中的月球车论文](https://github.com/bindog/bindog.github.com/assets/8023481/3cf2a04d-aa7c-48da-a554-a9540935d8f7)
 
 下图是玉兔月球车控制系统的一个简化版本（真实系统中有30多个应用任务），这里只列出6种
 
-![lunar_com](https://github.com/bindog/bindog.github.com/assets/8023481/a49be8ff-44b7-4141-9e05-2a581f52ae35)
+![月球车控制任务与 CAN 总线](https://github.com/bindog/bindog.github.com/assets/8023481/a49be8ff-44b7-4141-9e05-2a581f52ae35)
 
 图中左侧主要是一些任务，中间的是消息队列（包括发送队列和接收队列），右侧是CAN bus总线，控制命令和传感器数据都是通过它传递的。具体的含义见下表：
 
-![lunar_table](https://github.com/bindog/bindog.github.com/assets/8023481/1c834961-e693-4796-8c44-ad66bbdb9b75)
+![各任务的优先级与时间约束](https://github.com/bindog/bindog.github.com/assets/8023481/1c834961-e693-4796-8c44-ad66bbdb9b75)
 
 注意从Task1到Task6的优先级是依次递减的，Task1的优先级为6，Task6的优先级为1。
 
 Task5是一个周期性请求数据的任务，预期能4ms接收到完整的遥测数据，如下图所示
 
-![task5_com](https://github.com/bindog/bindog.github.com/assets/8023481/cf738652-c3de-427c-b185-b7d77346bdb6)
+![第五个任务与其他任务的通信时序](https://github.com/bindog/bindog.github.com/assets/8023481/cf738652-c3de-427c-b185-b7d77346bdb6)
 
 在正常情况下，发送数据1帧，接收数据6帧。这一过程耗时1×0.192(Task3Send)+0.5(IMU响应时间)+6×0.192(Task5)=1.844ms，预设的4ms等待时间是足够的。但是在几年的开发和测试过程中，开发人员偶然观察到几次“遥测超时错误”：即预计能够在4ms内完成的Task5发生超时，未能获取到完整数据。
 
@@ -348,11 +348,11 @@ Task5是一个周期性请求数据的任务，预期能4ms接收到完整的遥
 
 然后又是形式化方法出场了，大家请看下面几张图
 
-![zdj_0](https://github.com/bindog/bindog.github.com/assets/8023481/3f54f12e-c58f-4198-96d4-a907022433d1)
+![任务调度的状态机](https://github.com/bindog/bindog.github.com/assets/8023481/3f54f12e-c58f-4198-96d4-a907022433d1)
 
-![zdj_1](https://github.com/bindog/bindog.github.com/assets/8023481/f8447e70-732f-4c27-b24e-e2c53836544a)
+![组合后的调度状态机](https://github.com/bindog/bindog.github.com/assets/8023481/f8447e70-732f-4c27-b24e-e2c53836544a)
 
-![zdj_2](https://github.com/bindog/bindog.github.com/assets/8023481/050164b8-bb58-4bad-8d4a-19f0e55fc0ba)
+![更新后的调度状态机](https://github.com/bindog/bindog.github.com/assets/8023481/050164b8-bb58-4bad-8d4a-19f0e55fc0ba)
 
 关于这些图不想说太多（此处省略一万字……），有人说这不是自动机嘛，没错，自动机本来就是形式化方法中非常重要的一部分。第一个图是抢占式任务的时间自动机模型，对应Task1，第二个图是周期性任务的时间自动机模型，对应是Task2、Task5和Task6，第三个图是偶发任务的时间自动机模型，对应Task3、Task4
 
@@ -375,7 +375,7 @@ Task5是一个周期性请求数据的任务，预期能4ms接收到完整的遥
 
 如果你觉得本文对你有帮助，欢迎打赏我一杯咖啡钱，支持我写出更多好文章~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)
 
 # 0x07 参考资料
 

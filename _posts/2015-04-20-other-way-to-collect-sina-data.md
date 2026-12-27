@@ -27,15 +27,15 @@ tags:
 
 现在用谷歌搜索出来的结果是这个样子的
 
-![google_searchweibo](http://lc-cf2bfs1v.cn-n1.lcfile.com/dEMKkjjsC8EblRJcVirVVTy3MqqYgDMC5ppCMLR2.PNG)
+![搜索摘要中的访客页和其他条目](https://github.com/user-attachments/assets/6b465d49-1dcb-4fb6-ba3b-83c130e35529)
 
 和之前的对比一下
 
-![google weibo](http://lc-cf2bfs1v.cn-n1.lcfile.com/nwOvun2VS6nDBCXzG2BKWnqXQBfQMuwnhmHwwbGg.png)
+![更早的微博搜索摘要示意](https://github.com/user-attachments/assets/ea9a5521-0092-4007-aeba-083ca21429c4)
 
 百度同样也被ban了
 
-![baidu_searchweibo](http://lc-cf2bfs1v.cn-n1.lcfile.com/IlT3vezrVSMOqWIVkiP7O7k2jPsp4u7K5a3Xse52.PNG)
+![当时的百度快照示意](https://github.com/user-attachments/assets/69f72e7f-08d9-4fe7-8ccd-3ed8cc1673e1)
 
 快照里同样也是空的
 
@@ -215,4 +215,4 @@ print u"简体中文版-->\n用户:{0}\t用户主页:{1}\n微博内容:{2}".form
 
 如果你觉得本文对你有帮助，欢迎打赏我一杯咖啡钱，支持我写出更多好文章~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)

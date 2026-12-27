@@ -1,5 +1,7 @@
 _site/*
 _theme_packages/*
+.sass-cache/
+.jekyll-cache/
 
 Thumbs.db
 .DS_Store

@@ -59,7 +59,7 @@ ONNX结构的定义基本都在这一个[onnx.proto](https://github.com/onnx/onn
 
 比如在MXNet框架下有一个非常灵活的写法，可以在BatchNormalization后面直接跟FC层，如下图所示(请忽略其中的dropout，我也不知道算法同学是如何在inference/eval模式下把dropout层导出到ONNX模型里面来的)：
 
-![MXNet_flexible_fc_after_bn](https://i.loli.net/2020/03/13/VqzxMWS5ONjLEok.png)
+![MXNet 全连接层和批归一化导出的计算图](https://github.com/user-attachments/assets/f167d2b9-0286-421b-beb9-b7aba0c2c51d)
 
 使用`onnxruntime`进行inference的时候，报错提示`FAIL : Node (pre_fc1) Op (Gemm) [ShapeInferenceError] First input does not have rank 2`，那么为什么这个在MXNet下正常的模型转换成ONNX之后就出错了呢？严格来说，BatchNormalization出来output的维度为4，而FC层所接受的输入维度是2，这两者之间差了一个Flatten操作，但是MXNet（可能不限于MXNet）隐含的帮我们完成了这个步骤，所以说灵活性背后是有代价的。
 
@@ -70,7 +70,7 @@ ONNX结构的定义基本都在这一个[onnx.proto](https://github.com/onnx/onn
 
 此外还有PyTorch模型转换到ONNX模型中非常常见的reshape的问题：
 
-![pytorch_complicated_reshape](https://i.loli.net/2020/03/13/u98vOm4ab27rHSe.png)
+![PyTorch 动态形状转换导出的计算图](https://github.com/user-attachments/assets/c9f289de-838a-4f9d-9dc6-a51b0c707011)
 
 一个简单的PyTorch中的view操作，期待出来的就是一个简单的reshape操作，但是如果你的形状参数用的是形如`x.size(0)`这样的话就会出现上图的问题，必须做一个强制类型转换`int(x.size(0)`，或者用[onnx-simplifier](https://github.com/daquexian/onnx-simplifier)来处理一下模型
 
@@ -256,4 +256,4 @@ ONNX实际只是一套标准，里面只不过存储了网络的拓扑结构和�
 
 如果觉得本文对您有帮助，欢迎打赏我一杯咖啡钱~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)

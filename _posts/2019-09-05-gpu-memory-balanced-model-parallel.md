@@ -76,7 +76,7 @@ class FullyConnected(nn.Module):
 
 我们只需要根据GPU的数量把FC层划分成若干部分，把计算量分摊到每张卡上，最后把结果concat起来即可；其余部分如CNN抽取特征，以及算loss等都不用作任何改动，看起来一切都很完美，然而在训练时候我们发现，显存占用极为不均衡，0号卡的显存占用比其他卡高出许多。
 
-![model-parallel-unbalanced.png](https://i.loli.net/2019/09/05/X9oOsrLxMhi2n83.png)
+![显存未均衡时第一张 GPU 的占用较高](https://github.com/user-attachments/assets/7bc86bcd-bb1e-4159-8198-4856ca4e6e0f)
 
 这导致我们很难进一步提高batch_size，为什么0号卡的显存占用比其他卡高出这么多呢？原因在于算loss上的过程上，虽然我们把FC层的计算量分摊到每个卡上了，可是最后依然要concat起来(放在0号卡上)，算loss的负担全部落在0号卡上，显存自然居高不下。
 
@@ -195,7 +195,7 @@ class ModelParallelCrossEntropyFunc(Function):
 
 使用这个版本的模型并行后，显存如下所示，显存使用不均衡的问题得到了有效缓解
 
-![model-parallel-balanced.png](https://i.loli.net/2019/09/05/yAD5uBvM2FkCNWr.png)
+![均衡后的各卡显存占用](https://github.com/user-attachments/assets/3b3e841b-9e7a-42cd-8061-e79ae2ef7dc0)
 
 甚至训练速度也有略微的提升，在朴素的模型并行中，我们需要把其他每个卡的输出concat到0号卡上，相当于做了一次同步，通信同步的信息量(每个卡的logits)其实是非常大的。而使用模型并行后，我们虽然做了两次同步，但是每次同步的信息量都非常小，第一次是一个最大值，第二次是一个部分和。
 
@@ -279,4 +279,4 @@ python train.py --gpus=0,1,2,3 --data_path=/your/data/path --num_classes=3000000
 
 如果觉得本文对您有帮助，欢迎打赏我一杯咖啡钱~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)

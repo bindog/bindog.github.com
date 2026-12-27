@@ -1,0 +1,8 @@
+{%- comment -%}Keep the GitHub attachment in src and serve the local copy to browsers with srcset.{%- endcomment -%}
+{%- assign fragments = content | split: '<img src="https://github.com/' -%}
+{{ fragments.first }}
+{%- for fragment in fragments offset:1 -%}
+  {%- assign uuid = fragment | split: '"' | first | split: '/' | last -%}
+  {%- assign image = site.data.images | where: 'uuid', uuid | first -%}
+  <img loading="lazy" decoding="async" {% if image.file and image.file != '' %}width="{{ image.width }}" height="{{ image.height }}" srcset="{{ image.file | relative_url }}" {% endif %}src="https://github.com/{{ fragment }}
+{%- endfor -%}

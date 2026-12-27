@@ -57,25 +57,25 @@ print repr(teststr.encode("gbk"))
 {% endhighlight %}
 然后再来看看记事本是怎么存储这两个字的，`Windows`下记事本支持4种编码方式，如图
 
-![4-coding](http://lc-cf2bfs1v.cn-n1.lcfile.com/b6d8cbc61d4755fdd1fe.png)
+![旧版记事本的四种保存选项](https://github.com/user-attachments/assets/1b892325-1872-46ff-bd2b-3c0780e3ed2d)
 
 其中默认的是`ANSI`，我们分别用这4种方式保存“联通”两个字并用`010Editor`打开查看
 
 以`ANSI`编码保存(中文字符其实就是用`GBK`编码)
 
-![ansi-coding](http://lc-cf2bfs1v.cn-n1.lcfile.com/dd5cdbc10a9782d5be40.png)
+![联通的 GBK 字节](https://github.com/user-attachments/assets/db21dfa8-12d8-4628-9bcd-b2e6d90bfd89)
 
 以`Unicode`编码保存
 
-![unicode-coding](http://lc-cf2bfs1v.cn-n1.lcfile.com/5a2ad3213492ffa8c6e7.png)
+![联通的 UTF-16 小端字节与 BOM](https://github.com/user-attachments/assets/fc89b558-9869-4811-9c3a-5997e7d64625)
 
 以`Unicode big endian`编码保存
 
-![unicode-big-endian-coding](http://lc-cf2bfs1v.cn-n1.lcfile.com/95500c9ddeac22ec218b.png)
+![联通的 UTF-16 大端字节与 BOM](https://github.com/user-attachments/assets/7ea67d1a-d480-4ff6-a904-737b73707b93)
 
 以`utf-8`编码保存
 
-![utf8-coding](http://lc-cf2bfs1v.cn-n1.lcfile.com/1eb865a1d7e23f7a3d08.png)
+![联通的 UTF-8 字节与 BOM](https://github.com/user-attachments/assets/18704c54-a8e2-4110-972b-ffe945f0f9f3)
 
 你看，字符在计算机中的存储形式的确与它们的编码表示略有不同，这里不再赘述，看完第一部分中推荐的文章你自然就明白了。
 
@@ -84,7 +84,7 @@ print repr(teststr.encode("gbk"))
 我们继续回到这个问题，为什么再次打开以`ANSI`形式保存的“联通”两个字会出现乱码呢？这里就涉及到`Windows`记事本的处理策略了，当你打开一个文本文件时，记事本并不知道这个文件采用的是什么编码。此时可以采用两种策略，一种是询问用户以什么编码打开，当然这种方式是以降低用户体验为代价的，另一种方式就是猜了，也就是记事本所采用的方式。
 
 如果你看过了第一部分的基础知识，那么就应该清楚`utf-8`的编码规则
-![utf-8](http://lc-cf2bfs1v.cn-n1.lcfile.com/645960dbc4b2e73d2243.png)
+![UTF-8 的一至四字节结构](https://github.com/user-attachments/assets/eb9ee8a8-050a-4b9a-b335-f92ca8341458)
 
 可以看出来还是有一定规律的，我们可以写的一个正则表达式来匹配这种模式
 
@@ -94,7 +94,7 @@ print repr(teststr.encode("gbk"))
 
 相信你已经看晕了，没关系，我们用一个[正则表达式可视化工具](http://www.regexper.com/)来解析一下
 
-![regexper](http://lc-cf2bfs1v.cn-n1.lcfile.com/3aa829c6d5de6913378e.png)
+![宽松正则和严格 UTF-8 校验的差异](https://github.com/user-attachments/assets/0c6c69c7-8929-4283-910e-049b6d5b3d0b)
 
 根据这个图，再结合上面那张表，是不是一目了然呢？
 
@@ -267,7 +267,7 @@ DFB0	甙	弑	卟	叱	叽	叩	叨	叻	吒	吖	吆	呋	呒	呓	呔	呖
 (这里所说的方法适用`Python 2.X`，在`Python 3`中字符串已经不是老大难的问题了)
 
 `Python`中乱码处理的关键在于理解`str`和`unicode`的关系，它们都是`basestring`的子类，用下面一张图可以很好表示它们的关系
-![python-str-unicode](http://lc-cf2bfs1v.cn-n1.lcfile.com/4640140841197eb661a0.png)
+![Python 2 字节串与 Unicode 文本的编解码](https://github.com/user-attachments/assets/89541d3d-255e-4375-a29c-37984b003dcf)
 
 一般情况下，如果你得到的数据在没有被加密或者压缩的情况下出现了乱码，那多半是没有被正确的编码解析罢了，剩下的事无非就是编码转换的问题了。
 
@@ -367,4 +367,4 @@ print len(gbkstr)
 
 如果你觉得本文对你有帮助，欢迎打赏我一杯咖啡钱，支持我写出更多好文章~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)

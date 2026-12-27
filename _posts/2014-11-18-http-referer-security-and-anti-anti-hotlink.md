@@ -59,40 +59,29 @@ tags:
 
 反盗链的方法这里就不多说了，网上一搜一箩筐，不同平台有不同的实现方法。
 
-加入反盗链机制后，从其他非服务提供者指定的来源的HTTP请求就得不到正常结果了，比如百度的反盗链机制~
+当年我用百度音乐的两张专辑封面做过一个小实验。第一张直接放在博客里，浏览器显示的是防盗链提示。第二张用脚本插入，封面却能正常显示。
 
-![盗链提示](http://c.hiphotos.baidu.com/ting/pic/item/b151f8198618367a05c961a62d738bd4b31ce50d.jpg)
+> **配图修复**　这两个旧地址现在都能返回专辑封面。下面留存的是迁移时取回的图片，已经取消外链和动态演示。后两张图按当年的观察重绘。
 
-注意，上面的不是截图，就是盗链，你可以用审查元素进行查看。
+![原防盗链示例的链接现已返回专辑封面](https://github.com/user-attachments/assets/a08910b1-bfdc-4c48-bbc5-44bb48b0b784)
 
-当然，访问用户可以通过给浏览器安装一些插件去除Referer来正常显示，但是并非每一个用户都那么爱折腾。有没有一个简单粗暴跨平台跨浏览器的服务器端解决方案呢？也就是说访问用户什么都不用做就可以正常显示。
+![另一链接返回的专辑封面](https://github.com/user-attachments/assets/d42b6019-a659-4373-aff7-4233901fe180)
 
-当然有，看下面这张图片，你同样可以用审查元素进行查看（这里为了防止缓存我使用的是不一样的图片）
-
-<script src="/assets/js/ReferrerKiller.js"></script>
-
-<span id="noreferer">
-</span>
-
-<script>
-document.getElementById('noreferer').innerHTML = ReferrerKiller.imageHtml('http://a.hiphotos.baidu.com/ting/pic/item/3bf33a87e950352aa210e8635043fbf2b2118b6c.jpg');
-</script>
-
-同样是百度域名下面的图片，为什么一张可以正常显示，另一张就显示盗链呢？我们来抓包看看
+当时两次请求有什么区别呢？来看看当年的抓包结果。
 
 显示盗链的图片
 
-![显示盗链的图片抓包](http://lc-cf2bfs1v.cn-n1.lcfile.com/a397266c3ee473c0cb5e.png)
+![当年携带来源信息的请求示意](https://github.com/user-attachments/assets/0ce80408-f864-4470-a6c5-21328cfd2999)
 
 正常显示的图片
 
-![正常显示的图片抓包](http://lc-cf2bfs1v.cn-n1.lcfile.com/c0678b3da6a2e8732a4a.png)
+![当年未携带来源信息的请求示意](https://github.com/user-attachments/assets/52187ff7-5685-49fa-b9b1-0e54a41267a7)
 
 看到了吗？正常显示的那张图片的HTTP请求中没有Referer，所以我们得到了正常的结果
 
 那么问题来了——Referer是怎么去除的呢？
 
-这里我用到了[referrer-killer](https://github.com/jpgerek/referrer-killer)，里面还有一个Demo，具体用法可以查看本篇博客的网页源码，或者那个Demo的网页源码。其实就几行代码~
+当时我用到了 [referrer-killer](https://github.com/jpgerek/referrer-killer)。原来的写法如下，示例中的图片地址已换成归档链接。
 
 {% highlight HTML %}
 
@@ -101,7 +90,7 @@ document.getElementById('noreferer').innerHTML = ReferrerKiller.imageHtml('http:
 <span id="noreferer"></span>
 
 <script>
-document.getElementById('noreferer').innerHTML = ReferrerKiller.imageHtml('http://a.hiphotos.baidu.com/ting/pic/item/3bf33a87e950352aa210e8635043fbf2b2118b6c.jpg');
+document.getElementById('noreferer').innerHTML = ReferrerKiller.imageHtml('https://github.com/user-attachments/assets/d42b6019-a659-4373-aff7-4233901fe180');
 </script>
 
 {% endhighlight %}
@@ -120,4 +109,4 @@ document.getElementById('noreferer').innerHTML = ReferrerKiller.imageHtml('http:
 
 如果你觉得本文对你有帮助，欢迎打赏我一杯咖啡钱，支持我写出更多好文章~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)

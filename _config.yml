@@ -9,6 +9,7 @@
 title: bindog study
 brief-intro: Machine Learning & Security
 baseurl: "" # the subpath of your site, e.g. /blog
+timezone: Asia/Shanghai
 url: "https://bindog.github.io" # the base hostname & protocol for your site
 
 permalink: blog/:year/:month/:day/:title/
@@ -57,5 +58,5 @@ tag_dir: tag/
 excerpt_separator: "\n\n\n\n"
 
 # paginate
-gems: [jekyll-paginate]
+plugins: [jekyll-paginate]
 paginate: 6

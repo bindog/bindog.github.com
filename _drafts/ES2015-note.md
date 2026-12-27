@@ -13,7 +13,7 @@ tags:  ES2015
 
 
 
-![bloggbild_david_JS.jpg](https://ooo.0o0.ooo/2016/06/15/576125e78370d.jpg)
+![JavaScript 与 ECMAScript 2015](https://github.com/user-attachments/assets/543110ec-5810-4457-bc8b-5e91b23797dd)
 
 本文主要以 [ECMAScript 6 入门 -阮一峰](http://es6.ruanyifeng.com/) 作为参考资料。
 

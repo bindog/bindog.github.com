@@ -39,7 +39,7 @@ tags:
 ## 内切圆
 在平面上画一个正方形和一个内切圆，然后**随机**向正方形区域内撒$n$个点，统计落在圆内点的个数$m$，如下图所示
 
-![正方形内切圆撒点](http://lc-cf2bfs1v.cn-n1.lcfile.com/uvLJBJ3UbK8SogiJXRXMlCaMsVgwqYm9DCX1FJuV.gif)
+![在正方形内随机撒点估计圆周率](https://github.com/user-attachments/assets/dc49fd8f-b9f6-4741-bac0-4d00a68e1058)
 
 可以认为我们随机撒的点服从均匀分布，因此点的个数与平面区域的面积有如下关系
 
@@ -63,15 +63,15 @@ print sum(1 if random()**2 + random()**2 < 1 else 0 for i in range(n))*4.0/n
 
 再来看第二种利用统计模拟计算$\pi$的方法，这就是大名鼎鼎的蒲丰投针问题(Buffon's needle)
 
-![蒲丰投针](http://lc-cf2bfs1v.cn-n1.lcfile.com/Ld7JYEtTYboUPMFKW1HYBGPv8YBeU8h9JW8jEBXQ.jpg)
+![蒲丰投针的相交与未相交样本](https://github.com/user-attachments/assets/1c30901a-9d2d-40f7-9425-86989925683b)
 
 在平面上画上无数条平行线，间距为$d$， 取一根长度为$l(l < d)$的针，随机向该平面投掷$n$次
 
-![扔肥皂](http://lc-cf2bfs1v.cn-n1.lcfile.com/5DAxN6pX7VN34jjln9OhiLtdNYd8SPKfhjbRCt72.png)
+![小狗把肥皂当成了针](https://github.com/user-attachments/assets/baab970c-3d1f-4c6c-b942-abada0033d70)
 
 然后统计与平行线相交的次数$m$，如下图所示
 
-![蒲丰投针结果](http://lc-cf2bfs1v.cn-n1.lcfile.com/wmXxOa57aQqC2UKqfP2llIs6DGVHML7U3vk8yApH.gif)
+![蒲丰投针的随机模拟](https://github.com/user-attachments/assets/8593da61-9d67-4c93-a179-c33380c1d35a)
 
 那么$\pi$可以由下式算出
 
@@ -81,11 +81,11 @@ $$\pi=\frac{2l}{d}\cdot\frac{n}{m}$$
 
 首先我们把问题简化一下，只考察**两条平行线之间的半区域**（其他区域都是等价的）。容易观察出针与平行线是否相交取决于两个因素，针的位置和旋转的角度，我们用$x(0\le x \le \frac{d}{2})$表示针中心点到平行线的距离，用$\theta(0 < \theta < \pi)$表示针与平行线的夹角，如下图所示
 
-![蒲丰投针证明](http://lc-cf2bfs1v.cn-n1.lcfile.com/qvLxKdc5KdlakSzV5ALtWQcxqKCGXBCoD8Waez3Q.png)
+![针的夹角与中心到最近平行线的距离](https://github.com/user-attachments/assets/2557d8be-2a8a-4f87-b290-542601737603)
 
 显然，当$x \le \frac{l}{2}\cdot sin\theta$时，针与平行线相交。如下图所示
 
-![蒲丰投针证明2](http://lc-cf2bfs1v.cn-n1.lcfile.com/bx5QI0X8JvPNB8HVnzo62SBEDmlW47wbYQeqsP4L.png)
+![满足相交条件的角度与距离区域](https://github.com/user-attachments/assets/4f2aef6c-af18-4b16-a6f5-9f5fb43896eb)
 
 从图中可以看出，当$x$与$\theta$的取值落在区域$g$内时，上述条件即可满足，所以针与平行线相交的概率为
 
@@ -113,19 +113,9 @@ n=10**6
 print 2.0*n/direct_needle(n)
 {% endhighlight %}
 
-这里还有一个关于蒲丰投针证明的视频，讲的很生动形象（台湾腔的大叔讲话还是很有感觉的╮(￣▽￣)╭）
+> **配图修复**　这里原来嵌了一段讲蒲丰投针的视频。旧视频已无法播放，下面把证明的三个关键步骤画了出来。
 
-<script src="/assets/jwplayer/jwplayer.js"></script>
-<center><div id="Buffonneedle" align="center"></div></center>
-<script type="text/javascript">
-    jwplayer.logo="/assets/images/favicon-16.png";
-    jwplayer("Buffonneedle").setup({
-        file: "",//"http://lc-cf2bfs1v.cn-n1.lcfile.com/1f55b857c15fc47973d1.mp4",
-        image: "http://lc-cf2bfs1v.cn-n1.lcfile.com/9myrbFUJ8nFWyh2M016nMaajm9d5VOgBNnGg9k6b.png",
-        width: 640,
-        height: 480
-    });
-</script>
+![从投影长度得到相交概率](https://github.com/user-attachments/assets/0174fef3-cf49-4efd-8340-de7838371bfd)
 
 与MC方法相关的还有许多理论与算法，如马尔可夫链蒙特卡洛方法(Markov Chain Monte Carlo，简称MCMC)，吉布斯采样(Gibbs Sampling)……这些方法在物理、经济等诸多领域发挥着重要作用~当然本文的重点并不是介绍MC方法，只是想通过这个例子说明，在理论和事实之间有着某种神秘的联系（就像我们可以从大量统计数据中估算出$\pi$一样），而概率与统计就是我们认识和研究这种联系的利器。
 
@@ -223,11 +213,11 @@ $f(x)$是可逆函数，$\hat{x}$是$x$的最大似然估计，则$f(\hat{x})$�
 
 $f(x)=-m\ln\frac{x}{m}$是可逆函数，$u$为$E(u)$的最大似然估计，所以$\hat{n}=-m\log\frac{u}{m}$为$n=-m\log\frac{E(u)}{m}$的一个最大似然估计。
 
-这里我们也要注意到，m的取值不能太小，不然很有可能bitmap上所有位都被映射到了，这样u就为0了，整个算法就失去了意义。原论文作者给出了一张表
+这里我们也要注意到，m的取值不能太小，不然很有可能bitmap上所有位都被映射到了，这样u就为0了，整个算法就失去了意义。下面固定 $m=10000$，按期望空位数的公式重新算一张表。
 
-![linear counting table](http://lc-cf2bfs1v.cn-n1.lcfile.com/a31O15gKYEnkj90zGsx5JlIyILLgzNPET8ygyNwr.png)
+![位图容量不变时的期望空位数](https://github.com/user-attachments/assets/7700bd46-eee2-4d43-9d6b-b34eef909c2a)
 
-可以看出m大约为n的十分之一左右。
+当 $n$ 达到 $m$ 的十倍时，期望空位数已经不足一个。位图要留多大，得考虑能容忍的饱和概率和估计误差。
 
 ## LogLog Counting
 从前文可以看出LC算法虽然有一些提升，但毕竟只是线性的减少了空间占用，如果面对上亿级别的基数计数，这个方法依然要占用大量空间。但这小节将要介绍的LogLog Counting的空间复杂度只有$O(\log_2(\log_2(N)))$，是的你没看错，取了两次$\log$。
@@ -283,7 +273,7 @@ All judgements are, in their rationale, statistics.
 
 如果你觉得本文对你有帮助，欢迎打赏我一杯咖啡钱，支持我写出更多好文章~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)
 
 # 0x04 参考文献
 

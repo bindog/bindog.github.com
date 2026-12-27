@@ -31,7 +31,7 @@ $$l_{tri}=\max (\Vert x_a - x_p \Vert - \Vert x_a - x_n \Vert + \alpha, 0)$$
 
 其中$\alpha$为margin；上式要求Negative到Anchor的距离至少要比Positive到Anchor的距离大$\alpha$，显然$\alpha$越大不同类别之间的可区分性就越强，相应的训练难度也越大。当然也可以把$\alpha$设为0，这样条件就放的比较宽松了，但是triplet loss的优势也就很难体现出来了。
 
-![triplets.png](https://i.loli.net/2019/10/23/Yr3I9ayivw5cXou.png)
+![锚点周围不同难度的负样本](https://github.com/user-attachments/assets/c4001f2d-992a-4720-a18c-72a7e8c71c9f)
 
 在triplet loss基础上，又衍生出了其他许多改进和变体，例如一个比较有效的方法叫hard mining，在三元组选择过程中加入一些特定的策略，尽量选择一些距离Anchor较远的Positive和距离Anchor较近的Negative（也就是最不像的同类样本、最像的不同类样本）……此类方法还有许多，就不一一列举了。
 
@@ -75,7 +75,7 @@ $$L_d(T,S)=G\sum\limits_{i=1}^N(\Vert x_i-c_{y_i} \Vert - \frac{1}{3(C-1)}\sum\l
 
 那么分析到这里我们可以先暂停一下，回忆一下人脸领域当中经常使用的`ArcFace`、`CosFace`或者`SphereFace`等系列方法。那么这些方法通常会对softmax输出进行一些调整，以达到缩小类内间距，增大类间间距的目的。
 
-![human_face_loss.png](https://i.loli.net/2019/10/23/eMzO1xw9q4vK7dT.png)
+![Softmax 与三种人脸损失的决策区域](https://github.com/user-attachments/assets/75c84236-1fa8-467f-849c-e8d0afd750f8)
 
 一般分类问题当中，我们有一个共识就是最后全连接层的权重$W$，其每一列实际上表示的是正是对应类别的类中心点，尤其是在上述魔改softmax下；对所有属于类别$c$的样本$\\{x_i \mid y_i=c \\}_{ i \in \\{1,\cdots,N \\}}$
 
@@ -105,12 +105,14 @@ $$\begin{align*} L_i &= -\log (\frac{e^{W_{y_i}x_i+b_{y_i}}}{\sum_je^{W_jx_i+b_j
 
 如果觉得本文对您有帮助，欢迎打赏我一杯咖啡钱~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)
 
 ## 参考文献
 
 - [A Theoretically Sound Upper Bound on the Triplet Loss for Improving the Efficiency of Deep Distance Metric Learning](https://arxiv.org/pdf/1904.08720.pdf)
 - [Additive Margin Softmax for Face Verification](https://arxiv.org/abs/1801.05599)
-- [魔改softmax函数的决策边界](http://www.cbsr.ia.ac.cn/users/xiangyuzhu/papers/2019adaptiveface.pdf)
+- [AdaptiveFace 中的分类间隔](https://openaccess.thecvf.com/content_CVPR_2019/papers/Liu_AdaptiveFace_Adaptive_Margin_and_Sampling_for_Face_Recognition_CVPR_2019_paper.pdf)
 
-![softmax_decision_boundaries.png](https://i.loli.net/2019/10/23/wxXvJqQAE74gLMo.png)
+下图用两个正交的类别方向，示意零间隔、固定间隔和按类调整间隔时的训练边界。图中只画两方向之间的扇区。
+
+![归一化分类器的角度与间隔边界](https://github.com/user-attachments/assets/2889a17c-1409-4c27-a098-91b499d44cbc)

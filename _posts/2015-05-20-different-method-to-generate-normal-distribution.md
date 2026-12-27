@@ -113,19 +113,19 @@ protected int next(int bits) {
 
 看下面这张图也非常清楚，概率分布函数$F(x)$是**cumulative distribution function(CDF)**，概率密度函数$f(x)$是**probability density function(PDF)**
 
-![cdf-and-pdf](https://github.com/bindog/bindog.github.com/assets/8023481/119e9151-f67f-41bd-a421-7c400710022b)
+![正态分布的概率密度与累计概率](https://github.com/bindog/bindog.github.com/assets/8023481/119e9151-f67f-41bd-a421-7c400710022b)
 
 刚才说到的均匀分布概率密度函数$f(x)$如下
 
 $$f(x)=\begin{cases}\frac{1}{b - a} & \mathrm{for}\ a \le x \le b, \\[8pt]0 & \mathrm{for}\ x<a\ \mathrm{or}\ x>b\end{cases}$$
 
-![updf](https://github.com/bindog/bindog.github.com/assets/8023481/26f0369a-1ebe-495c-8fb6-e81431b1bbd3)
+![单位区间上均匀分布的密度](https://github.com/bindog/bindog.github.com/assets/8023481/26f0369a-1ebe-495c-8fb6-e81431b1bbd3)
 
 概率分布函数$F(x)$如下
 
 $$F(x)=\begin{cases} 0 & \text{for } x < a \\ \frac{x-a}{b-a} & \text{for } x \in [a,b) \\ 1 & \text{for } x \ge b \end{cases}$$
 
-![ucdf](https://github.com/bindog/bindog.github.com/assets/8023481/e7bf6b58-6414-40d8-92b9-5b9987a19e67)
+![单位区间上均匀分布的分布函数](https://github.com/bindog/bindog.github.com/assets/8023481/e7bf6b58-6414-40d8-92b9-5b9987a19e67)
 
 期望为$\tfrac{1}{2}(a+b)$，方差为$\tfrac{1}{12}(b-a)^2$
 
@@ -133,7 +133,7 @@ $$F(x)=\begin{cases} 0 & \text{for } x < a \\ \frac{x-a}{b-a} & \text{for } x \i
 
 $$f(x) = \frac{1}{\sqrt{2\pi\sigma^2} } e^{ -\frac{(x-\mu)^2}{2\sigma^2} }$$
 
-![npdf](https://github.com/bindog/bindog.github.com/assets/8023481/ea3cc974-e9ca-44f2-b78f-b20e78d75491)
+![标准正态分布的密度](https://github.com/bindog/bindog.github.com/assets/8023481/ea3cc974-e9ca-44f2-b78f-b20e78d75491)
 
 标准正态分布中，$\mu=0,\sigma=1$，$f(x) = \frac{1}{\sqrt{2\pi} } e^{ -\frac{x^2}{2} }$
 
@@ -177,11 +177,11 @@ plt.show()
 
 得到如下结果
 
-![Exponential-distribution](http://lc-cf2bfs1v.cn-n1.lcfile.com/g6NeFRxo2lc28HRkKDWKllpYKrScRzUaipK3afsl.png)
+![一万次反变换采样得到的指数分布直方图](https://github.com/user-attachments/assets/24adafea-f30d-4066-88ad-c5b20d0f8c05)
 
 对比维基百科里面标准的指数分布
 
-![epdf](http://lc-cf2bfs1v.cn-n1.lcfile.com/t2kFCElqe6QqlOTccctN4o3caR2q53Ad2UF8cNiB.png)
+![三个不同速率参数的指数分布密度](https://github.com/user-attachments/assets/c278e18f-dddf-4201-96c9-19e177f0d07a)
 
 那么为什么$F^{-1}(U)$会服从$F$给出的分布呢？其实很好证明，$P(F^{-1}(U) \le x)$，两边同时取$F$得到$P(F^{-1}(U) \le x)=P(U \le F(x))$，根据均匀分布的定义$P(U < y) = y$，所以$P(U \le F(x)) = F(x)$，即$P(F^{-1}(U) \le x)=F(x)$，刚好是随机变量服从某个分布的定义，证毕~
 
@@ -221,7 +221,7 @@ $$\int\!\!\!\int\limits_D {f(x,y)dxdy}  = \int\!\!\!\int\limits_D {f(r\cos \thet
 
 这个方法有的时候也称接收-拒绝采样，使用场景是有些函数$p(x)$太复杂在程序中没法直接采样，那么可以设定一个程序可抽样的分布$q(x)$比如正态分布等等，然后按照一定的方法拒绝某些样本，达到接近$p(x)$分布的目的：
 
-![rejection-sampling](https://github.com/bindog/bindog.github.com/assets/8023481/e94f551c-cdea-4f21-8d65-decbf8c17c40)
+![拒绝采样的目标密度和包络](https://github.com/bindog/bindog.github.com/assets/8023481/e94f551c-cdea-4f21-8d65-decbf8c17c40)
 
 具体操作如下，设定一个方便抽样的函数$q(x)$，以及一个常量$k$，使得$p(x)$总在$kq(x)$的下方。（参考上图）
 
@@ -278,7 +278,7 @@ plt.show()
 
 得到结果如下图所示
 
-![clt-normal-distribution](https://github.com/bindog/bindog.github.com/assets/8023481/1b86be71-cfa9-41c1-ae84-4c29631dff44)
+![独立随机变量之和的直方图](https://github.com/bindog/bindog.github.com/assets/8023481/1b86be71-cfa9-41c1-ae84-4c29631dff44)
 
 可以看到，`n=1`时其实就是均匀分布，`n=2`时有正态分布的样子了，但不够平滑，随着`n`逐渐增大，直方图轮廓越来越接近正态分布了~因此利用中心极限定理暴力生成服从正态分布的随机数是可行的
 
@@ -290,7 +290,7 @@ plt.show()
 
 正态分布的概率分布函数(CDF)如下图所示，
 
-![ncdf](https://github.com/bindog/bindog.github.com/assets/8023481/e8c03bc2-62a1-47b0-8c13-377ee9f8df62)
+![不同均值与方差的正态分布函数](https://github.com/bindog/bindog.github.com/assets/8023481/e8c03bc2-62a1-47b0-8c13-377ee9f8df62)
 
 在`y`轴上产生服从(0,1)均匀分布的随机数，水平向右投影到曲线上，然后垂直向下投影到`x`轴，这样在`x`轴上就得到了正态分布。
 
@@ -318,7 +318,7 @@ plt.show()
 
 结果如下图所示，
 
-![inverse-transform](https://github.com/bindog/bindog.github.com/assets/8023481/1453210d-015c-4ef0-8049-6e6944bfe058)
+![反变换采样的直方图](https://github.com/bindog/bindog.github.com/assets/8023481/1453210d-015c-4ef0-8049-6e6944bfe058)
 
 以上两个方法虽然方便也容易理解，但是效率实在太低，并不实用，那么在实际中到底是如何生成正态分布的呢？
 
@@ -398,7 +398,7 @@ plt.show()
 
 得到的结果如下图所示，
 
-![box-muller-normal](https://github.com/bindog/bindog.github.com/assets/8023481/e449bcce-f0f7-4d29-8cba-15c29b35435f)
+![Box–Muller 方法生成的正态样本](https://github.com/bindog/bindog.github.com/assets/8023481/e449bcce-f0f7-4d29-8cba-15c29b35435f)
 
 这里抽样次数达到1千万次，1秒左右就完成了，速度比暴力生成正态分布要快的多~
 
@@ -410,7 +410,7 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 当然有，这就是`Ziggurat`算法，不仅可以用于快速生成正态分布，还可以生成指数分布等等。其基本思想就是利用**拒绝采样**，其高效的秘密在于构造了一个非常精妙的$q(x)$，看下面这张图
 
-![Ziggurat-Algorithm](https://github.com/bindog/bindog.github.com/assets/8023481/1499add7-9a52-4d89-b088-74bf7d97d5b4)
+![Ziggurat 方法将密度曲线分层](https://github.com/bindog/bindog.github.com/assets/8023481/1499add7-9a52-4d89-b088-74bf7d97d5b4)
 
 如果为了方便，我们当然可以直接使用一个均匀分布，也就是一个矩形，但是这样的话，矩形与正态分布曲线间的距离很大，容易造成**拒绝率很高，无用计算增加**，高效也就无从谈起了
 
@@ -431,7 +431,7 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 最后对比一下`Ziggurat`算法与`Box-muller`算法的效率
 
-![speed-up](https://github.com/bindog/bindog.github.com/assets/8023481/277ec751-0744-454a-9712-a2baeec355d8)
+![两种采样算法在当年硬件上的性能比较](https://github.com/bindog/bindog.github.com/assets/8023481/277ec751-0744-454a-9712-a2baeec355d8)
 
 # 0x06 总结
 
@@ -441,7 +441,7 @@ ps:由于`Box–Muller`算法一次性生成了两个独立且服从正态分布
 
 如果你觉得本文对你有帮助，欢迎打赏我一杯咖啡钱，支持我写出更多好文章~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)
 
 # 0x07 参考资料
 

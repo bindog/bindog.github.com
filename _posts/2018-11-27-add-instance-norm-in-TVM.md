@@ -298,11 +298,11 @@ def schedule_instance_norm(outs):
 
 se_resnet_101的ONNX模型中SE结构
 
-![](http://lc-cf2bfs1v.cn-n1.lcfile.com/e627d78f1836e8bea23e.png)
+![带偏置的全连接层导出为 Gemm](https://github.com/user-attachments/assets/345af2ca-6f81-4304-a2c8-d4e81c075c37)
 
 se_resnet_101_ibn_a的ONNX模型中SE结构
 
-![](http://lc-cf2bfs1v.cn-n1.lcfile.com/8175bb741fb62401397e.png)
+![无偏置全连接层导出为 Transpose 和 MatMul](https://github.com/user-attachments/assets/6f43ff6f-fe0a-4653-a70f-654e375df6ce)
 
 所以，解决的思路有两种
 
@@ -331,4 +331,4 @@ def matmul(g, self, other):
 
 如果觉得本文对您有帮助，欢迎打赏我一杯咖啡钱~
 
-![](/assets/images/qrcode.png)
+![支持作者的打赏二维码](/assets/images/qrcode.png)
