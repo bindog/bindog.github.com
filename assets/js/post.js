@@ -175,7 +175,6 @@ if (toc) {
     const end = article.getBoundingClientRect().bottom + scrollY - innerHeight;
     const progress = end > 0 ? Math.max(0, Math.min(1, scrollY / end)) : 1;
     trail.style.setProperty("--read", progress);
-    trail.style.setProperty("--stride", Math.floor(scrollY / 72) % 2 ? "100%" : "0%");
     if (narrow.matches || !toc.open) return;
     const active = chapters.find((c) => c.heading?.getBoundingClientRect().top <= 48)?.link;
     if (active === current) return;

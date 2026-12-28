@@ -1,0 +1,14 @@
+{%- assign drink = 'coffee' -%}
+{%- if include.message contains '奶茶' -%}{%- assign drink = 'tea' -%}{%- endif -%}
+<div class="support">
+  <div class="invitation">
+    <svg class="pixel-art" width="96" height="72" viewBox="0 0 32 24" aria-hidden="true">
+      <use href="{{ '/assets/images/drinks.svg' | relative_url }}#{{ drink }}"></use>
+    </svg>
+    <p><span>{{ include.message | strip_html | strip | replace: '，', '，</span><span>' }}</span></p>
+  </div>
+  <a class="pay" href="{{ '/assets/images/qrcode.png' | relative_url }}" title="查看收款码原图">
+    <span class="scan"><img src="{{ '/assets/images/qrcode.png' | relative_url }}" width="320" height="343" loading="lazy" alt="支持作者的打赏二维码"></span>
+    打开支付宝扫一扫
+  </a>
+</div>

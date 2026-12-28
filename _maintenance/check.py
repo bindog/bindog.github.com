@@ -69,6 +69,10 @@ for path in sorted(site.rglob("*.html")):
     html = path.read_text()
     assert "clientSecret" not in html and "cdn.mathjax.org" not in html, page.path
     assert ('class="zoom"' in html) == ('/assets/vendor/photoswipe/photoswipe.css' in html), page.path
+    if '<img src="/assets/images/qrcode.png"' in html:
+        assert html.count('class="support"') == 1 and 'class="pay" href="/assets/images/qrcode.png"' in html, page.path
+        drink = "tea" if "一杯奶茶钱" in html else "coffee"
+        assert f'/assets/images/drinks.svg#{drink}' in html, page.path
     if "<article" in html and "<pre" in html:
         assert '<template id="listing">' in html, page.path
         assert '<template id="code-line">' in html, page.path
@@ -81,7 +85,7 @@ assert len(posts) == len(list((repo / "_posts").glob("*.md"))), len(posts)
 assert seen == {uid for uid, row in attachments.items() if row["file"]}, seen.symmetric_difference(attachments)
 for path in (site / "assets/images").glob("*.svg"):
     root = ET.parse(path).getroot()
-    if path.name in ("ui.svg", "topics.svg"):
+    if path.name in ("ui.svg", "topics.svg", "drinks.svg"):
         assert root.get("shape-rendering") == "crispEdges", path
         for vector in root.iter("{http://www.w3.org/2000/svg}path"):
             # Pixel silhouettes use integer coordinates and axis-aligned segments.

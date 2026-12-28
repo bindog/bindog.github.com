@@ -1,5 +1,15 @@
 {%- comment -%}Serve the local mirror, keep the Issue URL as fallback and let the link work without scripts.{%- endcomment -%}
-{%- assign fragments = parts.last | split: '<img src="https://github.com/' -%}
+{%- assign prose = parts.last -%}
+{%- assign qr = '<p><img src="/assets/images/qrcode.png" alt="支持作者的打赏二维码" /></p>' -%}
+{%- if prose contains qr -%}
+  {%- assign message = prose | split: qr | first | split: '<p>' | last | prepend: '<p>' -%}
+  {%- if message contains '打赏' -%}
+    {%- assign original = message | append: qr -%}
+    {%- capture receipt -%}{% include support.html message=message %}{%- endcapture -%}
+    {%- assign prose = prose | replace: original, receipt -%}
+  {%- endif -%}
+{%- endif -%}
+{%- assign fragments = prose | split: '<img src="https://github.com/' -%}
 {{ fragments.first }}
 {%- for fragment in fragments offset:1 -%}
   {%- assign uuid = fragment | split: '"' | first | split: '/' | last -%}

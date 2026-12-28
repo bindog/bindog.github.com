@@ -398,7 +398,7 @@ used_memory_lua:31744
 
 ![支持作者的打赏二维码](/assets/images/qrcode.png)
 
-##扩展阅读
+## 扩展阅读
 
 * [Unix Pipes 管道原稿](http://coolshell.cn/articles/1351.html)
 * [浅谈管道模型(Pipeline)](http://blog.csdn.net/yanghua_kobe/article/details/7561016)

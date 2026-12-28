@@ -73,6 +73,13 @@
     check(width > 0 && width <= img.closest("article").clientWidth + 1 &&
       Math.abs(height - width * img.getAttribute("height") / img.getAttribute("width")) < 1, "image fit " + img.alt);
   }
+  for (const img of select("article .scan img")) {
+    const square = img.parentElement.getBoundingClientRect();
+    const box = img.closest(".support").getBoundingClientRect();
+    check(img.closest("a")?.href === img.src && square.width >= 120 &&
+      Math.abs(square.width - square.height) < 1 && box.left >= 0 && box.right <= innerWidth, "payment code");
+  }
+  check(!select("article > p").some(p => /^#{2,6}[^#]/.test(p.textContent)), "unparsed heading");
   for (const svg of select("svg.pixel-art, svg.icon")) {
     check(svg.getBBox().width > 0, "icon " + svg.querySelector("use")?.getAttribute("href"));
   }

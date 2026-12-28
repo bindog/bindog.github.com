@@ -29,7 +29,7 @@
   {% if content contains 'class="zoom"' %}
     <link rel="stylesheet" href="{{ '/assets/vendor/photoswipe/photoswipe.css' | relative_url }}">
   {% endif %}
-  <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}?v=maple-split">
+  <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}?v=cafe">
   {% if page.math %}
     <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | relative_url }}">
     <script defer src="{{ '/assets/vendor/katex/katex.min.js' | relative_url }}"></script>
@@ -40,5 +40,5 @@
     <script defer src="{{ '/assets/vendor/d3/d3.min.js' | relative_url }}"></script>
     <script type="module" src="{{ '/assets/js/algorithms.js' | relative_url }}?v=maple"></script>
   {% endif %}
-  {% if page.layout == 'post' %}<script defer src="{{ '/assets/js/post.js' | relative_url }}?v=maple"></script>{% endif %}
+  {% if page.layout == 'post' %}<script defer src="{{ '/assets/js/post.js' | relative_url }}?v=cafe"></script>{% endif %}
 </head>
