@@ -10,6 +10,7 @@ categories:
 - 工程
 tags:
 - 形式化
+- 算法
 ---
 
 * content

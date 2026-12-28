@@ -14,7 +14,9 @@ layout: default
       <a href="{{ '/about/' | relative_url }}">{{ page.author }}</a>
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y-%m-%d' }}</time>
       {% for category in page.categories %}<a href="{{ '/category/' | relative_url }}#{{ category | uri_escape }}">{{ category }}</a>{% endfor %}
-      {% for tag in page.tags %}<a href="{{ '/tag/' | relative_url }}#{{ tag | replace: ' ', '-' | uri_escape }}">#{{ tag }}</a>{% endfor %}
+      <span class="post-tags">
+        {% for tag in page.tags %}<a href="{{ '/tag/' | relative_url }}#{{ tag | replace: ' ', '-' | uri_escape }}">#{{ tag }}</a>{% endfor %}
+      </span>
     </div>
   </header>
   {% if parts.size > 1 %}
@@ -68,21 +70,21 @@ layout: default
       {% if page.previous %}<a rel="prev" href="{{ page.previous.url | relative_url }}"><span>{% include icon.html name='arrow' %}上一篇</span>{{ page.previous.title | escape }}</a>{% endif %}
       {% if page.next %}<a rel="next" href="{{ page.next.url | relative_url }}"><span>下一篇{% include icon.html name='arrow' %}</span>{{ page.next.title | escape }}</a>{% endif %}
     </nav>
-    {% assign found = 0 %}
-    {% capture related %}
-      {% for post in site.related_posts %}
-        {% for tag in page.tags %}
-          {% if post.tags contains tag and page.url != post.url %}
-            <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
-            {% assign found = found | plus: 1 %}
-            {% break %}
-          {% endif %}
-        {% endfor %}
-        {% if found == 3 %}{% break %}{% endif %}
-      {% endfor %}
-    {% endcapture %}
+    {% comment %}Tags run from broad to specific. Look through the full archive, including early series.{% endcomment %}
+    {% assign related = '' | split: '' %}
+    {% for tag in page.tags %}
+      {% assign related = site.tags[tag] | concat: related %}
+    {% endfor %}
+    {% assign related = related | uniq: 'url' | where_exp: 'item', 'item.url != page.url' %}
     <section id="similar_posts">
-      {% if found > 0 %}<h2>{% include icon.html name='news' %}相关文章</h2><ul>{{ related }}</ul>{% endif %}
+      {% if related.size > 0 %}
+        <h2>{% include icon.html name='news' %}相关文章</h2>
+        <ul>
+          {% for post in related limit:3 %}
+            <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
     </section>
     {% include comments.html %}
   </div>

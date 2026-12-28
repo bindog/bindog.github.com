@@ -46,7 +46,9 @@ function numberLines(pre) {
           const pad = document.createElement("span");
           pad.className = "indent";
           pad.textContent = indent;
-          pad.style.setProperty("--columns", indent.replaceAll("\t", "    ").length);
+          let columns = 0;
+          for (const ch of indent) columns += ch === "\t" ? 4 - columns % 4 : 1;
+          row.lastElementChild.style.setProperty("--columns", columns);
           row.lastElementChild.append(pad);
           text = text.slice(indent.length);
           if (!text) continue;

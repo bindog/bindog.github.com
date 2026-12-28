@@ -6,9 +6,11 @@ title: "在TVM中实现Instance Normalization层"
 description: "沿着 ONNX、NNVM 和 TOPI 追踪一个归一化算子，记录移植模型时遇到的问题。"
 illustration: chip
 categories:
-- 学术
+- 工程
 tags:
 - 深度学习
+- ONNX
+- TVM
 ---
 
 * content

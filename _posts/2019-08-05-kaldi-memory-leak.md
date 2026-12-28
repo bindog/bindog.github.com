@@ -10,6 +10,7 @@ categories:
 tags:
 - Kaldi
 - 内存泄漏
+- 调试
 ---
 
 * content

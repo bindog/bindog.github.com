@@ -56,7 +56,7 @@ function animate(id, steps, posterFrames = 0) {
     const label = done ? "重播" : paused ? (frames ? "继续" : "播放") : "暂停";
     text.data = label;
     const action = done ? "replay" : paused ? "play" : "pause";
-    icon.attr("href", new URL("../images/ui.svg#" + action, import.meta.url));
+    icon.attr("href", new URL("../images/ui.svg?v=press#" + action, import.meta.url));
     button.setAttribute("aria-label", label + " · " + title);
     clearTimeout(timer);
     if (playing) tick();
@@ -576,7 +576,7 @@ for (const method of methods) {
       worker.postMessage({ method, width, height });
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = ink;
-      ctx.font = '28px "LXGW WenKai Screen", "WenKai Articles", sans-serif';
+      ctx.font = "28px " + getComputedStyle(ctx.canvas).fontFamily;
       ctx.textAlign = "center";
       ctx.fillText("正在生成迷宫…", width / 2, height / 2);
       while (!depth && !failed) yield 60;

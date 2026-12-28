@@ -9,6 +9,7 @@ math: true
 categories:
 - 理论
 tags:
+- 算法
 - 概率与统计
 ---
 

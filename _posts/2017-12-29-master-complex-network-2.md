@@ -7,8 +7,9 @@ description: "图有几十万个节点时，如何存储连通分量，又怎样
 illustration: chip
 math: true
 categories:
-- 学术
+- 工程
 tags:
+- 优化
 - 复杂网络
 ---
 

@@ -1,5 +1,8 @@
+{% if page.categories contains '理论' or page.categories contains '学术' %}
+  {% assign academic = true %}
+{% endif -%}
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN"{% if academic %} class="academic"{% endif %}>
 {% include head.html %}
 <body id="top">
   <a href="#main" class="skip">跳到正文</a>

@@ -6,9 +6,10 @@ title: "安全领域中机器学习的对抗和博弈"
 description: "从恶意域名识别到图像分类，聊聊模型在对抗环境下的可靠性。"
 illustration: shield
 categories:
-- 理论
+- 学术
 tags:
 - 安全
+- 机器学习
 ---
 
 * content

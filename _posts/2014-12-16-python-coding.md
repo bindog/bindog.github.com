@@ -8,7 +8,7 @@ illustration: keys
 categories:
 - 工程
 tags:
-- python
+- Python
 - 编码
 ---
 
@@ -357,6 +357,7 @@ Python 3 的 `len(str)` 数的是 Unicode 码点，`len(bytes)` 数的是字节�
 ## 0x05 体会
 
 > 冯·诺伊曼结构（英语：von Neumann architecture），也称冯·诺伊曼模型（Von Neumann model）或普林斯顿结构（Princeton architecture），是一种将程序指令存储器和数据存储器合并在一起的电脑设计概念结构。
+{: .definition}
 
 这是维基百科中对冯·诺伊曼结构的定义，做逆向的人应该深有体会，经过加壳或者改过入口点的二进制文件扔到OD中之后，哪些是数据哪些是指令真是傻傻分不清楚。
 

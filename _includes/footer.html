@@ -1,6 +1,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <span>© {{ site.posts.last.date | date: '%Y' }}–{{ site.time | date: '%Y' }} <a href="{{ '/about/' | relative_url }}">{{ site.author }}</a><span class="motto">追求技术，永无止境</span></span>
+    {% if academic %}<span class="type-credit">字体 <a href="{{ '/assets/fonts/HarmonyOS-LICENSE.txt' | relative_url }}">HarmonyOS Sans</a></span>{% endif %}
     <a class="to-top" href="#top">回到顶部{% include icon.html name='rocket' %}</a>
   </div>
 </footer>

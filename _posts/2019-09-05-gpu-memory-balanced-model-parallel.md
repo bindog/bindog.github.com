@@ -12,6 +12,7 @@ categories:
 tags:
 - 深度学习
 - 模型并行
+- 显存优化
 ---
 
 * content

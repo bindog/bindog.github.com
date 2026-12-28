@@ -10,6 +10,7 @@ categories:
 - 理论
 tags:
 - 算法
+- 可视化
 ---
 
 * content

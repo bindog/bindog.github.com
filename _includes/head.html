@@ -21,8 +21,12 @@
   <link rel="icon" sizes="16x16 32x32 48x48 64x64" href="{{ '/favicon.ico' | relative_url }}?v=corgi">
   <link rel="icon" sizes="16x16" type="image/png" href="{{ '/assets/images/favicon-16.png' | relative_url }}?v=corgi">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}?v=corgi">
-  <link rel="preload" href="{{ '/assets/fonts/inter.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}?v=wrap">
+  {% if academic %}
+    <link rel="preload" href="{{ '/assets/fonts/stix-two-text.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  {% else %}
+    <link rel="preload" href="{{ '/assets/fonts/ibm-sans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  {% endif %}
+  <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}?v=press">
   {% if page.math %}
     <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | relative_url }}">
     <script defer src="{{ '/assets/vendor/katex/katex.min.js' | relative_url }}"></script>
@@ -31,7 +35,7 @@
   {% if page.algorithms %}
     <link rel="stylesheet" href="{{ '/css/algorithms.css' | relative_url }}">
     <script defer src="{{ '/assets/vendor/d3/d3.min.js' | relative_url }}"></script>
-    <script type="module" src="{{ '/assets/js/algorithms.js' | relative_url }}"></script>
+    <script type="module" src="{{ '/assets/js/algorithms.js' | relative_url }}?v=press"></script>
   {% endif %}
-  {% if page.layout == 'post' %}<script defer src="{{ '/assets/js/post.js' | relative_url }}?v=wrap"></script>{% endif %}
+  {% if page.layout == 'post' %}<script defer src="{{ '/assets/js/post.js' | relative_url }}?v=press"></script>{% endif %}
 </head>

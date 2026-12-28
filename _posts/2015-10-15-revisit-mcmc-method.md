@@ -7,9 +7,11 @@ description: "从一个植物学家在九座岛屿之间的旅行，理解马尔
 illustration: chart
 math: true
 categories:
-- 学术
+- 理论
 tags:
 - 数学
+- 概率与统计
+- 采样
 ---
 
 * content

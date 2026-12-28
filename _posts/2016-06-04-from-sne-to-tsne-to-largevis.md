@@ -11,6 +11,7 @@ categories:
 tags:
 - 机器学习
 - 可视化
+- t-SNE
 ---
 
 * content

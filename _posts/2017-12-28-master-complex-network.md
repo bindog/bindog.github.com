@@ -9,6 +9,7 @@ math: true
 categories:
 - 学术
 tags:
+- 算法
 - 复杂网络
 ---
 

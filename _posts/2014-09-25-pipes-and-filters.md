@@ -6,7 +6,7 @@ title: "管道与Unix哲学"
 description: "把几个只做一件事的小程序接起来，看看数据怎么流动，错误又去了哪里。"
 illustration: terminal
 categories:
-- 理论
+- 工程
 tags:
 - Unix
 - 架构

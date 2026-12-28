@@ -4,6 +4,24 @@
   const select = (s) => [...document.querySelectorAll(s)];
   const errors = [];
   const check = (ok, message) => { if (!ok) errors.push(message); };
+  const category = document.querySelector(".byline a[href*='/category/']");
+  const academic = ["理论", "学术"].includes(category?.textContent);
+  check(academic === document.documentElement.classList.contains("academic"), "category theme");
+  const family = (s) => getComputedStyle(document.querySelector(s)).fontFamily;
+  if (category) {
+    check(family("article.prose").includes(academic ? "STIX Two Text" : "IBM Plex Sans"), "body type");
+    check(family("h1").includes(academic ? "HarmonyOS Sans SC" : "Bindog Sans SC"), "heading type");
+    if (document.querySelector("article code")) {
+      check(family("article code").includes(academic ? "JetBrains Mono" : "Sarasa Mono SC"), "code type");
+    }
+  }
+  if (document.querySelector(".directory")) {
+    const icon = (s) => document.querySelector(s + " use")?.getAttribute("href");
+    const active = icon(".site-header [aria-current=page]");
+    check(active && active === icon(".directory .page-heading"), "directory icon");
+  }
+  const related = select("#similar_posts a").map(a => a.pathname);
+  check(!related.includes(location.pathname) && new Set(related).size === related.length, "related links");
   const listings = select(".prose details.listing");
   check(select("article pre").length === listings.length, "missing code header");
   let lines = 0;

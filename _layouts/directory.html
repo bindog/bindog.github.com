@@ -8,7 +8,8 @@ layout: default
 {% endcase %}
 <div class="wrap subpage directory">
   <header class="page-heading">
-    {% include art.html name=page.illustration %}
+    {% assign icon = page.url | remove: '/' %}
+    {% include icon.html name=icon %}
     <h1>文章{{ page.title }}</h1>
     <span>{{ site.posts.size }} 篇</span>
   </header>
@@ -26,7 +27,11 @@ layout: default
       {% endif %}
       {% capture links %}{{ links }}<a href="#{{ anchor | uri_escape }}">{{ label }} <small>{{ entries.size }}</small></a>{% endcapture %}
       <section id="{{ anchor }}">
-        <h2>{% if label == 'triplet loss' %}<span id="triplet"></span><span id="loss"></span><a name="triplet loss"></a>{% endif %}{{ label | escape }}</h2>
+        <h2>
+          {% if label == 'triplet loss' %}<span id="triplet"></span><span id="loss"></span><a name="triplet loss"></a>{% endif %}
+          {% if label == 'Python' %}<span id="python"></span>{% endif %}
+          {{ label | escape }}
+        </h2>
         <ul>
           {% for post in entries %}
             <li><a href="{{ post.url | relative_url }}">

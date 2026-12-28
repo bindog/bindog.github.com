@@ -1,31 +1,107 @@
 @font-face {
-  font-family: Inter;
+  font-family: "IBM Plex Sans";
+  src: url("../assets/fonts/ibm-sans.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../assets/fonts/ibm-sans-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bindog Sans SC";
+  src: local("IBM Plex Sans SC Text"), local("IBMPlexSansSC-Text"), url("../assets/fonts/bindog-sc-text.woff2") format("woff2");
+  font-weight: 450;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bindog Sans SC";
+  src: local("IBM Plex Sans SC SemiBold"), local("IBMPlexSansSC-SemiBold"), url("../assets/fonts/bindog-sc-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bindog Sans SC Extended";
+  src: url("../assets/fonts/bindog-sc-text-extended.woff2") format("woff2");
+  font-weight: 450;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bindog Sans SC Extended";
+  src: url("../assets/fonts/bindog-sc-semibold-extended.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  src: url("../assets/fonts/ibm-serif.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  src: url("../assets/fonts/ibm-serif-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("../assets/fonts/stix-two-text.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("../assets/fonts/stix-two-text-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("../assets/fonts/noto-serif-sc.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
   src: url("../assets/fonts/inter.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Inter;
+  font-family: "Inter";
   src: url("../assets/fonts/inter-italic.woff2") format("woff2");
   font-style: italic;
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: "Noto Sans SC";
-  src: url("../assets/fonts/noto-sans-sc.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "HarmonyOS Sans SC";
+  src: local("HarmonyOS Sans SC Medium"), local("HarmonyOS_Sans_SC_Medium"), local("HarmonyOS Sans SC"), url("../assets/fonts/HarmonyOS_Sans_SC_Medium.ttf") format("truetype");
+  font-weight: 500;
   font-display: swap;
 }
 @font-face {
-  font-family: "Noto Sans SC Text";
-  src: url("../assets/fonts/noto-sans-sc-text.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Sarasa Mono SC";
+  src: url("../assets/fonts/sarasa-mono-sc.woff2") format("woff2");
+  size-adjust: 108%;
   font-display: swap;
 }
 @font-face {
   font-family: "JetBrains Mono";
   src: url("../assets/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sarasa SC Wide";
+  src: url("../assets/fonts/sarasa-mono-sc.woff2") format("woff2");
+  /* JetBrains Mono advances by 0.6em, Sarasa by 0.5em. */
+  size-adjust: 120%;
   font-display: swap;
 }
 
@@ -38,23 +114,33 @@
   --line: #d8e5ee;
   --sky: #e7f7ff;
   --soft: #f2f8fc;
-  --chinese: "PingFang SC", "Noto Sans SC", "Noto Sans SC Text", "Microsoft YaHei";
-  --reader: Inter, var(--chinese), system-ui, sans-serif;
-  --mono: "JetBrains Mono", var(--chinese), monospace;
+  --sans: "IBM Plex Sans", "Bindog Sans SC";
+  --ui: var(--sans), "Bindog Sans SC Extended", system-ui, sans-serif;
+  --reader: var(--ui);
+  --formal: "IBM Plex Serif", "Noto Serif SC", serif;
+  --mono: "Sarasa Mono SC", monospace;
+  --weight: 450;
   color: var(--text);
   background-color: #fcfeff;
-  font: 400 100%/1.65 var(--reader);
+  font: 400 100%/1.65 var(--ui);
   scrollbar-color: #8fb4c3 var(--soft);
   -webkit-text-size-adjust: 100%;
 }
 /* Firefox can otherwise fetch the article subset while the smaller font loads. */
-:root:not(:has(.reading)) { --chinese: "PingFang SC", "Noto Sans SC", "Microsoft YaHei"; }
+:root:not(:has(.reading)) { --ui: var(--sans), system-ui, sans-serif; }
+:root.academic {
+  --ui: Inter, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --reader: "STIX Two Text", "Noto Serif SC", serif;
+  --formal: var(--reader);
+  --mono: "JetBrains Mono", "Sarasa SC Wide", monospace;
+  --weight: 400;
+}
 * { box-sizing: border-box; }
 body, h1, h2, h3, h4, h5, p, figure, pre, blockquote { margin: 0; }
 body { min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
 main [id] { scroll-margin-top: 1.6rem; }
-h1, h2, h3, h4, h5 { font-weight: 600; color: var(--ink); line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
+h1, h2, h3, h4, h5 { font-family: var(--ui); font-weight: 600; color: var(--ink); line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
 h1 { font-size: 2.3rem; }
 .phrase { white-space: nowrap; }
 h2 { font-size: 1.55rem; }
@@ -88,6 +174,7 @@ time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: now
 .avatar { clip-path: circle(41.5%) fill-box; }
 .brand img { margin: -4px; }
 .bar nav { gap: 1.55rem; }
+.bar nav .icon { width: 32px; height: 32px; }
 .bar nav a { gap: .36rem; position: relative; white-space: nowrap; font-size: 1.08rem; }
 .bar [aria-current] { color: var(--accent); font-weight: 550; }
 .bar [aria-current]::after {
@@ -106,6 +193,7 @@ time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: now
 .site-footer .wrap { gap: 1rem; justify-content: space-between; min-height: 6rem; color: var(--muted); }
 .site-footer a { color: var(--accent); }
 .site-footer span a { text-decoration: underline; }
+.type-credit { font-size: .9rem; }
 .motto::before { content: " · "; }
 .to-top { flex: none; gap: .5rem; min-height: 44px; }
 
@@ -165,7 +253,7 @@ time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: now
 /* Archives, labels and pages */
 .subpage { max-width: 50rem; }
 .page-heading { display: flex; align-items: center; gap: 1rem; margin: .7rem 0 2rem; }
-.page-heading .pixel-art { width: 64px; height: 64px; }
+.page-heading :is(.pixel-art,.icon) { width: 64px; height: 64px; }
 .page-heading span { color: var(--muted); align-self: end; padding-bottom: .45rem; }
 .directory nav { display: flex; gap: .55rem; flex-wrap: wrap; }
 .directory nav a { background: #e6f5fa; color: #105a70; padding: .27rem .65rem; }
@@ -173,7 +261,7 @@ time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: now
 .directory small { margin-left: .15rem; }
 .directory section { margin-block-start: 2.3rem; }
 .directory h2 { font-size: 1.55rem; color: var(--accent); }
-.directory section:target h2 { background: #fff2b5; width: fit-content; }
+.directory section:target h2, .directory h2:has(:target) { background: #fff2b5; width: fit-content; }
 .directory ul { margin: .65rem 0 0; list-style: none; padding: 0; }
 .directory li { border-bottom: 1px solid var(--line); }
 .directory li a { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: 1rem; padding: .76rem 0; font-size: 1.16rem; overflow-wrap: anywhere; }
@@ -201,7 +289,9 @@ time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: now
 .post-heading { grid-column: 1; border-bottom: 1px solid var(--line); padding-bottom: 1.55rem; margin-bottom: 2rem; }
 .post-heading .pixel-art { width: 64px; height: 64px; margin-bottom: .9rem; }
 .post-heading h1 { line-height: 1.45; }
-.byline { display: flex; flex-wrap: wrap; column-gap: 1.15rem; margin-top: 1rem; color: var(--muted); }
+.byline, .post-tags { display: flex; flex-wrap: wrap; column-gap: 1.15rem; }
+.byline { margin-top: 1rem; color: var(--muted); }
+.post-tags { column-gap: .8rem; }
 .byline a { color: var(--accent); }
 .byline a:hover { text-decoration: underline; }
 .toc { grid-column: 2; grid-row: 1 / span 3; align-self: start; position: sticky; top: 1.8rem; margin-top: .8rem; }
@@ -225,6 +315,13 @@ summary::-webkit-details-marker { display: none; }
 .toc a:hover, .toc a[aria-current] { color: var(--accent); background: #e3f6f4; }
 .toc a[aria-current] { box-shadow: inset 3px 0 #0db79d; }
 .prose, .afterword { grid-column: 1; min-width: 0; font-size: 1.125rem; line-height: 1.9; overflow-wrap: anywhere; }
+.prose { font-family: var(--reader); font-weight: var(--weight); }
+.prose p { text-wrap: pretty; }
+.prose :is(.definition,.theorem,.lemma,.proof,.paper) { font-family: var(--formal); font-weight: 400; }
+.prose :is(table,figcaption,caption,.footnotes,.callout,[role=note],.listing summary,.code-tools,.demo) {
+  font-family: var(--ui);
+  font-weight: 400;
+}
 .prose, h1, h2, h3, .entry, .directory, .byline { text-autospace: normal; }
 .prose :is(pre,code,.katex) { text-autospace: no-autospace; }
 .prose > * + *, .prose blockquote > * + * { margin-top: 1.15em; }
@@ -359,6 +456,7 @@ code, kbd, samp, pre { font-family: var(--mono); font-variant-ligatures: none; }
 .source { border-top: 1px solid var(--line); container-type: inline-size; }
 .source pre {
   --pad: .85rem;
+  --inset: 1.1rem;
   --number: calc(var(--digits) + 2 * var(--pad) + 1px);
   padding-inline: 0;
   background: linear-gradient(to right, #edf5fd var(--number), #f6faff var(--number));
@@ -367,7 +465,12 @@ code, kbd, samp, pre { font-family: var(--mono); font-variant-ligatures: none; }
 .source pre.unwrapped { white-space: pre; }
 .unwrapped code { width: max-content; min-width: 100%; }
 .code-line { display: grid; grid-template-columns: var(--number) minmax(0, 1fr); }
-.line-text { padding-inline: 1.1rem; }
+.line-text { padding-inline: var(--inset); }
+pre:not(.unwrapped) .line-text {
+  --continuation: min(28cqi, var(--columns, 0) * 1ch);
+  padding-left: calc(var(--inset) + var(--continuation));
+  text-indent: calc(-1 * var(--continuation));
+}
 pre:not(.unwrapped) .indent { white-space: pre; font-size: min(1em, 75cqi / var(--columns)); }
 .gutter {
   display: flex;
@@ -398,6 +501,7 @@ pre:not(.unwrapped) .indent { white-space: pre; font-size: min(1em, 75cqi / var(
 @media (max-width: 68rem) {
   .bar { gap: 1.35rem; }
   .bar nav { gap: 1rem; }
+  .bar nav .icon { width: 24px; height: 24px; }
   .identity h1 { font-size: 2.7rem; }
   .reading { column-gap: 2.65rem; grid-template-columns: minmax(0,1fr) 13rem; }
 }
@@ -434,7 +538,8 @@ pre:not(.unwrapped) .indent { white-space: pre; font-size: min(1em, 75cqi / var(
 }
 @media (max-width: 40rem) {
   .wrap { width: calc(100% - 2.5rem); }
-  .bar nav a { flex-direction: column; justify-content: center; font-size: .94rem; line-height: 1.25; gap: .27rem; min-width: 2.55rem; min-height: 3.4rem; }
+  .bar nav .icon { width: 32px; height: 32px; }
+  .bar nav a { flex-direction: column; justify-content: center; font-size: .94rem; line-height: 1.25; gap: .27rem; min-width: 2.55rem; min-height: 4.1rem; }
   .bar [aria-current]::after { height: 3px; }
   .cover .wrap { flex-direction: column; }
   .identity { padding: 1.7rem 0 0; text-align: center; }
@@ -458,13 +563,12 @@ pre:not(.unwrapped) .indent { white-space: pre; font-size: min(1em, 75cqi / var(
   .pagination a { padding-inline: .26rem; min-width: 1.9rem; font-size: 1rem; }
   h1 { font-size: 1.75rem; }
   .directory .page-heading { gap: .8rem; }
-  .page-heading .pixel-art, .post-heading .pixel-art { width: 48px; height: 48px; }
+  .page-heading :is(.pixel-art,.icon), .post-heading .pixel-art { width: 48px; height: 48px; }
   .page-heading span { margin-left: auto; padding-bottom: .3rem; }
   .directory li a { grid-template-columns: auto; gap: .12rem; font-size: 1.08rem; }
   .directory li time { font-size: .94rem; }
   .prose, .afterword { line-height: 1.86; font-size: 1.06rem; }
-  .prose pre { font-size: .89rem; line-height: 1.5rem; padding-block: .85rem; --pad: .55rem; }
-  .line-text { padding-inline: .8rem; }
+  .prose pre { font-size: .89rem; line-height: 1.5rem; padding-block: .85rem; --pad: .55rem; --inset: .8rem; }
   .snippet { --wrap-width: 4.5rem; --copy-width: 5.1rem; }
   .listing summary { padding-left: .6rem; gap: .38rem; }
   .prose blockquote { padding: .8em .95em; }
@@ -476,6 +580,8 @@ pre:not(.unwrapped) .indent { white-space: pre; font-size: min(1em, 75cqi / var(
   .neighbors [rel=next] { grid-column: 1; text-align: left; }
   .neighbors a + a { border-top: 0; }
   .site-footer .wrap { font-size: .87rem; gap: .65rem; }
+  .academic .site-footer .wrap { flex-wrap: wrap; gap: .3rem .6rem; padding-block: 1rem; }
+  .type-credit { order: 3; flex-basis: 100%; font-size: .82rem; }
   .to-top { gap: .25rem; }
 }
 @media (max-width: 26.5rem) {
@@ -534,7 +640,7 @@ pre:not(.unwrapped) .indent { white-space: pre; font-size: min(1em, 75cqi / var(
   @keyframes reveal { from { opacity: 0; transform: translateY(3px); } }
   .note-preview, .viewer[open] .photo { animation: reveal .15s ease-out; }
   .entry:is(:hover,:focus-visible) .pixel-art,
-  .page-heading .pixel-art:hover,
+  .page-heading :is(.pixel-art,.icon):hover,
   .post-heading .pixel-art:hover { animation: light .65s steps(4); }
   a, .entry h2, .entry h3 { transition: color .16s; }
 }
@@ -549,7 +655,7 @@ pre:not(.unwrapped) .indent { white-space: pre; font-size: min(1em, 75cqi / var(
   .code-line { display: block; }
   .source pre.unwrapped { white-space: pre-wrap; }
   .unwrapped code { width: auto; }
-  .line-text { padding-inline: 0; }
+  .source pre { --inset: 0px; }
   .site-header, .site-footer, .toc, .afterword { display: none; }
   body, .reading { display: block; width: 100%; }
   .prose { font-size: 11pt; }

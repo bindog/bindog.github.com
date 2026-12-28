@@ -10,6 +10,7 @@ categories:
 - 理论
 tags:
 - 数论
+- 数学
 ---
 
 * content

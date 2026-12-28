@@ -7,9 +7,11 @@ description: "从中心极限定理到 Box–Muller，比较几种把均匀随�
 illustration: chart
 math: true
 categories:
-- 学术
+- 理论
 tags:
 - 数学
+- 概率与统计
+- 采样
 ---
 
 * content
@@ -111,6 +113,7 @@ protected int next(int bits) {
 直接引用教材上的黑体字吧
 
 >设随机变量$$X$$的分布函数为$$F(x)$$，若存在非负实函数$$f(x)$$，使对任意实数$$x$$，有$$F(x) = \int_{-\infty}^{x} f(t)\,dt$$，则称$$X$$为连续型随机变量，$$f(x)$$称为$$X$$的概率密度函数,简称概率密度或密度函数
+{: .definition}
 
 看下面这张图也非常清楚，概率分布函数$$F(x)$$是**cumulative distribution function(CDF)**，概率密度函数$$f(x)$$是**probability density function(PDF)**
 
