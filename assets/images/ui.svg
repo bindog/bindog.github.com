@@ -118,4 +118,8 @@
     <path fill="#fff5dc" d="M2 2h12v12H2z"/>
     <path fill="#e94c46" d="M4 4h2v2h1v1h2V6h1V4h2v2h-1v1h-1v2h1v1h1v2h-2v-2H9V9H7v1H6v2H4v-2h1V9h1V7H5V6H4z"/>
   </symbol>
+  <symbol id="wrap" viewBox="0 0 16 16">
+    <path d="M1 1h14v2H1zM1 5h12v1h2v6h-2v1H9v2H7v-2H5v-3h2V8h2v2h3V8H1zM1 10h2v2H1z"/>
+    <path fill="#51dfca" d="M2 6h10v1H2zM13 7h1v4h-1v1H8v1H7v-1H6v-1h1v-1h1v1h5z"/>
+  </symbol>
 </svg>

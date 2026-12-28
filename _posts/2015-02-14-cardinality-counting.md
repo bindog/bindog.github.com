@@ -68,7 +68,7 @@ print(4 * sum(random()**2 + random()**2 < 1 for _ in range(n)) / n)
 
 在平面上画上无数条平行线，间距为$$d$$， 取一根长度为$$l(l < d)$$的针，随机向该平面投掷$$n$$次
 
-![戴蓝框眼镜的柯基把肥皂当成了针](https://github.com/user-attachments/assets/91193367-30f5-42e6-9631-8f4d41e78cbe)
+![戴圆框眼镜的柯基把肥皂当成了针](https://github.com/user-attachments/assets/fadc5640-69e5-4223-82e6-5f96d7a98bd4)
 
 然后统计与平行线相交的次数$$m$$，如下图所示
 

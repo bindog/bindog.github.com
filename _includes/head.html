@@ -15,15 +15,14 @@
   <meta property="og:description" content="{{ description | escape }}">
   <meta property="og:url" content="{{ canonical }}">
   <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
-  <meta property="og:image" content="{{ '/assets/images/workbench.webp' | absolute_url }}">
+  <meta property="og:image" content="{{ '/assets/images/macbook.webp' | absolute_url }}">
   <link rel="canonical" href="{{ canonical }}">
   <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ '/feed.xml' | relative_url }}">
-  <link rel="icon" sizes="16x16 32x32 48x48 64x64" href="{{ '/favicon.ico' | relative_url }}">
-  <link rel="icon" sizes="any" type="image/svg+xml" href="{{ '/assets/images/bindog.svg' | relative_url }}">
-  <link rel="icon" sizes="16x16" type="image/png" href="{{ '/assets/images/favicon-16.png' | relative_url }}">
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
+  <link rel="icon" sizes="16x16 32x32 48x48 64x64" href="{{ '/favicon.ico' | relative_url }}?v=corgi">
+  <link rel="icon" sizes="16x16" type="image/png" href="{{ '/assets/images/favicon-16.png' | relative_url }}?v=corgi">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}?v=corgi">
   <link rel="preload" href="{{ '/assets/fonts/inter.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}?v=wrap">
   {% if page.math %}
     <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | relative_url }}">
     <script defer src="{{ '/assets/vendor/katex/katex.min.js' | relative_url }}"></script>
@@ -34,5 +33,5 @@
     <script defer src="{{ '/assets/vendor/d3/d3.min.js' | relative_url }}"></script>
     <script type="module" src="{{ '/assets/js/algorithms.js' | relative_url }}"></script>
   {% endif %}
-  {% if page.layout == 'post' %}<script defer src="{{ '/assets/js/post.js' | relative_url }}"></script>{% endif %}
+  {% if page.layout == 'post' %}<script defer src="{{ '/assets/js/post.js' | relative_url }}?v=wrap"></script>{% endif %}
 </head>

@@ -10,19 +10,33 @@
   for (const [i, listing] of listings.entries()) {
     const header = listing.querySelector("summary");
     const pre = listing.querySelector("pre");
-    const gutter = listing.querySelector(".gutter");
-    const copy = listing.parentElement.querySelector(".copy");
-    check(copy && copy.getBoundingClientRect().left > header.querySelector(".icon-chevron").getBoundingClientRect().right, "copy overlap " + i);
+    const wrap = listing.parentElement.querySelector(".line-wrap");
+    check(wrap && wrap.offsetHeight === header.offsetHeight &&
+      wrap.getBoundingClientRect().left > header.querySelector(".icon-chevron").getBoundingClientRect().right, "toolbar overlap " + i);
     const original = pre.textContent;
     const open = listing.open;
     if (!open) header.click();
-    const count = original.split("\n").length - Number(original.endsWith("\n"));
-    const numbers = gutter.dataset.lines.split("\n");
-    check(numbers.length === count && numbers.every((n, j) => +n === j + 1), "numbers " + i);
+    const count = original ? original.split("\n").length - Number(original.endsWith("\n")) : 0;
+    const numbers = [...pre.querySelectorAll(".gutter")];
+    check(numbers.length === count && numbers.every((n, j) => +n.dataset.line === j + 1), "numbers " + i);
+    check(numbers.every(n => n.tabIndex === -1 || n.tabIndex === 0) &&
+      numbers.filter(n => n.tabIndex === 0).length === Math.min(count, 1), "keyboard " + i);
     check(header.querySelector(".line-count").textContent === count + " 行", "count " + i);
-    const style = getComputedStyle(pre);
-    check(Math.abs(pre.clientHeight - gutter.clientHeight) < 2, "line height " + i);
-    check(getComputedStyle(gutter).lineHeight === style.lineHeight, "gutter " + i);
+    const height = parseFloat(getComputedStyle(pre).lineHeight);
+    check(numbers.every(n => n.clientHeight >= height && n.clientHeight === n.nextElementSibling.clientHeight), "line height " + i);
+    check(wrap.ariaPressed === "true" && pre.scrollWidth <= pre.clientWidth + 1, "wrap " + i);
+    const target = numbers.find(n => n.clientHeight > height) || numbers[0];
+    if (target) {
+      const background = () => getComputedStyle(target.parentElement).backgroundColor;
+      const idle = background();
+      target.nextElementSibling.click();
+      check(target.ariaPressed === "true" && background() !== idle, "highlight " + i);
+      wrap.click();
+      check(wrap.ariaPressed === "false" && getComputedStyle(pre).whiteSpace === "pre" && target.ariaPressed === "true", "unwrap " + i);
+      wrap.click();
+      target.click();
+      check(target.ariaPressed === "false" && background() === idle && wrap.ariaPressed === "true", "reset " + i);
+    }
     check(pre.clientWidth > 0 && pre.scrollHeight <= pre.clientHeight + 1, "clipped " + i);
     header.click();
     check(!listing.open && listing.clientHeight === header.offsetHeight, "collapse " + i);

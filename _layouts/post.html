@@ -42,14 +42,20 @@ layout: default
             <span class="fold">收起</span><span class="unfold">展开</span>
             {% include icon.html name='chevron' %}
           </summary>
-          <div class="source highlight"><span class="gutter" aria-hidden="true"></span></div>
+          <div class="source highlight"></div>
         </details>
-        <button type="button" class="copy" aria-label="复制代码" title="复制代码">
-          {% include icon.html name='copy' %}{% include icon.html name='check' %}
-          <span role="status">复制</span>
-        </button>
+        <div class="code-tools">
+          <button type="button" class="line-wrap" aria-pressed="true" aria-label="自动换行" title="自动换行">
+            {% include icon.html name='wrap' %}<span>换行</span>
+          </button>
+          <button type="button" class="copy" aria-label="复制代码" title="复制代码">
+            {% include icon.html name='copy' %}{% include icon.html name='check' %}
+            <span role="status">复制</span>
+          </button>
+        </div>
       </div>
     </template>
+    <template id="code-line"><span class="code-line"><button type="button" class="gutter" tabindex="-1" aria-pressed="false"></button><span class="line-text"></span></span></template>
   {% endif %}
   {% if content contains '<img src="https://github.com/' %}
     <dialog class="viewer" aria-label="查看大图">

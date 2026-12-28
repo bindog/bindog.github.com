@@ -70,6 +70,8 @@ for path in sorted(site.rglob("*.html")):
     assert "clientSecret" not in html and "cdn.mathjax.org" not in html, page.path
     if "<article" in html and "<pre" in html:
         assert '<template id="listing">' in html, page.path
+        assert '<template id="code-line">' in html, page.path
+        assert 'class="line-wrap" aria-pressed="true"' in html, page.path
     page.feed(html)
     page.close()
 
@@ -78,7 +80,7 @@ assert len(posts) == len(list((repo / "_posts").glob("*.md"))), len(posts)
 assert seen == {uid for uid, row in attachments.items() if row["file"]}, seen.symmetric_difference(attachments)
 for path in (site / "assets/images").glob("*.svg"):
     root = ET.parse(path).getroot()
-    if path.name in ("ui.svg", "topics.svg", "bindog.svg", "reader.svg"):
+    if path.name in ("ui.svg", "topics.svg"):
         assert root.get("shape-rendering") == "crispEdges", path
         for vector in root.iter("{http://www.w3.org/2000/svg}path"):
             # Pixel silhouettes use integer coordinates and axis-aligned segments.

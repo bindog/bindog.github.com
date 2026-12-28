@@ -26,21 +26,91 @@ const languages = {
   html: "HTML",
   plaintext: "文本",
 };
+// Rouge tokens can span several source lines. Keep the actual newlines for copy and selection.
+function numberLines(pre) {
+  const code = pre.querySelector("code") || pre;
+  const template = document.getElementById("code-line").content.firstElementChild;
+  const rows = [];
+  let row;
+  for (const token of code.childNodes) {
+    for (let text of token.textContent.match(/[^\n]*\n|[^\n]+$/g) || []) {
+      if (!row) {
+        row = template.cloneNode(true);
+        rows.push(row);
+        const number = row.firstElementChild;
+        number.dataset.line = rows.length;
+        number.setAttribute("aria-label", "高亮第 " + rows.length + " 行");
+        // Keep indentation with the first word, even when a long identifier wraps.
+        const indent = text.match(/^[ \t]+/)?.[0];
+        if (indent) {
+          const pad = document.createElement("span");
+          pad.className = "indent";
+          pad.textContent = indent;
+          pad.style.setProperty("--columns", indent.replaceAll("\t", "    ").length);
+          row.lastElementChild.append(pad);
+          text = text.slice(indent.length);
+          if (!text) continue;
+        }
+      }
+      const part = token.cloneNode();
+      part.textContent = text;
+      row.lastElementChild.append(part);
+      if (text.endsWith("\n")) row = null;
+    }
+  }
+  if (!rows.length) return 0;
+  code.replaceChildren(...rows);
+  pre.style.setProperty("--digits", String(rows.length).length + "ch");
+
+  let active;
+  let cursor = rows[0].firstElementChild;
+  cursor.tabIndex = 0;
+  function moveTo(number) {
+    cursor.tabIndex = -1;
+    cursor = number;
+    cursor.tabIndex = 0;
+  }
+  function mark(number) {
+    active?.setAttribute("aria-pressed", "false");
+    active = active === number ? null : number;
+    active?.setAttribute("aria-pressed", "true");
+  }
+  pre.addEventListener("click", (event) => {
+    const line = event.target.closest(".code-line");
+    if (!line || (!event.target.closest(".gutter") && !getSelection().isCollapsed)) return;
+    moveTo(line.firstElementChild);
+    mark(cursor);
+  });
+  pre.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") mark(null);
+    if (!event.target.matches(".gutter") || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    const line = event.target.parentElement;
+    const next = event.key === "ArrowUp" ? line.previousElementSibling : line.nextElementSibling;
+    if (!next) return;
+    event.preventDefault();
+    moveTo(next.firstElementChild);
+    cursor.focus();
+  });
+  return rows.length;
+}
+
 const template = document.getElementById("listing");
 for (const pre of article.querySelectorAll("pre")) {
   const wrapper = pre.closest(".highlighter-rouge, figure.highlight") || pre;
   const lang = pre.querySelector("code")?.dataset.lang
     || wrapper.className.match(/language-([\w+-]+)/)?.[1]
     || "plaintext";
-  const lines = pre.textContent.replace(/\n$/, "").split("\n").length;
+  const lines = numberLines(pre);
   const snippet = template.content.firstElementChild.cloneNode(true);
   const listing = snippet.querySelector(".listing");
   listing.querySelector(".language").textContent = languages[lang] || lang[0].toUpperCase() + lang.slice(1);
   listing.querySelector(".line-count").textContent = lines + " 行";
-  // Keep line numbers outside the code so copying preserves whitespace and syntax.
-  listing.querySelector(".gutter").dataset.lines = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
   wrapper.replaceWith(snippet);
   listing.querySelector(".source").append(pre);
+  const wrap = snippet.querySelector(".line-wrap");
+  wrap.addEventListener("click", () => {
+    wrap.setAttribute("aria-pressed", !pre.classList.toggle("unwrapped"));
+  });
   const copy = snippet.querySelector(".copy");
   const status = copy.querySelector("[role=status]");
   let reset;
