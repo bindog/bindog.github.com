@@ -1,5 +1,11 @@
 const article = document.querySelector("article");
 
+// Keep the full HarmonyOS font off the critical path on a reader's first visit.
+const root = document.documentElement;
+if (root.classList.contains("academic") && !navigator.connection?.saveData) {
+  window.addEventListener("load", () => root.style.setProperty("--harmony", '"HarmonyOS Sans SC Web"'));
+}
+
 // Kramdown wraps TeX in \(…\) or \[…\]. Keep all other dollar signs literal.
 if (window.renderMathInElement) {
   renderMathInElement(document.querySelector(".reading"), {

@@ -81,7 +81,7 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "HarmonyOS Sans SC";
+  font-family: "HarmonyOS Sans SC Web";
   src: local("HarmonyOS Sans SC Medium"), local("HarmonyOS_Sans_SC_Medium"), local("HarmonyOS Sans SC"), url("../assets/fonts/HarmonyOS_Sans_SC_Medium.ttf") format("truetype");
   font-weight: 500;
   font-display: swap;
@@ -115,7 +115,7 @@
   --sky: #e7f7ff;
   --soft: #f2f8fc;
   --sans: "IBM Plex Sans", "Bindog Sans SC";
-  --ui: var(--sans), "Bindog Sans SC Extended", system-ui, sans-serif;
+  --ui: var(--sans), "Bindog Sans SC Extended", Arial, system-ui, sans-serif;
   --reader: var(--ui);
   --formal: "IBM Plex Serif", "Noto Serif SC", serif;
   --mono: "Sarasa Mono SC", monospace;
@@ -129,7 +129,7 @@
 /* Firefox can otherwise fetch the article subset while the smaller font loads. */
 :root:not(:has(.reading)) { --ui: var(--sans), system-ui, sans-serif; }
 :root.academic {
-  --ui: Inter, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ui: Inter, var(--harmony, "HarmonyOS Sans SC"), "PingFang SC", "Microsoft YaHei", Arial, system-ui, sans-serif;
   --reader: "STIX Two Text", "Noto Serif SC", serif;
   --formal: var(--reader);
   --mono: "JetBrains Mono", "Sarasa SC Wide", monospace;
@@ -394,8 +394,17 @@ html:has(.viewer[open]) { overflow: hidden; }
 .discussion { margin-top: 2rem; font-size: 1.08rem; }
 
 /* Rouge output */
-code, kbd, samp, pre { font-family: var(--mono); font-variant-ligatures: none; }
-:not(pre) > code { color: #174979; background: #eaf2fa; font-size: .93em; padding: .09em .27em; border-radius: 3px; }
+kbd, samp, pre { font-family: var(--mono); font-variant-ligatures: none; }
+:not(pre) > code {
+  font-family: inherit;
+  font-weight: 520;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  padding-inline: .1em;
+}
+a > code, strong > code { color: inherit; }
+strong > code { font-weight: inherit; }
 .prose pre {
   margin: 0;
   padding: 1rem 1.1rem;
@@ -504,6 +513,7 @@ pre:not(.unwrapped) .indent { white-space: pre; font-size: min(1em, 75cqi / var(
   .bar nav .icon { width: 24px; height: 24px; }
   .identity h1 { font-size: 2.7rem; }
   .reading { column-gap: 2.65rem; grid-template-columns: minmax(0,1fr) 13rem; }
+  .post-heading h1 { font-size: 2.1rem; }
 }
 @media (max-width: 58rem) {
   .bar { gap: .8rem; }
@@ -562,6 +572,7 @@ pre:not(.unwrapped) .indent { white-space: pre; font-size: min(1em, 75cqi / var(
   .pagination a[rel] .icon-arrow { margin: 0; }
   .pagination a { padding-inline: .26rem; min-width: 1.9rem; font-size: 1rem; }
   h1 { font-size: 1.75rem; }
+  .post-heading h1 { font-size: 1.6rem; }
   .directory .page-heading { gap: .8rem; }
   .page-heading :is(.pixel-art,.icon), .post-heading .pixel-art { width: 48px; height: 48px; }
   .page-heading span { margin-left: auto; padding-bottom: .3rem; }

@@ -26,7 +26,7 @@
   {% else %}
     <link rel="preload" href="{{ '/assets/fonts/ibm-sans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   {% endif %}
-  <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}?v=press">
+  <link rel="stylesheet" href="{{ '/css/site.css' | relative_url }}?v=type">
   {% if page.math %}
     <link rel="stylesheet" href="{{ '/assets/vendor/katex/katex.min.css' | relative_url }}">
     <script defer src="{{ '/assets/vendor/katex/katex.min.js' | relative_url }}"></script>
@@ -37,5 +37,5 @@
     <script defer src="{{ '/assets/vendor/d3/d3.min.js' | relative_url }}"></script>
     <script type="module" src="{{ '/assets/js/algorithms.js' | relative_url }}?v=press"></script>
   {% endif %}
-  {% if page.layout == 'post' %}<script defer src="{{ '/assets/js/post.js' | relative_url }}?v=press"></script>{% endif %}
+  {% if page.layout == 'post' %}<script defer src="{{ '/assets/js/post.js' | relative_url }}?v=type"></script>{% endif %}
 </head>

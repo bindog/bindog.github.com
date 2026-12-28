@@ -11,8 +11,13 @@
   if (category) {
     check(family("article.prose").includes(academic ? "STIX Two Text" : "IBM Plex Sans"), "body type");
     check(family("h1").includes(academic ? "HarmonyOS Sans SC" : "Bindog Sans SC"), "heading type");
-    if (document.querySelector("article code")) {
-      check(family("article code").includes(academic ? "JetBrains Mono" : "Sarasa Mono SC"), "code type");
+    if (document.querySelector("article pre")) {
+      check(family("article pre").includes(academic ? "JetBrains Mono" : "Sarasa Mono SC"), "code type");
+    }
+    for (const term of select("article :not(pre) > code")) {
+      const style = getComputedStyle(term);
+      const parent = getComputedStyle(term.parentElement);
+      check(style.fontFamily === parent.fontFamily && style.fontSize === parent.fontSize, "inline type");
     }
   }
   if (document.querySelector(".directory")) {
