@@ -20,7 +20,7 @@ GitHub Pages 托管的 Jekyll 静态站，生产地址为 https://bindog.github.
 
 ## Brand Commitments
 
-作者为宾狗，站名为 bindog study。浅色、活泼的像素科技风格。主角是戴蓝框眼镜的柯基。中文使用苹方或 Noto Sans SC，西文使用 Inter，代码使用 JetBrains Mono，数学使用 KaTeX。参考 [Cospan](https://github.com/keli-wen/cospan/blob/master/README.zh-CN.md) 和 [claude.dev 博文](https://claude.dev/blog/unhobbling-agent-harnesses/)。
+作者为宾狗，站名为 bindog study。浅色、活泼的像素科技风格。主角是戴棕色圆框眼镜的小耳朵柯基。工程和随笔使用 IBM Plex，理论和学术文章使用 STIX Two Text 与思源宋体。方法名随正文，行内代码和代码块共用 Maple Mono，公式使用 KaTeX。配图按原比例展示，放大后可查阅局部细节。桌面目录上方的柯基跟随阅读进度前进，文末的咖啡或奶茶小票沿用作者原有的打赏邀请。参考 [Cospan](https://github.com/keli-wen/cospan/blob/master/README.zh-CN.md) 和 [claude.dev 博文](https://claude.dev/blog/unhobbling-agent-harnesses/)。
 
 ## Evidence on Hand
 
