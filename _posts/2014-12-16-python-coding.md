@@ -5,6 +5,7 @@ layout: post
 title: "一个例子搞懂编码问题"
 description: "为什么旧版记事本有时读不对「联通」两个字？从这四个字节说起。"
 illustration: keys
+extended_code: true
 categories:
 - 工程
 tags:

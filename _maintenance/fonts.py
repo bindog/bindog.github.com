@@ -78,12 +78,18 @@ for weight, checksum in (
 serif = load("NotoSerifSC[wght].ttf", "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9")
 export(serif, "noto-serif-sc", (common | body) - latin)
 
-# Read final markup so Rouge, Markdown fences and inline code follow the same path.
+# The GBK table alone adds nearly 2,000 ideographs to the code font.
 mono = latin | set(range(0x2500, 0x25A0))
+code, tables = set(), set()
 for page in site.rglob("*.html"):
-    for _, text in re.findall(r"<(pre|code|kbd|samp)\b[^>]*>(.*?)</\1>", page.read_text(), re.S):
-        mono.update(map(ord, unescape(re.sub(r"<[^>]+>", "", text))))
-maple = load("MapleMonoNormalNL-NF-CN-Regular.ttf", "446ba8586f8c99fc044da4b64b114028799c774cd07112b5cb7027bb551192f0")
+    html = page.read_text()
+    target = tables if 'class="prose extended-code"' in html else code
+    for _, text in re.findall(r"<(pre|code|kbd|samp)\b[^>]*>(.*?)</\1>", html, re.S):
+        target.update(map(ord, unescape(re.sub(r"<[^>]+>", "", text))))
+regular = ("MapleMonoNormalNL-NF-CN-Regular.ttf", "446ba8586f8c99fc044da4b64b114028799c774cd07112b5cb7027bb551192f0")
+maple = load(*regular)
 cmap = maple.getBestCmap()
 assert maple["hmtx"][cmap[ord("汉")]][0] == 2 * maple["hmtx"][cmap[ord("W")]][0]
-export(maple, "maple-mono-normal-nl-nf-cn", mono)
+export(maple, "maple-mono-latin", mono)
+export(load(*regular), "maple-mono-sc", code - mono)
+export(load(*regular), "maple-mono-sc-extended", tables - code - mono)

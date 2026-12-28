@@ -88,7 +88,19 @@
 }
 @font-face {
   font-family: "Maple Mono Normal NL NF CN";
-  src: local("Maple Mono Normal NL NF CN Regular"), url("../assets/fonts/maple-mono-normal-nl-nf-cn.woff2") format("woff2");
+  src: local("Maple Mono Normal NL NF CN Regular"), url("../assets/fonts/maple-mono-latin.woff2") format("woff2");
+  unicode-range: U+0-24F, U+1E00-1EFF, U+2500-259F;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maple Mono Normal NL NF CN";
+  src: local("Maple Mono Normal NL NF CN Regular"), url("../assets/fonts/maple-mono-sc.woff2") format("woff2");
+  unicode-range: U+250-1DFF, U+1F00-24FF, U+25A0-10FFFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maple Mono SC Extended";
+  src: url("../assets/fonts/maple-mono-sc-extended.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -402,6 +414,7 @@ html:has(.pswp) { overflow: hidden; }
 .discussion { margin-top: 2rem; font-size: 1.08rem; }
 
 /* Rouge output */
+.extended-code { --mono: "Maple Mono Normal NL NF CN", "Maple Mono SC Extended", monospace; }
 code, kbd, samp, pre { font-family: var(--mono); font-variant-ligatures: none; }
 :not(pre) > code { color: var(--ink); font-size: .9em; padding-inline: .11em; }
 a > code { color: inherit; }

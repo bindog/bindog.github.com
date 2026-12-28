@@ -30,7 +30,7 @@ layout: default
       </details>
     </aside>
   {% endif %}
-  <article class="prose">
+  <article class="prose{% if page.extended_code %} extended-code{% endif %}">
     {% include illustrated-content.html %}
   </article>
   {% if content contains '<pre' %}
