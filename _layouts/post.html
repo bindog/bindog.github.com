@@ -59,12 +59,6 @@ layout: default
     </template>
     <template id="code-line"><span class="code-line"><button type="button" class="gutter" tabindex="-1" aria-pressed="false"></button><span class="line-text"></span></span></template>
   {% endif %}
-  {% if content contains '<img src="https://github.com/' %}
-    <dialog class="viewer" aria-label="查看大图">
-      <button type="button" class="close" aria-label="关闭大图">{% include icon.html name='close' %}</button>
-      <button type="button" class="photo" aria-label="放大图片"></button>
-    </dialog>
-  {% endif %}
   <div class="afterword">
     <nav class="neighbors" aria-label="文章翻页">
       {% if page.previous %}<a rel="prev" href="{{ page.previous.url | relative_url }}"><span>{% include icon.html name='arrow' %}上一篇</span>{{ page.previous.title | escape }}</a>{% endif %}

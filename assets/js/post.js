@@ -238,46 +238,60 @@ for (const ref of article.querySelectorAll("a.footnote")) {
   window.addEventListener("resize", hide);
 }
 
-const viewer = document.querySelector("dialog.viewer");
-if (viewer && viewer.showModal) {
-  const photo = viewer.querySelector(".photo");
-  const close = viewer.querySelector(".close");
-  for (const image of article.querySelectorAll("img[srcset]")) {
-    if (image.closest("a, button")) continue;
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className = "zoom";
-    trigger.setAttribute("aria-haspopup", "dialog");
-    trigger.setAttribute("aria-label", "查看大图，" + image.alt);
-    image.before(trigger);
-    trigger.append(image);
-    trigger.addEventListener("click", () => {
-      const full = new Image();
-      full.alt = image.alt;
-      full.src = image.currentSrc || image.src;
-      full.style.setProperty("--fit", Math.max(image.naturalWidth, image.width * 1.5) + "px");
-      full.style.setProperty("--ratio", image.width / image.height);
-      photo.replaceChildren(full);
-      photo.setAttribute("aria-label", "放大图片，" + image.alt);
-      viewer.showModal();
+// Use the original link if the optional viewer cannot load.
+const photos = [...article.querySelectorAll("a.zoom")];
+let opening = false;
+for (const [index, link] of photos.entries()) {
+  link.setAttribute("aria-haspopup", "dialog");
+  link.addEventListener("click", async (event) => {
+    if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    if (opening || document.querySelector(".pswp")) return;
+    opening = true;
+    const module = await import("../vendor/photoswipe/photoswipe.esm.min.js").catch(() => null);
+    opening = false;
+    if (!module) {
+      location.assign(link.href);
+      return;
+    }
+
+    link.focus({ preventScroll: true });
+    const sprite = document.querySelector(".site-header use").getAttribute("href").split("#")[0];
+    const icon = name => `<svg aria-hidden="true" class="icon ${name}" viewBox="0 0 16 16"><use href="${sprite}#${name}"></use></svg>`;
+    const gallery = new module.default({
+      index,
+      dataSource: photos.map(element => {
+        const img = element.querySelector("img");
+        return {
+          element, src: element.href, msrc: element.href, alt: img.alt,
+          width: Number(img.getAttribute("width")), height: Number(img.getAttribute("height")),
+        };
+      }),
+      bgOpacity: .91,
+      loop: false,
+      preload: [0, 1],
+      paddingFn: ({ x }) => ({ top: 58, bottom: 34, left: x > 900 ? 62 : 8, right: x > 900 ? 62 : 8 }),
+      initialZoomLevel: ({ panAreaSize: area, elementSize: size }) => Math.min(1.5, area.x / size.x, area.y / size.y),
+      secondaryZoomLevel: level => Math.max(1, 2 * level.initial),
+      maxZoomLevel: level => Math.max(2, 4 * level.initial),
+      showAnimationDuration: 180,
+      hideAnimationDuration: 140,
+      zoomAnimationDuration: 210,
+      closeSVG: icon("close"),
+      zoomSVG: icon("zoom-in") + icon("zoom-out"),
+      arrowPrevSVG: icon("arrow"),
+      arrowNextSVG: icon("arrow"),
+      closeTitle: "关闭大图",
+      zoomTitle: "放大或缩小",
+      arrowPrevTitle: "上一张",
+      arrowNextTitle: "下一张",
+      errorMsg: "图片加载失败",
     });
-  }
-  close.addEventListener("click", () => viewer.close());
-  viewer.addEventListener("click", (event) => {
-    if (event.target === viewer) viewer.close();
-  });
-  viewer.addEventListener("close", () => {
-    photo.replaceChildren();
-    photo.classList.remove("large");
-  });
-  photo.addEventListener("click", (event) => {
-    const box = photo.getBoundingClientRect();
-    const x = event.detail ? (event.clientX - box.x) / box.width : .5;
-    const y = event.detail ? (event.clientY - box.y) / box.height : .5;
-    const enlarged = photo.classList.toggle("large");
-    const image = photo.firstElementChild;
-    image.style.width = enlarged ? Math.max(image.naturalWidth, 2 * box.width) + "px" : "";
-    photo.setAttribute("aria-label", (enlarged ? "缩小图片，" : "放大图片，") + image.alt);
-    viewer.scrollTo(photo.offsetWidth * x - viewer.clientWidth / 2, photo.offsetHeight * y - viewer.clientHeight / 2);
+    gallery.on("afterInit", () => {
+      gallery.element.setAttribute("aria-label", "文章配图");
+      gallery.element.setAttribute("aria-modal", "true");
+      gallery.element.querySelector(".pswp__counter")?.setAttribute("aria-live", "polite");
+    });
+    gallery.init();
   });
 }

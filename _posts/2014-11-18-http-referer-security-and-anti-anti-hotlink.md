@@ -57,8 +57,8 @@ tags:
 我用百度音乐里的这两张专辑封面做过一个小实验。
 
 ![叶蓓《纯真年代》专辑封面](https://github.com/user-attachments/assets/a08910b1-bfdc-4c48-bbc5-44bb48b0b784)
-
 ![王菲《匆匆那年》封面](https://github.com/user-attachments/assets/d42b6019-a659-4373-aff7-4233901fe180)
+{: .covers}
 
 当时第一张直接放在博客里，显示的是防盗链提示。第二张用脚本插入，封面却能正常显示。这两次请求到底有什么区别呢？
 

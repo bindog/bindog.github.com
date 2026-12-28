@@ -6,4 +6,4 @@
 
 [修复记录与本地验收](_maintenance/README.md) · [配图清单](_data/images.csv) · [设计说明](DESIGN.md)
 
-[逐页验收](_maintenance/pages.md) · [像素图标总览](https://github.com/user-attachments/assets/e6a731b4-63b6-439d-bdf2-19da8f00f0d9)
+[逐页验收](_maintenance/pages.md) · [像素图标总览](https://github.com/user-attachments/assets/00bc0980-32d4-4e67-8e18-eb1e3c76c35d)

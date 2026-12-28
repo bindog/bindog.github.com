@@ -47,10 +47,12 @@ def export(font, name, characters):
 
 
 latin = set(range(0x250)) | set(range(0x1E00, 0x1F00))
-export(load("InterVariable.woff2", "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"), "inter", latin)
-export(load("InterVariable-Italic.woff2", "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a"), "inter-italic", latin)
-export(load("STIXTwoText[wght].ttf", "7962b8b7811e6a896c9a91a0bccbb5241047770eb24d4997c5cb5fe21d5c0df2"), "stix-two-text", latin)
-export(load("STIXTwoText-Italic[wght].ttf", "88c0e2e316eaff56eddc9e51e4850317e2a1e490bbf758b2dec4793aedba9c74"), "stix-two-text-italic", latin)
+# Kramdown turns English apostrophes into ’. Falling back to a CJK face makes them full-width.
+western = latin | {0x2018, 0x2019}
+export(load("InterVariable.woff2", "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"), "inter", western)
+export(load("InterVariable-Italic.woff2", "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a"), "inter-italic", western)
+export(load("STIXTwoText[wght].ttf", "7962b8b7811e6a896c9a91a0bccbb5241047770eb24d4997c5cb5fe21d5c0df2"), "stix-two-text", western)
+export(load("STIXTwoText-Italic[wght].ttf", "88c0e2e316eaff56eddc9e51e4850317e2a1e490bbf758b2dec4793aedba9c74"), "stix-two-text-italic", western)
 
 # Listing pages need only metadata, interface labels and common punctuation.
 common = set(range(0x3000, 0x3040)) | set(range(0xFF01, 0xFF60)) | set(map(ord, "·‘’“”…—–"))
@@ -81,7 +83,7 @@ mono = latin | set(range(0x2500, 0x25A0))
 for page in site.rglob("*.html"):
     for _, text in re.findall(r"<(pre|code|kbd|samp)\b[^>]*>(.*?)</\1>", page.read_text(), re.S):
         mono.update(map(ord, unescape(re.sub(r"<[^>]+>", "", text))))
-sarasa = load("SarasaMonoSC-Regular.ttf", "96c91d51254a71e6dde4581039cb93acd1f41ba99bd8b6c975c5089b2c314123")
-cmap = sarasa.getBestCmap()
-assert sarasa["hmtx"][cmap[ord("汉")]][0] == 2 * sarasa["hmtx"][cmap[ord("W")]][0]
-export(sarasa, "sarasa-mono-sc", mono)
+maple = load("MapleMonoNormalNL-NF-CN-Regular.ttf", "446ba8586f8c99fc044da4b64b114028799c774cd07112b5cb7027bb551192f0")
+cmap = maple.getBestCmap()
+assert maple["hmtx"][cmap[ord("汉")]][0] == 2 * maple["hmtx"][cmap[ord("W")]][0]
+export(maple, "maple-mono-normal-nl-nf-cn", mono)

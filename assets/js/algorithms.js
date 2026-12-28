@@ -56,7 +56,7 @@ function animate(id, steps, posterFrames = 0) {
     const label = done ? "重播" : paused ? (frames ? "继续" : "播放") : "暂停";
     text.data = label;
     const action = done ? "replay" : paused ? "play" : "pause";
-    icon.attr("href", new URL("../images/ui.svg?v=press#" + action, import.meta.url));
+    icon.attr("href", new URL("../images/ui.svg?v=maple#" + action, import.meta.url));
     button.setAttribute("aria-label", label + " · " + title);
     clearTimeout(timer);
     if (playing) tick();

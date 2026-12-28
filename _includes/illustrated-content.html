@@ -1,8 +1,14 @@
-{%- comment -%}Keep the GitHub attachment in src and serve the local copy to browsers with srcset.{%- endcomment -%}
+{%- comment -%}Serve the local mirror, keep the Issue URL as fallback and let the link work without scripts.{%- endcomment -%}
 {%- assign fragments = parts.last | split: '<img src="https://github.com/' -%}
 {{ fragments.first }}
 {%- for fragment in fragments offset:1 -%}
   {%- assign uuid = fragment | split: '"' | first | split: '/' | last -%}
   {%- assign image = site.data.images | where: 'uuid', uuid | first -%}
-  <img loading="lazy" decoding="async" {% if image.file and image.file != '' %}width="{{ image.width }}" height="{{ image.height }}" srcset="{{ image.file | relative_url }}" {% endif %}src="https://github.com/{{ fragment }}
+  {%- if image.file and image.file != '' -%}
+    {%- assign source = image.file | relative_url -%}
+    {%- assign attributes = fragment | split: '>' | first | append: '>' -%}
+    <a class="zoom" href="{{ source }}" style="--original:{{ image.width }}px;--ratio:{{ image.width }}/{{ image.height }}"><img loading="lazy" decoding="async" width="{{ image.width }}" height="{{ image.height }}" srcset="{{ source }}" src="https://github.com/{{ attributes }}</a>{{ fragment | remove_first: attributes }}
+  {%- else -%}
+    <img loading="lazy" decoding="async" src="https://github.com/{{ fragment }}
+  {%- endif -%}
 {%- endfor -%}

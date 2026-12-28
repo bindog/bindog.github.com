@@ -131,4 +131,18 @@
     <path d="M1 1h14v2H1zM1 5h12v1h2v6h-2v1H9v2H7v-2H5v-3h2V8h2v2h3V8H1zM1 10h2v2H1z"/>
     <path fill="#51dfca" d="M2 6h10v1H2zM13 7h1v4h-1v1H8v1H7v-1H6v-1h1v-1h1v1h5z"/>
   </symbol>
+  <symbol id="zoom-in" viewBox="0 0 16 16">
+    <path d="M3 0h6v1h2v2h1v6h-1v1h2v1h1v1h1v1h1v2h-1v1h-2v-1h-1v-1h-1v-1h-1v-2H9v1H3v-1H1V9H0V3h1V1h2z"/>
+    <path fill="#61ead0" d="M3 1h6v1h1v1h1v6h-1v1H9v1H3v-1H2V9H1V3h1V2h1z"/>
+    <path fill="#ebfcff" d="M3 2h5v1H3v4H2V3h1z"/>
+    <path d="M5 3h2v2h2v2H7v2H5V7H3V5h2z"/>
+    <path fill="#ffb438" d="M11 11h1v1h1v1h1v1h-1v-1h-1v-1h-1z"/>
+  </symbol>
+  <symbol id="zoom-out" viewBox="0 0 16 16">
+    <path d="M3 0h6v1h2v2h1v6h-1v1h2v1h1v1h1v1h1v2h-1v1h-2v-1h-1v-1h-1v-1h-1v-2H9v1H3v-1H1V9H0V3h1V1h2z"/>
+    <path fill="#86c9ff" d="M3 1h6v1h1v1h1v6h-1v1H9v1H3v-1H2V9H1V3h1V2h1z"/>
+    <path fill="#ebfcff" d="M3 2h5v1H3v4H2V3h1z"/>
+    <path d="M3 5h6v2H3z"/>
+    <path fill="#ffb438" d="M11 11h1v1h1v1h1v1h-1v-1h-1v-1h-1z"/>
+  </symbol>
 </svg>

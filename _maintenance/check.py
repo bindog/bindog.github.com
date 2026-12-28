@@ -68,6 +68,7 @@ for path in sorted(site.rglob("*.html")):
     ids[page.path] = set()
     html = path.read_text()
     assert "clientSecret" not in html and "cdn.mathjax.org" not in html, page.path
+    assert ('class="zoom"' in html) == ('/assets/vendor/photoswipe/photoswipe.css' in html), page.path
     if "<article" in html and "<pre" in html:
         assert '<template id="listing">' in html, page.path
         assert '<template id="code-line">' in html, page.path

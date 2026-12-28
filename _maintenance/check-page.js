@@ -11,13 +11,8 @@
   if (category) {
     check(family("article.prose").includes(academic ? "STIX Two Text" : "IBM Plex Sans"), "body type");
     check(family("h1").includes(academic ? "HarmonyOS Sans SC" : "Bindog Sans SC"), "heading type");
-    if (document.querySelector("article pre")) {
-      check(family("article pre").includes(academic ? "JetBrains Mono" : "Sarasa Mono SC"), "code type");
-    }
-    for (const term of select("article :not(pre) > code")) {
-      const style = getComputedStyle(term);
-      const parent = getComputedStyle(term.parentElement);
-      check(style.fontFamily === parent.fontFamily && style.fontSize === parent.fontSize, "inline type");
+    for (const node of select("article pre, article code")) {
+      check(getComputedStyle(node).fontFamily.includes("Maple Mono Normal NL NF CN"), "code type");
     }
   }
   if (document.querySelector(".directory")) {
@@ -72,8 +67,13 @@
     const back = note?.querySelector(".reversefootnote");
     check(back?.hash === "#" + ref.parentElement.id, "footnote " + ref.hash);
   }
-  check(!document.querySelector("article img[srcset]:not(.zoom img, a img)"), "missing zoom");
-  for (const svg of select("svg.pixel-art, svg.icon:not(dialog:not([open]) svg)")) {
+  for (const img of select("article img[srcset]")) {
+    const { width, height } = img.getBoundingClientRect();
+    check(img.closest("a.zoom")?.getAttribute("href") === img.srcset, "missing original " + img.alt);
+    check(width > 0 && width <= img.closest("article").clientWidth + 1 &&
+      Math.abs(height - width * img.getAttribute("height") / img.getAttribute("width")) < 1, "image fit " + img.alt);
+  }
+  for (const svg of select("svg.pixel-art, svg.icon")) {
     check(svg.getBBox().width > 0, "icon " + svg.querySelector("use")?.getAttribute("href"));
   }
   check(!document.querySelector(".katex-error"), "KaTeX");

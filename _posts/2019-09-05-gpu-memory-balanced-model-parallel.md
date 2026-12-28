@@ -210,9 +210,9 @@ class ModelParallelCrossEntropyFunc(Function):
 
 ## 0x03 和其他魔改loss相结合
 
-刚才的说的模型并行过程都是在简单的FC层上，基于softmax+crossentropy实现的，那么在实际的应用场景中，比如人脸和行人重识别都会用到一些更为复杂的loss，比如`Large-Margin Softmax`、`ArcFace`、`CosFace`、`SphereFace`、`AM-softmax`等等。那么模型并行能够在这些方法上适用吗？
+刚才的说的模型并行过程都是在简单的FC层上，基于softmax+crossentropy实现的，那么在实际的应用场景中，比如人脸和行人重识别都会用到一些更为复杂的loss，比如**Large-Margin Softmax**、**ArcFace**、**CosFace**、**SphereFace**、**AM-softmax**等等。那么模型并行能够在这些方法上适用吗？
 
-实际上，我们只要简单分析一下这些方法的细节会发现：上面列举的那些魔改的loss，本质上是对FC层及其输出的logits做了一些带trick的修改(目的是为了增加训练难度，增大类间间距)，实际上后面的softmax和crossentropy计算与上一小节是完全一致的，所以我们实现的模型并行版的CrossEntropy依然可用，完全可以和人脸中的各类魔改loss兼容。这里我以`AM-softmax`为例进行说明（为什么不用其他的？因为`AM-softmax`写起来最简单……）
+实际上，我们只要简单分析一下这些方法的细节会发现：上面列举的那些魔改的loss，本质上是对FC层及其输出的logits做了一些带trick的修改(目的是为了增加训练难度，增大类间间距)，实际上后面的softmax和crossentropy计算与上一小节是完全一致的，所以我们实现的模型并行版的CrossEntropy依然可用，完全可以和人脸中的各类魔改loss兼容。这里我以**AM-softmax**为例进行说明（为什么不用其他的？因为**AM-softmax**写起来最简单……）
 
 ```python
 class FullyConnected_AM(nn.Module):
