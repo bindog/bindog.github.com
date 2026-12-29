@@ -3,6 +3,7 @@
   const slider = demo.querySelector("#class-count");
   const mask = demo.querySelector("#mask-extra");
   const span = Math.log(1e8 / 751);
+  const baseGrad = -750 / (Math.exp(12) + 750);
   const format = new Intl.NumberFormat("zh-CN");
   let classes;
   function update(count) {
@@ -16,6 +17,9 @@
     positive.textContent = percent.toFixed(2) + "%";
     rest.textContent = (100 - percent).toFixed(2) + "%";
     demo.querySelector(".ce-loss").textContent = "loss = " + loss.toFixed(4);
+    const grad = Math.expm1(-loss); // p(target) - 1
+    demo.querySelector(".ce-gradient").textContent =
+      "正确类得分的梯度 " + grad.toFixed(5) + "（751 类时的 " + (grad / baseGrad).toFixed(2) + " 倍）";
   }
   mask.onchange = () => update(classes);
   slider.oninput = () => update(Math.round(751 * Math.exp(span * slider.value / slider.max)));

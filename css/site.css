@@ -480,6 +480,7 @@ html:has(.pswp) { overflow: hidden; }
 .prose th { background: var(--soft); }
 .prose .table-scroll { overflow-x: auto; }
 .prose .katex { font-size: 1.06em; }
+.prose .katex .cjk_fallback { font-family: var(--reader); }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; margin: 1.4em 0; padding: .5em 0; }
 .prose .katex-display > .katex { min-width: max-content; padding-inline: 1px; }
 .afterword { padding-top: 2.4rem; }

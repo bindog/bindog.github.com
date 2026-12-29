@@ -33,6 +33,7 @@
 .ce-values span:first-child { color: var(--accent); }
 .ce-values span:last-child { color: #864509; }
 .ce-loss { font-family: var(--mono); text-align: center; margin-top: .65rem; }
+.ce-gradient { text-align: center; text-wrap: balance; }
 .ce-mask { display: flex; gap: .4rem; justify-content: center; align-items: center; margin-top: .35rem; cursor: pointer; }
 .ce-mask input { width: 1rem; height: 1rem; margin: 0; }
 .digit-matches {
