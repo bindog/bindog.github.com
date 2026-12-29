@@ -1,0 +1,64 @@
+.triplet-demo {
+  border-block: 1px solid var(--line);
+  padding: 1rem 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+.triplet-demo figcaption, .ce-presets, .ce-values, .digit-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+.triplet-demo output { font-weight: 600; color: var(--ink); }
+.triplet-demo input { accent-color: var(--accent); cursor: pointer; }
+.triplet-demo input[type=range] { display: block; width: 100%; height: 2.6rem; margin: 0; }
+.triplet-demo :is(button, select) {
+  background: var(--soft);
+  color: var(--accent);
+  border: 1px solid #9ab9c9;
+  border-radius: 4px;
+  font: inherit;
+  font-size: .94rem;
+  padding: .35rem .65rem;
+  min-height: 2.5rem;
+  max-width: 100%;
+  cursor: pointer;
+}
+.triplet-demo :is(button, select):hover { border-color: var(--accent); background: #e3f6f4; }
+.ce-bar { background: #e5a542; height: 1.25rem; margin: 1.2rem 0 .5rem; }
+.ce-bar span { display: block; height: 100%; background: var(--accent); }
+.ce-values span:first-child { color: var(--accent); }
+.ce-values span:last-child { color: #864509; }
+.ce-loss { font-family: var(--mono); text-align: center; margin-top: .65rem; }
+.ce-mask { display: flex; gap: .4rem; justify-content: center; align-items: center; margin-top: .35rem; cursor: pointer; }
+.ce-mask input { width: 1rem; height: 1rem; margin: 0; }
+.digit-matches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .4rem;
+  margin-block: 1.25rem;
+  text-align: center;
+}
+.digit-matches canvas {
+  display: block;
+  width: min(100%, 7rem);
+  margin: .5rem auto;
+  background: #eaf2fa;
+  image-rendering: pixelated;
+}
+.digit-matches strong { color: var(--accent); }
+.digit-matches .miss { color: #b13418; }
+.digit-matches small { display: block; color: var(--muted); }
+@media (max-width: 32rem) {
+  .prose table { font-size: .875rem; line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .prose :is(th, td) { padding-inline: .3em; }
+  .prose th { text-wrap: balance; }
+  .prose td:not(:first-child) { white-space: nowrap; }
+  .triplet-demo { font-size: .9rem; }
+  .ce-presets button { padding-inline: .4rem; }
+  .digit-matches { grid-template-columns: repeat(2, 1fr); gap: 1rem .4rem; }
+  .digit-matches canvas { width: 5.5rem; }
+}
