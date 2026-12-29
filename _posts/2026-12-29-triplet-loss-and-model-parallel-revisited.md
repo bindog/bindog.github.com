@@ -273,13 +273,21 @@ WebFace4M和WebFace42M里的4M、42M指的是图片数，人数大约分别是20
 
 ### Horovod、DDP 和 FSDP2
 
-以前一说多机训练，常能看到Horovod。现在用的人还多不多？它的官方仓库已在2026年9月因不活跃[归档只读](https://github.com/horovod/horovod)，[OpenCLIP 4.x的迁移说明](https://github.com/mlfoundations/open_clip/blob/7d8fd0dac57c45b099a6bbf2190ff2abff9f003a/docs/MIGRATING_3_TO_4.md#L9-L12)也明确移除了`--horovod`，保留DDP和FSDP2。这当然统计不出各家还有多少老任务在跑。
+翻了翻自己当年留在[dist分支](https://github.com/bindog/pytorch-model-parallel/blob/0a9e94f168eea72e438afcf873013e333d42e5fa/train.py#L162-L183)上的代码，发现最后那个全连接层的变量名居然叫`part_fc`，再多敲三个字母就叫`partial_fc`了……可惜当时分给我多少个类别我就老老实实算多少个，一个都没少。
 
-人脸识别这边，[TransFace](https://github.com/DanJun6737/TransFace/blob/fb6cd56d04c7ea525e328219f5d5066adac03ada/train.py#L73-L105)只给主干包DDP，[CVLface](https://github.com/mk-minchul/CVLface/blob/308142aa50adf2e187711354f7524635d3414f1e/cvlface/research/recognition/code/run_v1/classifiers/partial_fc/__init__.py#L5-L18)直接在Partial FC分类器里写了`self.apply_ddp = False`。新PyTorch项目优先用原生DDP加NCCL，老环境跑得稳可以先锁版本，等升级时再评估迁移。
+当时用的还是Apex，`model`和`part_fc`一块儿传给了`amp.initialize`，往下数几行，到了`model = DDP(model, delay_allreduce=True)`，就只剩下`model`了。现在看[TransFace](https://github.com/DanJun6737/TransFace/blob/fb6cd56d04c7ea525e328219f5d5066adac03ada/train.py#L73-L105)的代码，换成了PyTorch自带的DDP，这一点倒是没变。[CVLface](https://github.com/mk-minchul/CVLface/blob/308142aa50adf2e187711354f7524635d3414f1e/cvlface/research/recognition/code/run_v1/classifiers/partial_fc/__init__.py#L5-L18)干脆在Partial FC里面写了句`self.apply_ddp = False`。
 
-要是主干网络本身太大，单卡连一份权重、梯度和优化器状态都装不下，就该用[FSDP2](https://docs.pytorch.org/docs/2.16/distributed/fsdp.fully_shard.html)或[DeepSpeed ZeRO-3](https://deepspeed.readthedocs.io/en/latest/zero3.html)。比如[DINOv3](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/dinov3/fsdp/ac_compile_parallelize.py#L110-L122)在ViT的每个block上调用`fully_shard`，[Qwen3-VL-4B的微调脚本](https://github.com/QwenLM/Qwen3-VL/blob/96588727e44c78b25ba03ea03b8e12f7e64fd0da/qwen-vl-finetune/scripts/sft_qwen3_4b.sh#L8-L32)用的是DeepSpeed的`zero3.json`。
+说到多机训练，顺便查了一下Horovod。点开[项目主页](https://github.com/horovod/horovod)一看，名字后面多了个`(inactive)`，今年9月份就归档了。现在还有多少人在用，我就不得而知了。倒是以前用Horovod跑OpenCLIP的同学，升级到4.x得改一下启动脚本了。[迁移说明](https://github.com/mlfoundations/open_clip/blob/7d8fd0dac57c45b099a6bbf2190ff2abff9f003a/docs/MIGRATING_3_TO_4.md#L9-L12)里头一条就是删掉`--horovod`，剩下DDP和FSDP2两种选择。
 
-那上面花了这么多功夫切FC，直接套个FSDP2能不能省事？按普通用法，FSDP2和ZeRO-3在算某一层前会先聚齐该层权重。套在前面1000万类、512维FP32的普通`Linear`上，做这一次乘法还是要用全20.48GB的权重，也不会自动替你抽负类，而Partial FC是让每张卡只算自己负责的那一部分类别。
+既然[FSDP2](https://docs.pytorch.org/docs/2.16/distributed/fsdp.fully_shard.html)也能把参数切到8张卡上去，我那个`part_fc`是不是就可以删掉了？
+
+还是前面1000万类的例子。假如最后一层就写成`nn.Linear(512, 10000000, bias=False)`，0号卡送进去128个feature，出来的自然是个128×1000万的矩阵。光靠自己手里那125万人的权重，剩下875万列哪儿来的？
+
+FSDP2在算这一层之前，找另外7张卡要了875万人的权重（17.92GB），临到做矩阵乘法，0号卡上又凑齐了20.48GB。再看前面的模型并行，同样是找另外7张卡要东西，要的却是896个feature（1.75 MiB），加上自己的128个，乘完得到一个1024×125万的矩阵。
+
+当然，如果主干网络的参数、梯度和优化器状态加起来就已经放不下了，光折腾最后一层也没用。比如[DINOv3](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/dinov3/fsdp/ac_compile_parallelize.py#L110-L122)把ViT的各个block挨个儿`fully_shard`了一遍，[Qwen3-VL-4B的微调脚本](https://github.com/QwenLM/Qwen3-VL/blob/96588727e44c78b25ba03ea03b8e12f7e64fd0da/qwen-vl-finetune/scripts/sft_qwen3_4b.sh#L8-L32)用的则是[DeepSpeed ZeRO-3](https://deepspeed.readthedocs.io/en/latest/zero3.html)。算到哪个block再把哪个block的参数凑齐，用完还可以再拆开。偏偏我们这里光一个`Linear`就有20.48GB……
+
+至于上面两种做法各自算出来的logits，128×1000万，1024×125万，绕了半天居然都是5.12GB。后一个再用Partial FC抽10%，才降到512MB。
 
 ## 0x05 交叉熵分块与梯度缩放
 
