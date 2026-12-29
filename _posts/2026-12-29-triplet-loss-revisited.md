@@ -2,7 +2,7 @@
 author: 宾狗
 date: 2026-12-29 19:30+08:00
 layout: post
-title: "再谈triplet loss——被大模型『秒杀』了吗？"
+title: "都用上大模型了，怎么还在算triplet loss？"
 description: "人脸识别和行人检索，现在还用不用triplet loss？换了模型以后，能不能拿新抽的feature去查老库？"
 illustration: network
 math: true
@@ -437,7 +437,7 @@ hits = (best // 4 == qid // 4).sum()
 
 **老库换模型**，同一批照片至少测三次。老查老，记下线上原来的成绩。新查新，看看把底库全部重算一遍能提高多少。新查旧，看看只换查询端会发生什么。准备上线哪种做法，就拿它和老查老比，低于原来的通过率或检索命中率，先别切流量。
 
-类别太多，最后一层放不进显存，见[《再谈上亿类人脸训练——从模型并行到Partial FC》](/blog/2026/12/29/triplet-loss-and-model-parallel-revisited/)。
+类别太多，最后一层放不进显存，见[《上亿类人脸训练的显存优化——从模型并行到Partial FC》](/blog/2026/12/29/triplet-loss-and-model-parallel-revisited/)。
 
 如果觉得本文对您有帮助，欢迎打赏我一杯咖啡钱~
 

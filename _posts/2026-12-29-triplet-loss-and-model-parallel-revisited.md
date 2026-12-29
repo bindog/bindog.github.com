@@ -2,7 +2,7 @@
 author: 宾狗
 date: 2026-12-29 13:00+08:00
 layout: post
-title: "再谈上亿类人脸训练——从模型并行到Partial FC"
+title: "上亿类人脸训练的显存优化——从模型并行到Partial FC"
 description: "给751个人硬凑了300万个类别，后面三张显卡真的在做无用功吗？从模型并行到Partial FC，算一算显存省在了哪里。"
 illustration: ram
 math: true
@@ -31,7 +31,7 @@ tags:
 
 <!--more-->
 
-至于做行人重识别还用不用triplet loss，换了模型还能不能查老库，单独写在[《再谈triplet loss——被大模型『秒杀』了吗？》](/blog/2026/12/29/triplet-loss-revisited/){: #triplet-post}里。
+至于做行人重识别还用不用triplet loss，换了模型还能不能查老库，单独写在[《都用上大模型了，怎么还在算triplet loss？》](/blog/2026/12/29/triplet-loss-revisited/){: #triplet-post}里。
 
 ## 0x00 类别数对 softmax 的影响
 
