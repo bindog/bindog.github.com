@@ -1,8 +1,29 @@
-_site/*
-_theme_packages/*
+# Jekyll and Bundler
+/_site/
+/_theme_packages/
+/.jekyll-metadata
+/.bundle/
+/vendor/bundle/
 .sass-cache/
 .jekyll-cache/
+
+# Unpublished writing, experiments and local review material
+/_drafts/
+/_research/
+/_maintenance/
 /.impeccable/
+/DESIGN.md
+/PRODUCT.md
+
+# Local environments and tool caches
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[co]
+.ruff_cache/
+.pytest_cache/
 
 Thumbs.db
 .DS_Store
