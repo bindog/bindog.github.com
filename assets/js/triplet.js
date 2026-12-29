@@ -1,5 +1,26 @@
-{
-  const demo = document.querySelector("#denominator");
+// Bookmarks from the original combined article, including the digit demo and its notes.
+const tripletPost = document.getElementById("triplet-post");
+if (tripletPost) {
+  const chapters = new Map([
+    ["0x01-triplet-loss-与-am-softmax", "0x00-triplet-loss-与-am-softmax"],
+    ["0x02-批内难例挖掘与梯度累积", "0x01-批内难例挖掘与梯度累积"],
+    ["0x03-单样本人脸训练与-qgap", "0x02-单样本人脸训练与-qgap"],
+    ["0x06-大模型的识别与检索效果", "0x03-大模型的识别与检索效果"],
+    ["0x07-固定类中心与特征兼容性", "0x04-固定类中心与特征兼容性"],
+    ["0x08-人脸检索中的正交对齐实验", "0x05-人脸检索中的正交对齐实验"],
+  ]);
+  function followBookmark() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const retained = /^(digits|digit-group|prev-digit|next-digit|digit-index|fn(ref)?:(t4|queue|digits|faces))$/;
+    const target = retained.test(id) ? id : chapters.get(id);
+    if (target) location.replace(tripletPost.href + "#" + target);
+  }
+  window.addEventListener("hashchange", followBookmark);
+  followBookmark();
+}
+
+for (const demo of document.querySelectorAll("#denominator")) {
   const slider = demo.querySelector("#class-count");
   const mask = demo.querySelector("#mask-extra");
   const span = Math.log(1e8 / 751);
@@ -33,8 +54,7 @@
   demo.hidden = false;
 }
 
-{
-  const demo = document.querySelector("#digits");
+for (const demo of document.querySelectorAll("#digits")) {
   const groups = JSON.parse(demo.querySelector("script").textContent);
   const group = demo.querySelector("select");
   const slider = demo.querySelector("input");
