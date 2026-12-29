@@ -2,7 +2,7 @@
 author: 宾狗
 date: 2026-12-29 19:30+08:00
 layout: post
-title: "都用上大模型了，怎么还在算triplet loss？"
+title: "从FaceNet到DINOv3，triplet loss还有用吗？"
 description: "人脸识别和行人检索，现在还用不用triplet loss？换了模型以后，能不能拿新抽的feature去查老库？"
 illustration: network
 math: true

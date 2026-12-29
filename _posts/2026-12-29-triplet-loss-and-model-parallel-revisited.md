@@ -31,7 +31,7 @@ tags:
 
 <!--more-->
 
-至于做行人重识别还用不用triplet loss，换了模型还能不能查老库，单独写在[《都用上大模型了，怎么还在算triplet loss？》](/blog/2026/12/29/triplet-loss-revisited/){: #triplet-post}里。
+至于做行人重识别还用不用triplet loss，换了模型还能不能查老库，单独写在[《从FaceNet到DINOv3，triplet loss还有用吗？》](/blog/2026/12/29/triplet-loss-revisited/){: #triplet-post}里。
 
 ## 0x00 类别数对 softmax 的影响
 
